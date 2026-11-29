@@ -161,9 +161,11 @@ bool IsToxic(int x, int y, LevelData* level) {
 
 Entity* GetEntity(LevelData* level, int x, int y){
   for (int i = 0; i < level->entityCount; i++) {
-    if(level->entityBuffer[i].x == x && level->entityBuffer[i].y == y){
-      return &level->entityBuffer[i];
-    }
+    if(level->entityBuffer[i].active &&
+        level->entityBuffer[i].x == x &&
+        level->entityBuffer[i].y == y){
+          return &level->entityBuffer[i];
+      }
   }
 
   return nullptr; 
