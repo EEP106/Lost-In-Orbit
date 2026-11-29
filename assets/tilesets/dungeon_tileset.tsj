@@ -1,17 +1,22 @@
-{ "columns":6,
- "image":"..\/sprites\/hell_of_a_time_dungeon_tileset.png",
- "imageheight":512,
- "imagewidth":3072,
+{ "columns":9,
+ "image":"..\/sprites\/Lost_In_Orbit_Tileset.png",
+ "imageheight":4608,
+ "imagewidth":4608,
  "margin":0,
  "name":"dungeon_tileset",
  "spacing":0,
- "tilecount":6,
+ "tilecount":81,
  "tiledversion":"1.12.2",
  "tileheight":512,
  "tiles":[
         {
          "id":0,
          "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
                 {
                  "name":"walkable",
                  "type":"bool",
@@ -22,6 +27,11 @@
          "id":1,
          "properties":[
                 {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
+                {
                  "name":"walkable",
                  "type":"bool",
                  "value":true
@@ -30,6 +40,25 @@
         {
          "id":2,
          "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":3,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
                 {
                  "name":"walkable",
                  "type":"bool",
@@ -40,28 +69,84 @@
          "id":4,
          "properties":[
                 {
-                 "name":"toxicFilled",
+                 "name":"solid",
                  "type":"bool",
-                 "value":true
+                 "value":false
                 }, 
                 {
                  "name":"walkable",
                  "type":"bool",
-                 "value":true
+                 "value":false
                 }]
         }, 
         {
          "id":5,
          "properties":[
                 {
-                 "name":"toxic",
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":6,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":7,
+         "properties":[
+                {
+                 "name":"solid",
                  "type":"bool",
                  "value":true
                 }, 
                 {
                  "name":"walkable",
                  "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":8,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
                  "value":true
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
+         "id":9,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":false
                 }]
         }],
  "tilewidth":512,

@@ -6,13 +6,14 @@
 enum class SPRITE_ID{
   Fallback,
   Rock,
-  Medusa_Rotate,
-  Medusa_Idle_Left,
-  Medusa_Idle_Front,
-  Medusa_Idle_Back,
+  //Medusa_Rotate,
+  //Medusa_Idle_Left,
+  //Medusa_Idle_Front,
+  //Medusa_Idle_Back,
+  Slime,
   Dropshadow,
   titlescreen_background,
-  space_test_backround,
+  Space_Test_Background,
   black_1x1,
   dungeon_tileset,
   selection_marker,
@@ -22,7 +23,19 @@ enum class SPRITE_ID{
   Menu_Cloud_Front,
   Menu_Middle,
   Menu_Front,
-  Button_Basic
+  Button_Basic,
+  Alien_Sprite,
+  Alien_Walk_Right,
+  Alien_Walk_Left,
+  Alien_Walk_Up,
+  Alien_Walk_Down,
+  Alien_Idle_Right,
+  Alien_Idle_Left,
+  Alien_Idle_Up,
+  Alien_Idle_Down,
+  test_entity,
+  Background_Asteroid_1,
+  Background_Asteroid_2
 };
 
 const int NOT_SET = -1;
@@ -37,6 +50,7 @@ struct Sprite{
   int sprite_count_x;
   int sprite_count_y;
   int framerate;
+  float pixels_per_tile;
 };
 
 struct SpriteRenderInfo{
@@ -85,6 +99,7 @@ struct SpriteDataEntry{
   int framerate = NOT_SET;
   int cell_width = NOT_SET;
   int cell_height = NOT_SET;
+  float pixels_per_tile = NOT_SET;
 };
 
 

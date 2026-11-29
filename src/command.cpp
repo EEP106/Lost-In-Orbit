@@ -1,6 +1,7 @@
 #include "command.h"
 #include "entity.h"
 #include "levels.h"
+#include <cassert>
 
 enum class FromRedo {No, Yes};
 
@@ -59,9 +60,7 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
     }
     case CMD_TYPE::REMOVE:{
       RemoveCommand* remove = &cmd.remove;
-      if (remove->entity != nullptr) {
-        remove->entity->active = false;
-      }
+      RemoveEntity(remove->x, remove->y, level);
       break;          
       }
     case CMD_TYPE::SWAP_ACTIVE:{
@@ -69,32 +68,10 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       *swap->value_to_change = swap->index_current;
       break;
       }
-    case CMD_TYPE::TILE_CHANGE: {
-      TileChangeCommand* tile = &cmd.tile_change;
-      level->cells[tile->y * level->w + tile->x] = tile->tileNew;
-      break;
-    }
     }
 }
 
-void Push(CommandBuffer* buffer, AnyCommand cmd, LevelData* level){
-  assert(cmd.command.type != CMD_TYPE::NONE);
-  buffer->allCommands[buffer->index] = cmd;
-  buffer->allCommands[buffer->index].command.timestamp = buffer->timestamp;
-  buffer->index++;
-  buffer->head = buffer->index;
-  Execute(cmd, level, buffer, FromRedo::No);
-}
-
-void Undo(CommandBuffer* cmdBuffer, LevelData* level){
-  if(cmdBuffer->index == 0){
-    return;
-  }
-  cmdBuffer->index--;
-
-  AnyCommand cmd = cmdBuffer->allCommands[cmdBuffer->index];
-  assert(cmd.command.type != CMD_TYPE::NONE);
-  uint32_t timestamp = cmd.command.timestamp;
+void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){    
   switch(cmd.command.type){
     case CMD_TYPE::NONE:
       break;
@@ -115,45 +92,105 @@ void Undo(CommandBuffer* cmdBuffer, LevelData* level){
       break;
       }
     case CMD_TYPE::MODIFY_BEHAVIOUR: {
-        ModifyBehaviourCommand modify = cmd.modify;
-        if(modify.mode == ModifyBehaviourCommand::ADD){
-          RemoveBehaviour(modify.entity, modify.flag); 
-        }
-        else{
-          AddBehaviour(modify.entity, modify.flag); 
-        }
+      ModifyBehaviourCommand modify = cmd.modify;
+      if(modify.mode == ModifyBehaviourCommand::ADD){
+        RemoveBehaviour(modify.entity, modify.flag); 
+      }
+      else{
+        AddBehaviour(modify.entity, modify.flag); 
+      }
+      break;
+    }
+    case CMD_TYPE::ADD:{
+        AddCommand* add = &cmd.add;
+        RemoveEntity(add->x, add->y, level);
+        break;          
+      }
+    case CMD_TYPE::REMOVE:{
+        RemoveCommand* remove = &cmd.remove;
+        AddEntity(remove->storedID, remove->x, remove->y, level);
+        Entity* entity = GetEntity(level, remove->x, remove->y);
+        SetBehaviour(entity, remove->storedBehaviour); 
+        break;            
+      }
+    case CMD_TYPE::SWAP_ACTIVE:{
+        SwapActiveEntityCommand* swap = &cmd.swap_active;
+        *swap->value_to_change = swap->index_previous;
         break;
       }
-      case CMD_TYPE::ADD:{
-          AddCommand* add = &cmd.add;
-          RemoveEntity(add->x, add->y, level);
-          break;          
-        }
-      case CMD_TYPE::REMOVE:{
-          RemoveCommand* remove = &cmd.remove;
-          Entity* entity = GetEntity(level, remove->x, remove->y);
-          SetBehaviour(entity, remove->storedBehaviour);
-          ReAddEntity(remove->entity, remove->storedID, remove->x, remove->y, remove->storedBehaviour);
-          level->cells[remove->y * level->w + remove->x] = remove->tileOld;
-          break;
-        }
-      case CMD_TYPE::SWAP_ACTIVE:{
-          SwapActiveEntityCommand* swap = &cmd.swap_active;
-          *swap->value_to_change = swap->index_previous;
-          break;
-        }
-      case CMD_TYPE::TILE_CHANGE:{
-          TileChangeCommand* tile = &cmd.tile_change;
-          level->cells[tile->y * level->w + tile->x] = tile->tileOld;
-          break;
-        }
-      }
+    }
+}
+
+void Queue(CommandBuffer *buffer, AnyCommand cmd){
+  assert(cmd.command.type != CMD_TYPE::NONE);
+
+  if (buffer->head > buffer->index){
+    buffer->head = buffer->index;
+    buffer->queueHead = buffer->index;
+  }
+  assert(buffer->queueHead < buffer->capacity);
+
+  buffer->allCommands[buffer->queueHead] = cmd;
+  buffer->allCommands[buffer->queueHead].command.timestamp = buffer->timestamp;
+  buffer->queueHead++;
+}
+
+void Push(CommandBuffer* buffer, AnyCommand cmd, LevelData* level){
+  assert(buffer->queueHead == buffer->index); // Trying to push to non flushed queue!
+  
+  buffer->head = buffer->index;
+  Queue(buffer, cmd);
+  Execute(cmd, level, buffer, FromRedo::No);
+  buffer->index = buffer->queueHead;
+  buffer->head = buffer->queueHead;
+}
+
+void Flush(CommandBuffer* buffer, LevelData* level){
+  assert(buffer->index < buffer->queueHead); // Nothing to flush
+  while(buffer->index < buffer->queueHead){
+    AnyCommand command = buffer->allCommands[buffer->index];
+    Execute(command, level, buffer);
+    buffer->index++;
+  }
+  buffer->head = buffer->index;
+}
+
+void CancleQueue(CommandBuffer* buffer, LevelData* level){
+  assert(buffer->queueHead > buffer->head); // No queue to cancel
+  buffer->queueHead = buffer->head;
+  buffer->index = buffer->head;
+}
+
+void Undo(CommandBuffer* cmdBuffer, LevelData* level){
+  if(cmdBuffer->index == 0){
+    return;
+  }
+  cmdBuffer->index--;
+  cmdBuffer->queueHead = cmdBuffer->index;
+
+  AnyCommand cmd = cmdBuffer->allCommands[cmdBuffer->index];
+  assert(cmd.command.type != CMD_TYPE::NONE);
+  uint32_t timestamp = cmd.command.timestamp;
+  Revert(cmd, level, cmdBuffer);
 
   if(cmdBuffer->index > 0){
     if(cmdBuffer->allCommands[cmdBuffer->index - 1].command.timestamp == timestamp){
       Undo(cmdBuffer, level);
     } 
   }
+}
+
+void UndoTo(CommandBuffer* cmdBuffer, LevelData* level, int index){
+  assert(cmdBuffer->index > index);
+  assert(index >= 0);
+
+  while (cmdBuffer->index > index){
+    cmdBuffer->index--;
+    AnyCommand command = cmdBuffer->allCommands[cmdBuffer->index];
+    Revert(command, level, cmdBuffer);
+  }
+  cmdBuffer->queueHead = cmdBuffer->index;
+  cmdBuffer->head = cmdBuffer->index;
 }
 
 void Redo(CommandBuffer* cmdBuffer, LevelData* level){
@@ -166,6 +203,7 @@ void Redo(CommandBuffer* cmdBuffer, LevelData* level){
   Execute(cmd, level, cmdBuffer, FromRedo::Yes);
 
   cmdBuffer->index++;
+  cmdBuffer->queueHead = cmdBuffer->index;
 
   if(cmdBuffer->index != cmdBuffer->head){
     AnyCommand nextCommand = cmdBuffer->allCommands[cmdBuffer->index];
@@ -176,6 +214,7 @@ void Redo(CommandBuffer* cmdBuffer, LevelData* level){
 }
 void ResetCommandBuffer(CommandBuffer* buffer){
   buffer->index = 0;
+  buffer->queueHead = 0;
   buffer->head = 0;
   buffer->timestamp = 0;
 }

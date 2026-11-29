@@ -170,11 +170,16 @@ struct CommandBuffer{
   AnyCommand* allCommands;
   int capacity;
   int index;
+  int queueHead;
   int head;
   uint32_t timestamp;
 };
 
 void ResetCommandBuffer(CommandBuffer* buffer);
 void Push(CommandBuffer* cmdBuffer, AnyCommand cmd, LevelData* level);
+void Queue(CommandBuffer* cmdBuffer, AnyCommand cmd);
+void Flush(CommandBuffer* cmdBuffer, LevelData* level);
+void CancleQueue(CommandBuffer* cmdBuffer, LevelData* level);
 void Undo(CommandBuffer* cmdBuffer, LevelData* level);
+void UndoTo(CommandBuffer* cmdBuffer, LevelData* level, int index);
 void Redo(CommandBuffer* cmdBuffer, LevelData* level);

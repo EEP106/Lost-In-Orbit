@@ -4,12 +4,17 @@
 #include "command.h"
 #include "common.h"
 #include "gameState.h"
+#include "game.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_sdlrenderer3.h"
 #include "SDL3/SDL_render.h"
 #include "imgui/imgui_internal.h"
+#include <cstdio>
+#include <cstring>
 #include <cstddef>
 #include <string>
+#include <filesystem>
+#include <system_error>
 
 using namespace std;
 
@@ -79,28 +84,76 @@ void Draw_History(LevelData* level, CommandBuffer* commandBuffer){
   }
 }
 
-void DEV::Draw(GameData* data, SDL_Renderer* renderer){
-  ImGui::Begin("Dev Tools");
-  ImGui::Text("memory arena usage amount");
-  
-  Draw_Imgui_Arena_Usage(data->arena_main, "all memory");
-  Draw_Imgui_Arena_Usage(data->arena_images, "images");
-  Draw_Imgui_Arena_Usage(data->arena_levels, "levels");
-  Draw_Imgui_Arena_Usage(data->arena_commands, "commands");
-  Draw_Imgui_Arena_Usage(data->arena_entities, "entities");
-  Draw_Imgui_Arena_Usage(data->arena_input, "input");
-  Draw_Imgui_Arena_Usage(data->arena_scratch, "scratch");
+void Draw_Level_List(GameData* data){
+  Gameplay* gameplay = &data->scenes.gameplay;
+  if(!gameplay->initialized) return;
 
-  if(data->audio.initialized){
-    DrawAudioMemoryPanel(&data->audio);
+  ImGui::Text("levels");
+  for(int i = 0; i < gameplay->loadedLevelCount; i++){
+    const char* path = gameplay->levels[i].level_path;
+    const char* name = strrchr(path, '/');
+
+    char label[128];
+    snprintf(label, sizeof(label), "%d: %s", i, name);
+
+    ImGui::PushID(i);
+    if(ImGui::Selectable(label, i == gameplay->currentLevelIndex)){
+      gameplay->currentLevelIndex = i;
+      if(data->scene_current != SCENE_TYPES::GAME){
+        ChangeScene(data, SCENE_TYPES::GAME);      // starts the level as part of the scene change
+      }
+      else{
+        StartLevel(gameplay, data->arena_commands, data->arena_entities);
+      }
+    }
+    ImGui::PopID();
   }
- 
-  Draw_History(GetCurrentLevel(&data->scenes.gameplay), data->scenes.gameplay.commandBuffer);
-  DrawFPS(data);
+}
 
-  ImGui::SliderFloat("deltaTimeScaler", data->dt_scaler, 0.1, 3);  
+void DEV::Draw(GameData* data, SDL_Renderer* renderer){
+  if(data->editor_data.showDevPanel){
+    ImGui::Begin("Dev Tools");
+    ImGui::Text("memory arena usage amount");
   
-  ImGui::End();
+    Draw_Imgui_Arena_Usage(data->arena_main, "all memory");
+    Draw_Imgui_Arena_Usage(data->arena_images, "images");
+    Draw_Imgui_Arena_Usage(data->arena_levels, "levels");
+    Draw_Imgui_Arena_Usage(data->arena_commands, "commands");
+    Draw_Imgui_Arena_Usage(data->arena_entities, "entities");
+    Draw_Imgui_Arena_Usage(data->arena_input, "input");
+    Draw_Imgui_Arena_Usage(data->arena_scratch, "scratch");
+
+    if(data->audio.initialized){
+      DrawAudioMemoryPanel(&data->audio);
+    }
+ 
+    Draw_History(GetCurrentLevel(&data->scenes.gameplay), data->scenes.gameplay.commandBuffer);
+    DrawFPS(data);
+
+    ImGui::SliderFloat("deltaTimeScaler", data->dt_scaler, 0.1, 3);  
+  
+    Draw_Level_List(data);
+
+    if(ImGui::Button("reload level from file")){
+      Gameplay* gameplay = &data->scenes.gameplay;
+      if(gameplay->initialized){
+        LevelData* level = GetCurrentLevel(gameplay);
+
+        namespace fs = std::filesystem;
+        fs::path source = fs::path(level->level_path).lexically_relative("assets");
+        std::error_code ec;
+        fs::copy_file(source, level->level_path, fs::copy_options::overwrite_existing, ec);
+        if(ec){
+          printf("could not copy %s: %s\n", source.string().c_str(), ec.message().c_str());
+        }
+
+        CreateLevel(data->arena_levels, level, const_cast<Tileset*>(level->tileset), level->level_path);
+        StartLevel(gameplay, data->arena_commands, data->arena_entities);
+      }
+    }
+
+    ImGui::End();
+  }
 
   if(data->editor_data.edit_level){
     EDITOR::DrawObjectPanel(&data->editor_data.editor, data->spriteBuffer);

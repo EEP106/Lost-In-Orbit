@@ -8,25 +8,25 @@
  "margin":0,
  "name":"Entities",
  "spacing":0,
- "tilecount":3,
- "tiledversion":"1.12.1",
- "tileheight":16,
+ "tilecount":5,
+ "tiledversion":"1.12.2",
+ "tileheight":1024,
  "tiles":[
         {
-         "height":16,
+         "height":1024,
          "id":0,
-         "image":"..\/sprites\/medusa_idle_front.png",
-         "imageheight":24,
-         "imagewidth":24,
+         "image":"..\/sprites\/Alien_Idle_Down.png",
+         "imageheight":1024,
+         "imagewidth":1024,
          "properties":[
                 {
                  "name":"entity_name",
                  "type":"string",
-                 "value":"medusa"
+                 "value":"alien"
                 }],
-         "width":16,
-         "x":3,
-         "y":6
+         "width":512,
+         "x":0,
+         "y":0
         }, 
         {
          "id":1,
@@ -41,22 +41,36 @@
                 }]
         }, 
         {
-         "height":16,
          "id":2,
-         "image":"..\/sprites\/rock.png",
-         "imageheight":20,
-         "imagewidth":20,
+         "image":"..\/sprites\/fallback.png",
+         "imageheight":16,
+         "imagewidth":16,
          "properties":[
                 {
                  "name":"entity_name",
                  "type":"string",
                  "value":"rock"
-                }],
-         "width":16,
-         "x":2,
-         "y":3
+                }]
+        }, 
+        {
+         "id":3,
+         "image":"..\/sprites\/fallback.png",
+         "imageheight":16,
+         "imagewidth":16,
+         "properties":[
+                {
+                 "name":"entity_name",
+                 "type":"string",
+                 "value":"test_entity"
+                }]
+        }, 
+        {
+         "id":4,
+         "image":"..\/sprites\/slime.png",
+         "imageheight":512,
+         "imagewidth":512
         }],
- "tilewidth":16,
+ "tilewidth":512,
  "type":"tileset",
  "version":"1.10"
 }

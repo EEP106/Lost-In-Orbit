@@ -16,10 +16,7 @@ enum class TILESETS {
 struct Tileset{
   TILESETS type;
   bool* walkableBuffer;
-  bool* toxicBuffer;
-  bool* toxicFilledBuffer;
-
-  uint16_t toxicFilledTile;
+  bool* solidBuffer;
 };
 
 struct TilesetDataEntry{

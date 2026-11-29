@@ -27,6 +27,7 @@ struct Gameplay {
   LevelData* levels;
   int levelCount;
   int currentLevelIndex;
+  int loadedLevelCount;
   float undo_timer;
   Position* input_buffer;
   int input_buffer_capacity;
@@ -35,6 +36,8 @@ struct Gameplay {
   bool initialized;
   int activePlayerIndex;
   Entity** activePlayerBuffer;
+  bool paused;
+  int pause_index;
 };
 
 struct Transition {
@@ -64,8 +67,10 @@ struct Scenes{
 };
 
 struct EditorData{
+  bool showDevPanel; 
   float* fps_buffer;
   int fps_buffer_count;
+
   bool edit_level;
   Editor editor;
   int fps_buffer_index;
