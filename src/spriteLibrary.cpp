@@ -50,6 +50,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Walk_Up, "assets/sprites/Alien_Walk_Up.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 956, 4, 1, 2},
+  {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Falling, "assets/sprites/Alien_Falling.png", 256, 956},
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
