@@ -42,21 +42,21 @@
         }, 
         {
          "id":2,
-         "image":"..\/sprites\/fallback.png",
-         "imageheight":16,
-         "imagewidth":16,
+         "image":"..\/sprites\/Mushroom.png",
+         "imageheight":512,
+         "imagewidth":512,
          "properties":[
                 {
                  "name":"entity_name",
                  "type":"string",
-                 "value":"rock"
+                 "value":"Mushroom"
                 }]
         }, 
         {
          "id":3,
          "image":"..\/sprites\/fallback.png",
-         "imageheight":16,
-         "imagewidth":16,
+         "imageheight":512,
+         "imagewidth":512,
          "properties":[
                 {
                  "name":"entity_name",

@@ -10,8 +10,8 @@ namespace EDITOR {
     ImGui::Begin("objects");
     ImVec2 size = {32, 32};
 
-    if(ImGui::ImageButton("Rock", (ImTextureID)GetSprite(SPRITE_ID::Rock, spriteBuffer)->texture, size)){
-     editor->object_to_place_id = ENTITY_ID::ROCK;
+    if(ImGui::ImageButton("Rock", (ImTextureID)GetSprite(SPRITE_ID::Mushroom, spriteBuffer)->texture, size)){
+     editor->object_to_place_id = ENTITY_ID::MUSHROOM;
     }
     
     ImGui::SameLine();

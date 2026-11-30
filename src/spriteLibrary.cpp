@@ -15,7 +15,7 @@ const char* FALLBACK_PATH = "assets/sprites/fallback.png";
 
 static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Fallback, FALLBACK_PATH,8,8},
-  {SPRITE_ID::Rock, "assets/sprites/fallback.png"},
+  {SPRITE_ID::Mushroom, "assets/sprites/fallback.png"},
   //{SPRITE_ID::Medusa_Rotate, "assets/sprites/medusa_rotate.png", 12, 24, 8, 1},
   /*{
   .id = SPRITE_ID::Medusa_Idle_Left,
@@ -53,6 +53,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
   {SPRITE_ID::Background_Asteroid_2, "assets/sprites/Background_Asteroid_2.png"},
+  {SPRITE_ID::Mushroom, "assets/sprites/Mushroom.png"},
 };
 
 static SpriteRenderInfo WalkFrame(Entity* entity, Sprite* sprite, float cycles = 1.0f){
@@ -156,8 +157,8 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
       
       return GetSprite(SPRITE_ID::Alien_Sprite, spritebuffer);
     } 
-    case ENTITY_ID::ROCK:
-    return GetSprite(SPRITE_ID::Rock, spritebuffer);
+    case ENTITY_ID::MUSHROOM:
+    return GetSprite(SPRITE_ID::Mushroom, spritebuffer);
     case ENTITY_ID::TEST_ENTITY:
     return GetSprite(SPRITE_ID::test_entity, spritebuffer);
     case ENTITY_ID::SLIME:
@@ -180,8 +181,8 @@ Sprite* GetSpriteFromID(ENTITY_ID id, Sprite* spriteBuffer){
   Sprite* sprite_to_return = nullptr;
   
   switch (id) {
-    case ENTITY_ID::ROCK:
-    sprite_to_return = &spriteBuffer[(int)SPRITE_ID::Rock];
+    case ENTITY_ID::MUSHROOM:
+    sprite_to_return = &spriteBuffer[(int)SPRITE_ID::Mushroom];
     break;
     case ENTITY_ID::TEST_ENTITY:
     sprite_to_return = &spriteBuffer[(int)SPRITE_ID::test_entity];
