@@ -60,6 +60,19 @@ static void BeginSlimeRipple(GameData* data, SDL_Renderer* renderer){
   SHADERS::BeginRipple(renderer, SLIME_RIPPLE_SLOT, {t, 0.015f, 1.0f, 3.0f, 0.0f});
 }
 
+void RenderEntityFalling(GameData* data, SDL_Renderer* renderer, Entity* entity){
+  LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
+  SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
+  float scale = std::lerp(1.0, 0.8, entity->progress_01);
+  float alpha = std::lerp(1.0, 0.0, entity->progress_01);
+  RenderSprite_OnTile(sprite, level, renderer, &data->camera, entity->x, entity->y, scale, alpha);
+
+  if(entity == GetActiveEntity(&data->scenes.gameplay)){
+    SpriteRenderInfo slime = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);  
+    RenderSprite_OnTile(slime, level, renderer, &data->camera, entity->x, entity->y, scale, alpha);
+  }
+}
+
 void RenderEntities(GameData* data, SDL_Renderer* renderer){
   LevelData* lvl = &data->scenes.gameplay.levels[data->scenes.gameplay.currentLevelIndex];
   
@@ -78,6 +91,12 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     if(entity->active == false){
       continue;
     }
+
+    if (entity->action == Actions::FALLING){
+      RenderEntityFalling(data, renderer, entity);
+      continue;
+    }
+    
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
     float x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
     float y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);

@@ -19,7 +19,8 @@ enum Behaviour : uint32_t {
 enum class Actions {
   NONE = 0,
   MOVING = 1,
-  ROTATING = 2
+  ROTATING = 2,
+  FALLING = 3,
 };
 
 enum class Direction {

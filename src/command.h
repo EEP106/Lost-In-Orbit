@@ -9,7 +9,8 @@ enum class CMD_TYPE : uint8_t{
   MODIFY_BEHAVIOUR = 3,
   ADD = 4,
   REMOVE = 5,
-  SWAP_ACTIVE = 6
+  SWAP_ACTIVE = 6,
+  SET_ACTION = 7,
 };
 
 struct Command {
@@ -102,6 +103,19 @@ struct MoveCommand : Command {
   }
 };
 
+struct SetActionCommand : Command {
+  Entity* entity;
+  Actions from;
+  Actions to;
+
+  SetActionCommand(Entity* entity, Actions action){
+    this->entity = entity;
+    this->from = entity->action;
+    this->to = action;
+    type = CMD_TYPE::SET_ACTION;
+  }
+};
+
 union AnyCommand {
   Command command;
   MoveCommand move;
@@ -110,6 +124,7 @@ union AnyCommand {
   AddCommand add;
   RemoveCommand remove;
   SwapActiveEntityCommand swap_active;
+  SetActionCommand set_action;
   
   AnyCommand(MoveCommand mov){
     move = mov;
@@ -128,6 +143,9 @@ union AnyCommand {
   }
   AnyCommand(SwapActiveEntityCommand swa){
     swap_active = swa;
+  }
+  AnyCommand(SetActionCommand sa){
+    set_action = sa;
   }
 };
 

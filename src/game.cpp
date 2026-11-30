@@ -309,6 +309,7 @@ extern "C" {
     
     bool are_entities_acting = false;
     LevelData *level = GetCurrentLevel(gameplay);
+    CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
     
     for (int i = 0; i < level->entityCount; i++){
@@ -321,10 +322,10 @@ extern "C" {
     if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
       ResetKeyHeldTime(input, SDL_SCANCODE_Z);
       if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
-        Redo(gameplay->commandBuffer, GetCurrentLevel(gameplay));
+        Redo(commandBuffer, GetCurrentLevel(gameplay));
       }
       else{
-        Undo(gameplay->commandBuffer, GetCurrentLevel(gameplay));
+        Undo(commandBuffer, GetCurrentLevel(gameplay));
       }
     }
 
@@ -370,20 +371,53 @@ extern "C" {
         // Change the variable after progress_01 for the speed of rotating (higher is faster)
         entity->progress_01 += 100 * dt;
         break;
-      }
+        case Actions::FALLING:
+          entity->progress_01 += dt;
+          break;
+        }
     }
+
+    bool entityHasNoLongerActing = false;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if(entity->progress_01 >= 1){
         entity->x_prev = entity->x;
         entity->y_prev = entity->y;
         entity->facing_previous = entity->facing_current;
-        entity->action = Actions::NONE;
         entity->progress_01 = 0;
         if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
           RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         }
+        if(entity->action == Actions::FALLING){
+          RemoveCommand remove(entity);
+          commandBuffer->timestamp--;
+          Queue(commandBuffer, remove);
+          commandBuffer->timestamp++;
+        }
+        entity->action = Actions::NONE;
+        entityHasNoLongerActing = true;
       }
+    }
+
+    // Flush any actions queued in the precceding block.
+    if (commandBuffer->queueHead > commandBuffer->index){
+      Flush(commandBuffer, level);
+      return; // Since the rest of the script could depend on entities not acting.
+    }
+
+    if (entityHasNoLongerActing){
+      int unsupportedCount;
+      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
+
+      commandBuffer->timestamp--;
+
+      for (int i = 0; i < unsupportedCount; i++){
+        Entity* entity = unsupportedEntities[i];
+        SetActionCommand setAction(entity, Actions::FALLING);
+        Push(commandBuffer, setAction, level);
+      }
+      commandBuffer->timestamp++;
+      return; // Since the rest of the script could depend on entities not acting.
     }
     
     int player_count = 0;
@@ -409,8 +443,8 @@ extern "C" {
     
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
       SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
-      Push(gameplay->commandBuffer, swap, GetCurrentLevel(gameplay));
-      gameplay->commandBuffer->timestamp += 1;
+      Push(commandBuffer, swap, GetCurrentLevel(gameplay));
+      commandBuffer->timestamp += 1;
     }
 
     if(are_entities_acting){
@@ -427,16 +461,12 @@ extern "C" {
       case QueueActionResult::Nothing:
       break;
       case QueueActionResult::Rotate:
-      Flush(gameplay->commandBuffer, level);
+      Flush(commandBuffer, level);
       break;
       case QueueActionResult::Move:{
-      int preFlushIndex = gameplay->commandBuffer->index;
-      Flush(gameplay->commandBuffer, level);
-      gameplay->commandBuffer->timestamp++;
-
-      if (!CheckAllEntitiesSupported(arena_scratch, level)){
-        UndoTo(gameplay->commandBuffer, level, preFlushIndex);
-      }
+      int preFlushIndex = commandBuffer->index;
+      Flush(commandBuffer, level);
+      commandBuffer->timestamp++;
       break;}
       case QueueActionResult::MoveFailed:
       break;

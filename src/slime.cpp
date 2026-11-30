@@ -186,7 +186,7 @@ bool TryShuffle(LevelData* level, CommandBuffer* command, int xDir, int yDir){
   return hasShuffled;
 }
 
-bool CheckAllEntitiesSupported(Memory::Arena* arena_scratch, LevelData* level){
+Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scratch, LevelData* level){
   bool* supportedBuffer = ALLOC_ARRAY(arena_scratch, bool, level->entityCount);
 
   for (int i = 0; i < level->entityCount; i++){
@@ -215,14 +215,21 @@ bool CheckAllEntitiesSupported(Memory::Arena* arena_scratch, LevelData* level){
         if (supportedBuffer[connectedEntityIndex]){
           supportedBuffer[i] = true;
           changed = true;
+          break;
         }
       }
     }
   }
 
+  unsupportedCount = 0;
+  Entity** entitiesSupported = ALLOC_ARRAY(arena_scratch, Entity*, level->entityCount);
+
   for (int i = 0; i < level->entityCount; i++){
-    if (!supportedBuffer[i]) return false;
+    if (!supportedBuffer[i]){
+      entitiesSupported[unsupportedCount] = &level->entityBuffer[i];
+      unsupportedCount++;
+    }
   }
 
-  return true;
+  return entitiesSupported;
 }
