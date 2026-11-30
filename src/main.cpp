@@ -213,8 +213,6 @@ int main() {
     gameData->arena_commands = Memory::CreateSubArena(gameData->arena_levels, MEGABYTES(1));
     
     Gameplay* gameplay = &gameData->scenes.gameplay;
-    gameplay->input_buffer_capacity = 50;
-    gameplay->input_buffer = ALLOC_ARRAY(gameData->arena_levels, Position, gameplay->input_buffer_capacity);
     
     gameplay->levelCount = 500;
     gameplay->levels = ALLOC_ARRAY(gameData->arena_levels, LevelData, gameplay->levelCount);

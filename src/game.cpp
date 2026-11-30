@@ -244,15 +244,15 @@ extern "C" {
   }
   enum class QueueActionResult {Nothing, Rotate, Move, MoveFailed};
   
-  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch){
+  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
     
     if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
       return QueueActionResult::Nothing;
     }
     
-    int xDir = gameplay->input_buffer[gameplay->input_buffer_read_count % gameplay->input_buffer_capacity].x;
-    int yDir = gameplay->input_buffer[gameplay->input_buffer_read_count % gameplay->input_buffer_capacity].y;
+    int xDir = input.x;
+    int yDir = input.y;
     
     Direction new_facing = DirectionFromXY(xDir, yDir);
     if(new_facing != entity->facing_current){ 
@@ -275,6 +275,27 @@ extern "C" {
     }
     
     return QueueActionResult::Nothing;
+  }
+
+  Position GetMoveInput(Input* input, bool& hasMoveInput){
+    if(KeyHeld(input,SDL_SCANCODE_RIGHT)){
+      hasMoveInput = true;
+      return {1, 0};
+    }
+    else if(KeyHeld(input,SDL_SCANCODE_LEFT)){
+      hasMoveInput = true;
+      return {-1, 0};
+    }
+    else if(KeyHeld(input,SDL_SCANCODE_UP)){
+      hasMoveInput = true;
+      return {0, -1};
+    }
+    else if(KeyHeld(input,SDL_SCANCODE_DOWN)){
+      hasMoveInput = true;
+      return {0, 1};
+    }
+    hasMoveInput = false;
+    return {0, 0};
   }
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
@@ -306,28 +327,7 @@ extern "C" {
         Undo(gameplay->commandBuffer, GetCurrentLevel(gameplay));
       }
     }
-    bool can_accept_input =! are_entities_acting && gameplay->input_buffer_read_count == gameplay->input_buffer_write_count;
-    if (can_accept_input)
-    {
-      if(KeyPressed(input,SDL_SCANCODE_RIGHT) || KeyHeld_ForTime(input,SDL_SCANCODE_RIGHT, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_RIGHT);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {1, 0};
-      }
-      else if(KeyPressed(input,SDL_SCANCODE_LEFT) || KeyHeld_ForTime(input,SDL_SCANCODE_LEFT, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_LEFT);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {-1, 0};
-      }
-      else if(KeyPressed(input,SDL_SCANCODE_UP) || KeyHeld_ForTime(input,SDL_SCANCODE_UP, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_UP);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {0, -1};
-      }
-      else if(KeyPressed(input,SDL_SCANCODE_DOWN) || KeyHeld_ForTime(input,SDL_SCANCODE_DOWN, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_DOWN);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {0, 1};
-      }
-    }
-    
-    
+
     for (int i = 0; i < level->goalCount; i++) {
       Entity* entity = GetEntity(level, level->goals[i].x, level->goals[i].y);
       if(entity != nullptr && !IsActing(entity)){
@@ -412,15 +412,16 @@ extern "C" {
       Push(gameplay->commandBuffer, swap, GetCurrentLevel(gameplay));
       gameplay->commandBuffer->timestamp += 1;
     }
-    
+
     if(are_entities_acting){
       return;
     }
-    if(gameplay->input_buffer_read_count == gameplay->input_buffer_write_count){
-      return;
-    }
     
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch);
+    bool hasMoveInput;
+    Position moveInput = GetMoveInput(input, hasMoveInput);
+    if (!hasMoveInput) return;
+    
+    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
     
     switch (result) {
       case QueueActionResult::Nothing:
@@ -432,14 +433,12 @@ extern "C" {
       int preFlushIndex = gameplay->commandBuffer->index;
       Flush(gameplay->commandBuffer, level);
       gameplay->commandBuffer->timestamp++;
-      gameplay->input_buffer_read_count++;
 
       if (!CheckAllEntitiesSupported(arena_scratch, level)){
         UndoTo(gameplay->commandBuffer, level, preFlushIndex);
       }
       break;}
       case QueueActionResult::MoveFailed:
-      gameplay->input_buffer_read_count++;
       break;
     }
   }  
