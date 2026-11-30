@@ -5,9 +5,12 @@
 #include "levels.h"
 #include "rendering.h"
 #include "spriteLibrary.h"
+#include "common.h"
+#include "rippleShaders.h"
 #include <algorithm>
 #include <cmath>
 
+static constexpr int SLIME_RIPPLE_SLOT = 3;
 void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
   Gameplay* gameplay = &gameData->scenes.gameplay;
   LevelData* level = &gameplay->levels[gameplay->currentLevelIndex];
@@ -52,6 +55,11 @@ bool IsEntityBelowOtherEntity(Entity* a, Entity* b){
   return a->y < b->y;
 }
 
+static void BeginSlimeRipple(GameData* data, SDL_Renderer* renderer){
+  float t = (float)(*data->ticks_total) / FPS;
+  SHADERS::BeginRipple(renderer, SLIME_RIPPLE_SLOT, {t, 0.015f, 1.0f, 3.0f, 0.0f});
+}
+
 void RenderEntities(GameData* data, SDL_Renderer* renderer){
   LevelData* lvl = &data->scenes.gameplay.levels[data->scenes.gameplay.currentLevelIndex];
   
@@ -80,16 +88,16 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     
     Sprite* dropshadow = &data->spriteBuffer[(int)SPRITE_ID::Dropshadow];
     
-    if (entity->id != ENTITY_ID::SLIME && entity->id != ENTITY_ID::PLAYER)
-    {
-      RenderSprite_OnTile(dropshadow, lvl, renderer, &data->camera, x_animated, ground_y, 1, 0.4, false);
-    }
-    
+    bool is_slime = entity->id == ENTITY_ID::SLIME;
+    if(is_slime) BeginSlimeRipple(data, renderer);
     RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated, y_animated, 1, 1, false);
+    if(is_slime) SHADERS::EndRipple(renderer);
 
     if(entity == activeEntity){
-      SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);  
+      SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);
+      BeginSlimeRipple(data, renderer);
       RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, ground_y);
+      SHADERS::EndRipple(renderer);
     }
   }        
 }
