@@ -85,6 +85,7 @@ struct GameData {
   AudioSystem audio;
   uint64_t* ticks_total;
   FontAtlas font;
+  FontAtlas font_Game;
   
   bool running;
   Memory::Arena* arena_main;

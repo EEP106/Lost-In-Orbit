@@ -86,6 +86,7 @@ extern "C" {
     AssetManagement::LoadAllSprites(data->spriteBuffer, renderer);
     data->imGui_context = ImGui::GetCurrentContext();
     AssetManagement::LoadFont(renderer, "assets/fonts/ByteBounce.ttf", &data->font, 48);
+    AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Game, 48);
     AssetManagement::LoadAllTilesets(data->tilesetBuffer, data->arena_images);
     
     SDL_Texture* blackfade = GetSprite(SPRITE_ID::black_1x1, data->spriteBuffer)->texture;
@@ -605,18 +606,18 @@ extern "C" {
 
         if (!data->scenes.gameplay.paused){
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
-          RenderText(&data->font, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
+          RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
-          RenderText(&data->font, "ESC: Controls", renderer, nullptr, 20, h * 0.01f, Alignment::Left);
+          RenderText(&data->font_Game, "ESC: Controls", renderer, nullptr, 20, h * 0.01f, Alignment::Left);
         }
         
         if(data->scenes.gameplay.paused){
           DrawPauseMenu(data, renderer, (float)w, (float)h);
-          RenderText(&data->font, "Arrow keys for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
-          RenderText(&data->font, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
-          RenderText(&data->font, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
-          RenderText(&data->font, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
-          RenderText(&data->font, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
+          RenderText(&data->font_Game, "Arrow keys for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
+          RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
+          RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
+          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
         }
         break;}
         case SCENE_TYPES::CREDITS:
