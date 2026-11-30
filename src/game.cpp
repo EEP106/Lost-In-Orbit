@@ -278,19 +278,19 @@ extern "C" {
   }
 
   Position GetMoveInput(Input* input, bool& hasMoveInput){
-    if(KeyHeld(input,SDL_SCANCODE_RIGHT)){
+    if(KeyHeld(input, SDL_SCANCODE_RIGHT) || KeyHeld(input, SDL_SCANCODE_D)){
       hasMoveInput = true;
       return {1, 0};
     }
-    else if(KeyHeld(input,SDL_SCANCODE_LEFT)){
+    else if(KeyHeld(input, SDL_SCANCODE_LEFT) || KeyHeld(input, SDL_SCANCODE_A)){
       hasMoveInput = true;
       return {-1, 0};
     }
-    else if(KeyHeld(input,SDL_SCANCODE_UP)){
+    else if(KeyHeld(input, SDL_SCANCODE_UP) || KeyHeld(input, SDL_SCANCODE_W)){
       hasMoveInput = true;
       return {0, -1};
     }
-    else if(KeyHeld(input,SDL_SCANCODE_DOWN)){
+    else if(KeyHeld(input, SDL_SCANCODE_DOWN) || KeyHeld(input, SDL_SCANCODE_S)){
       hasMoveInput = true;
       return {0, 1};
     }
