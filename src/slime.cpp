@@ -207,6 +207,8 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
       if (supportedBuffer[i]) continue;
       
       Entity* entity = &level->entityBuffer[i];
+      if (!entity->active) continue;
+      
       for (int d = 0; d < 4; d++){
         Direction dir = (Direction)d;
         int xPos, yPos;
