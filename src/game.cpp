@@ -382,6 +382,7 @@ extern "C" {
     }
 
     bool entityHasNoLongerActing = false;
+    bool playerFell = false;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if(entity->progress_01 >= 1){
@@ -393,6 +394,7 @@ extern "C" {
           RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         }
         if(entity->action == Actions::FALLING){
+          if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
           RemoveCommand remove(entity);
           commandBuffer->timestamp--;
           Queue(commandBuffer, remove);
@@ -406,6 +408,11 @@ extern "C" {
     // Flush any actions queued in the precceding block.
     if (commandBuffer->queueHead > commandBuffer->index){
       Flush(commandBuffer, level);
+      if (playerFell){
+        Undo(commandBuffer, level);
+        commandBuffer->head = commandBuffer->index;
+        commandBuffer->queueHead = commandBuffer->index;
+      }
       return; // Since the rest of the script could depend on entities not acting.
     }
 
