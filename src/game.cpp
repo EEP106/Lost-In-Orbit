@@ -418,6 +418,7 @@ extern "C" {
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
+      IsMushroomOverToxic(level, commandBuffer);
       return; // Since the rest of the script could depend on entities not acting.
     }
     
