@@ -3,6 +3,7 @@
 #include <vector>
 #include "levels.h"
 #include "arena.h"
+#include "command.h"
 #include "Parsers/json.hpp"
 #include "common.h"
 #include "entity.h"
@@ -169,6 +170,37 @@ bool IsSolid(int x, int y, LevelData* level){
     if(level->tileset->solidBuffer[level->overlay_cells[i] - 1]) return true;   // stored as id + 1
   }
   return false;
+}
+
+bool IsToxic(int x, int y, LevelData* level) {
+  if(x < 0 || y < 0 || x >= level->w || y >= level->h) return false;
+  int i = y * level->w + x;
+
+  if (level->tileset->toxicBuffer[level->cells[i]]) return true;
+
+  if (level->overlay_cells != nullptr && level->overlay_cells[i] != 0) {
+    if (level->tileset->toxicBuffer[level->overlay_cells[i] - 1]) return true;
+  }
+  return false;
+}
+
+void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
+
+  for (int i = 0; i < level->entityCount; i++) {
+    Entity* entity = &level->entityBuffer[i];
+
+    if (!entity->active || entity->id != ENTITY_ID::MUSHROOM) {
+      continue;
+    }
+
+    if (IsToxic(entity->x, entity->y, level)) {
+      printf("Mushroom Over Toxic\n");
+      RemoveCommand remove(entity);
+      command_buffer->timestamp--;
+      Queue(command_buffer, remove);
+      command_buffer->timestamp++;
+    }
+  }
 }
 
 uint16_t GetCellID(LevelData* level, int x, int y){

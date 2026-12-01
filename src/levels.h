@@ -4,6 +4,7 @@
 #include "tilesetLibrary.h"
 #include "entity.h"
 #include "arena.h"
+#include "command.h"
 using namespace Memory;
 
 struct Goal{
@@ -30,6 +31,8 @@ struct LevelData{
 
 bool IsWalkable(int x, int y, LevelData* level);
 bool IsSolid(int x, int y, LevelData* level);
+bool IsToxic(int x, int y, LevelData* level);
+void MushroomOverToxic(LevelData* level, CommandBuffer* command_Buffer);
 void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* level_name);
 void CreateEntities(LevelData* lvl_data, Arena* arena);
 Entity* GetNextAvailableEntity(Entity* entityBuffer, int bufferSize);
