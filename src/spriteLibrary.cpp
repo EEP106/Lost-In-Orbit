@@ -50,7 +50,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Walk_Up, "assets/sprites/Alien_Walk_Up.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 956, 4, 1, 2},
-  {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 956, 4, 1, 2},
+  {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 900, 4, 1, 2},
   {SPRITE_ID::Alien_Falling, "assets/sprites/Alien_Falling.png", 256, 956},
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
@@ -72,7 +72,7 @@ static SpriteRenderInfo IdleFrame(Sprite* sprite, const uint64_t* ticks_total){
   return {frame, sprite};
 }
 
-SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total){  
+SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
   /*
   if(entity->id == ENTITY_ID::PLAYER && entity->action == Actions::ROTATING){
   Sprite* spritesheet = GetSprite(SPRITE_ID::Medusa_Rotate, spritebuffer);
@@ -119,6 +119,11 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
   */
   switch (entity->id) {
     case ENTITY_ID::PLAYER:{
+
+      if(floating){
+        Sprite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
+        return IdleFrame(float_sprite, ticks_total);
+      }
 
       if (entity->action == Actions::FALLING){
         return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
