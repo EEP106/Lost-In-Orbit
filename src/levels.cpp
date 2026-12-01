@@ -17,7 +17,7 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
   auto result = json::parse(stream);
   
   bool found = false;
-  vector<uint16_t> levelData = AssetManagement::GetCellDataFromJsonLayer(result, "level", &found); 
+  vector<uint16_t> levelData = AssetManagement::GetCellDataFromJsonLayer(result, "ground", &found); 
   
   assert(found);
   int first_non_zero_id = AssetManagement::GetFirstNonZeroCell(&levelData);
@@ -29,7 +29,7 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
   int cell_count = level->w * level->h;
   if(level->cell_capacity < cell_count){
     level->cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
-    level->overlay_cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
+    level->objects_cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
     level->cell_capacity = cell_count;
   }
   for (int i = 0; i < level->w * level->h; i++) {
@@ -53,13 +53,21 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
       }
       
       for (int i = 0; i < cell_count; i++) {
-        level->overlay_cells[i] = 0;
+        level->objects_cells[i] = 0;
       }
-      vector<uint16_t> overlay = AssetManagement::GetCellDataFromJsonLayer(result, "level_overlay", &found);
+      vector<uint16_t> objects = AssetManagement::GetCellDataFromJsonLayer(result, "objects", &found);
       if(found){
         for (int i = 0; i < cell_count; i++) {
-          level->overlay_cells[i] = overlay[i] == 0 ? 0 : GetLocalTileID(overlay[i], result) + 1;
+          level->objects_cells[i] = objects[i] == 0 ? 0 : GetLocalTileID(objects[i], result) + 1;
         }
+      }
+    }
+    level->overlay_cells = nullptr;
+    vector<uint16_t> overlay = AssetManagement::GetCellDataFromJsonLayer(result, "ground_overlay", &found);
+    if(found){
+      level->overlay_cells = ALLOC_ARRAY(arena, uint16_t, level->w * level->h);
+      for (int i = 0; i < level->w * level->h; i++) {
+        level->overlay_cells[i] = overlay[i] == 0 ? 0 : GetLocalTileID(overlay[i], result) + 1;
       }
     }
     
@@ -154,8 +162,8 @@ bool IsWalkable(int x, int y, LevelData* level){
   
   if(!level->tileset->walkableBuffer[level->cells[i]]) return false;
   
-  if(level->overlay_cells != nullptr && level->overlay_cells[i] != 0){
-    if(!level->tileset->walkableBuffer[level->overlay_cells[i] - 1]) return false;   // stored as id + 1
+  if(level->objects_cells != nullptr && level->objects_cells[i] != 0){
+    if(!level->tileset->walkableBuffer[level->objects_cells[i] - 1]) return false;   // stored as id + 1
   }
   return true;
 }
@@ -166,8 +174,8 @@ bool IsSolid(int x, int y, LevelData* level){
   
   if(level->tileset->solidBuffer[level->cells[i]]) return true;
 
-  if(level->overlay_cells != nullptr && level->overlay_cells[i] != 0){
-    if(level->tileset->solidBuffer[level->overlay_cells[i] - 1]) return true;   // stored as id + 1
+  if(level->objects_cells != nullptr && level->objects_cells[i] != 0){
+    if(level->tileset->solidBuffer[level->objects_cells[i] - 1]) return true;   // stored as id + 1
   }
   return false;
 }

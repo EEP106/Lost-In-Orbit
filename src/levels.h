@@ -23,6 +23,7 @@ struct LevelData{
   Entity* entityBuffer;
   int entityCount;
   const Tileset* tileset;
+  uint16_t* objects_cells;
   uint16_t* overlay_cells;
   int cell_capacity;
   int goal_capacity;
