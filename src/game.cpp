@@ -95,7 +95,7 @@ extern "C" {
     SDL_SetTextureBlendMode(blackfade, SDL_BLENDMODE_BLEND);
     InitializeGame(&data->scenes.gameplay, data->arena_levels, data->tilesetBuffer);
     InitializeMenu(&data->scenes.mainMenu, data->spriteBuffer, &data->font, data->arena_main);
-    PlaySong(SONG_ID::THEME);
+    // PlaySong(SONG_ID::THEME);
     ChangeScene(data, SCENE_TYPES::MAINMENU);
   }
   
@@ -418,6 +418,7 @@ extern "C" {
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
+        PlaySFX(SFX_ID::FALLING);
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;

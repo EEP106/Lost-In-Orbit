@@ -10,7 +10,8 @@ AudioSystem* g_audioSystem;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::JUMP, "assets/audio/sfx/fallback.wav"},
+  {SFX_ID::JUMP, "assets/audio/sfx/footStepSound.wav"},
+  {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -76,7 +77,7 @@ void PlaySong(SONG_ID id){
   const char* song_name;
   switch (id) {
   case SONG_ID::THEME:
-    song_name = "assets/audio/music/hellofatime.mp3";
+    song_name = "assets/audio/music/homm2Song.ogg";
     break;
   case SONG_ID::NONE:
     break;
