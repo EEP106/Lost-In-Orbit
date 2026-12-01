@@ -196,6 +196,10 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
 
   for (int i = 0; i < level->entityCount; i++){
     Entity* entity = &level->entityBuffer[i];
+    if (!entity->active){
+      supportedBuffer[i] = true;
+      continue;
+    }
     bool isWalkable = IsWalkable(entity->x, entity->y, level);
     supportedBuffer[i] = isWalkable;
   }
