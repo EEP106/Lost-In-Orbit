@@ -81,6 +81,12 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       entity->action = set->to;
       break;
       }
+    case CMD_TYPE::TILE_CHANGE: {
+      TileChangeCommand* tile = &cmd.tile_change;
+
+      level->cells[tile->y * level->w + tile->x] = tile->tileNew;
+      break;
+      }
     }
 }
 
@@ -144,6 +150,13 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       entity->action = set->from;
       break;
       }
+    case CMD_TYPE::TILE_CHANGE: {
+      TileChangeCommand* tile = &cmd.tile_change;
+
+      level->cells[tile->y * level->w + tile->x] = tile->tileOld;
+
+      break;
+    }
     }
 }
 

@@ -17,6 +17,7 @@ struct LevelData{
   int w;
   int h;
   uint16_t* cells;
+  uint16_t* original_cells;
   Goal* goals;
   int goalCount; 
   const char* level_path;
@@ -27,7 +28,7 @@ struct LevelData{
   uint16_t* overlay_cells;
   int cell_capacity;
   int goal_capacity;
-};
+  };
 
 
 bool IsWalkable(int x, int y, LevelData* level);

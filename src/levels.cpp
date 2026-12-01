@@ -28,6 +28,7 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
   level->tileset = tileset;
   int cell_count = level->w * level->h;
   if(level->cell_capacity < cell_count){
+    level->original_cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
     level->cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
     level->objects_cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
     level->cell_capacity = cell_count;
@@ -38,6 +39,7 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
       local_id = 0;
     }
     level->cells[i] = local_id;
+    level->original_cells[i] = level->cells[i];
   }
   
   vector<uint16_t> onLevel = AssetManagement::GetCellDataFromJsonLayer(result, "on_level", &found);
@@ -202,9 +204,14 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
     }
 
     if (IsToxic(entity->x, entity->y, level)) {
+
+      uint16_t oldTile = GetCellID(level, entity->x, entity->y);
+      TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
+
       printf("Mushroom Over Toxic\n");
       RemoveCommand remove(entity);
       command_buffer->timestamp--;
+      Queue(command_buffer, tile);
       Queue(command_buffer, remove);
       command_buffer->timestamp++;
     }
