@@ -11,56 +11,62 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
     break;
   case CMD_TYPE::MOVE: {
       MoveCommand mv = cmd.move;
-      mv.entity->x_prev = mv.entity->x;
-      mv.entity->y_prev = mv.entity->y;
-      mv.entity->x += mv.xDir;
-      mv.entity->y += mv.yDir;
+      Entity* entity = GetEntity(level, mv.xPos, mv.yPos);
+      assert(entity != nullptr);
+      entity->x_prev = entity->x;
+      entity->y_prev = entity->y;
+      entity->x += mv.xDir;
+      entity->y += mv.yDir;
       if(fromRedo == FromRedo::Yes){
-        mv.entity->progress_01 = 1;
+        entity->progress_01 = 1;
       }
-      mv.entity->action = Actions::MOVING;
+      entity->action = Actions::MOVING;
       if(fromRedo == FromRedo::No){
-        PostMove(mv.entity, level,commandBuffer);
+        PostMove(entity, level,commandBuffer);
       }
       break;
     }
   case CMD_TYPE::ROTATE:{
       RotateCommand* rotate = &cmd.rotate;
-      if(!HasBehaviour(rotate->entity, CAN_ROTATE)){
+      Entity* entity = GetEntity(level, rotate->xPos, rotate->yPos);
+      assert(entity != nullptr);
+      if(!HasBehaviour(entity, CAN_ROTATE)){
         break;
       }
       if(fromRedo == FromRedo::Yes){
-        rotate->entity->progress_01 = 1;
+        entity->progress_01 = 1;
       }
-      rotate->entity->action = Actions::ROTATING;
+      entity->action = Actions::ROTATING;
       if(fromRedo == FromRedo::No){
-        PreRotation(rotate->entity, level, commandBuffer, rotate->from, rotate->to);
+        PreRotation(entity, level, commandBuffer, rotate->from, rotate->to);
       }
-      rotate->entity->facing_previous = rotate->from;
-      rotate->entity->facing_current = rotate->to;
+      entity->facing_previous = rotate->from;
+      entity->facing_current = rotate->to;
       if(fromRedo == FromRedo::No){
-        PostRotation(rotate->entity, level, commandBuffer, rotate->from, rotate->to);
+        PostRotation(entity, level, commandBuffer, rotate->from, rotate->to);
       }
       break;
     }
   case CMD_TYPE::MODIFY_BEHAVIOUR:{
       ModifyBehaviourCommand modify = cmd.modify;
+      Entity* entity = GetEntity(level, modify.xPos, modify.yPos);
+      assert(entity != nullptr);
       if(modify.mode == ModifyBehaviourCommand::ADD){
-        AddBehaviour(modify.entity, modify.flag); 
+        AddBehaviour(entity, modify.flag); 
       }
       else{
-        RemoveBehaviour(modify.entity, modify.flag); 
+        RemoveBehaviour(entity, modify.flag); 
       }
       break;
     }
     case CMD_TYPE::ADD:{
       AddCommand* add = &cmd.add;
-      AddEntity(add->id, add->x, add->y, level);
+      AddEntity(add->id, add->xPos, add->yPos, level);
       break;
     }
     case CMD_TYPE::REMOVE:{
       RemoveCommand* remove = &cmd.remove;
-      RemoveEntity(remove->x, remove->y, level);
+      RemoveEntity(remove->xPos, remove->yPos, level);
       break;          
       }
     case CMD_TYPE::SWAP_ACTIVE:{
@@ -70,7 +76,9 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       }
     case CMD_TYPE::SET_ACTION:{
       SetActionCommand* set = &cmd.set_action;
-      set->entity->action = set->to;
+      Entity* entity = GetEntity(level, set->xPos, set->yPos);
+      assert(entity != nullptr);
+      entity->action = set->to;
       break;
       }
     }
@@ -82,39 +90,45 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       break;
     case CMD_TYPE::MOVE:{
       MoveCommand mv = cmd.move;
-      mv.entity->x -= mv.xDir;      
-      mv.entity->y -= mv.yDir;
-      mv.entity->progress_01 = 1;
+      Entity* entity = GetEntity(level, mv.xPos + mv.xDir, mv.yPos + mv.yDir);
+      assert(entity != nullptr);
+      entity->x -= mv.xDir;      
+      entity->y -= mv.yDir;
+      entity->progress_01 = 1;
       }
        break;
     case CMD_TYPE::ROTATE:{
       RotateCommand rotate = cmd.rotate;
-      if(!HasBehaviour(rotate.entity, CAN_ROTATE)){
+      Entity* entity = GetEntity(level, rotate.xPos, rotate.yPos);
+      assert(entity != nullptr);
+      if(!HasBehaviour(entity, CAN_ROTATE)){
         break;
       }
-      rotate.entity->facing_current = rotate.from;
-      rotate.entity->progress_01 = 1;
+      entity->facing_current = rotate.from;
+      entity->progress_01 = 1;
       break;
       }
     case CMD_TYPE::MODIFY_BEHAVIOUR: {
       ModifyBehaviourCommand modify = cmd.modify;
+      Entity* entity = GetEntity(level, modify.xPos, modify.yPos);
+      assert(entity != nullptr);
       if(modify.mode == ModifyBehaviourCommand::ADD){
-        RemoveBehaviour(modify.entity, modify.flag); 
+        RemoveBehaviour(entity, modify.flag); 
       }
       else{
-        AddBehaviour(modify.entity, modify.flag); 
+        AddBehaviour(entity, modify.flag); 
       }
       break;
     }
     case CMD_TYPE::ADD:{
         AddCommand* add = &cmd.add;
-        RemoveEntity(add->x, add->y, level);
+        RemoveEntity(add->xPos, add->yPos, level);
         break;          
       }
     case CMD_TYPE::REMOVE:{
         RemoveCommand* remove = &cmd.remove;
-        AddEntity(remove->storedID, remove->x, remove->y, level);
-        Entity* entity = GetEntity(level, remove->x, remove->y);
+        AddEntity(remove->storedID, remove->xPos, remove->yPos, level);
+        Entity* entity = GetEntity(level, remove->xPos, remove->yPos);
         SetBehaviour(entity, remove->storedBehaviour); 
         break;            
       }
@@ -125,7 +139,9 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       }
     case CMD_TYPE::SET_ACTION:{
       SetActionCommand* set = &cmd.set_action;
-      set->entity->action = set->from;
+      Entity* entity = GetEntity(level, set->xPos, set->yPos);
+      assert(entity != nullptr);
+      entity->action = set->from;
       break;
       }
     }

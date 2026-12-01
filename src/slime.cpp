@@ -21,9 +21,9 @@ bool EntityHasMoveQueued(CommandBuffer* command, Entity* entity){
   for(int i = command->index; i < command->queueHead; i++){
     AnyCommand cmd = command->allCommands[i];
     if (cmd.command.type != CMD_TYPE::MOVE) continue; 
-
     MoveCommand move = cmd.move;
-    if (move.entity == entity) return true;
+
+    if (entity->x == move.xPos && entity->y == move.yPos) return true;
   }
 
   return false;
@@ -54,16 +54,11 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
   for (int i = 0; i < slimeCount; i++) slimeMovableStates[i] = SlimeMovable::Undetermined;
 
   // Mark already moving slimes as moving, happens when player pushes slimes.
-  for (int i = command->index; i < command->queueHead; i++){
-    AnyCommand cmd = command->allCommands[i];
-
-    if (cmd.command.type != CMD_TYPE::MOVE) continue;
-    Entity* movedEntity = cmd.move.entity;
-
-    for (int j = 0; j < slimeCount; j++){
-      Entity* slime = slimeBuffer[j];
-      if (slime == movedEntity) slimeMovableStates[j] = SlimeMovable::Pushed;
-    }
+  for (int i = 0; i < slimeCount; i++){
+    Entity* slime = slimeBuffer[i];
+    if (EntityHasMoveQueued(command, slime)){
+      slimeMovableStates[i] = SlimeMovable::Pushed;
+    } 
   }
 
   // Conditionally mark slimes as blocked iterativley.

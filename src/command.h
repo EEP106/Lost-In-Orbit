@@ -33,14 +33,14 @@ struct SwapActiveEntityCommand : Command {
 };
 
 struct RemoveCommand : Command{
-  int x;
-  int y;
+  int xPos;
+  int yPos;
   Behaviour storedBehaviour;
   ENTITY_ID storedID;
 
   RemoveCommand(Entity* entity){
-    x = entity->x;
-    y = entity->y;
+    xPos = entity->x;
+    yPos = entity->y;
     storedBehaviour = entity->behaviour;
     storedID = entity->id;
     type = CMD_TYPE::REMOVE;
@@ -48,13 +48,13 @@ struct RemoveCommand : Command{
 };
 
 struct AddCommand : Command{
-  int x;
-  int y;
+  int xPos;
+  int yPos;
   ENTITY_ID id;
 
   AddCommand(int x, int y, ENTITY_ID id){
-    this->x = x;
-    this->y = y;
+    this->xPos = x;
+    this->yPos = y;
     this->id = id;
     type = CMD_TYPE::ADD;
   }
@@ -66,11 +66,13 @@ struct ModifyBehaviourCommand : Command {
     REMOVE
   };
   
-  Entity* entity;
+  int xPos;
+  int yPos;
   Behaviour flag;
   Mode mode;
   ModifyBehaviourCommand(Entity* entity, Behaviour flag, Mode mode){
-  this->entity = entity;
+  this->xPos = entity->x;
+  this->yPos = entity->y;
   this->flag = flag;
   this->mode = mode;
   type = CMD_TYPE::MODIFY_BEHAVIOUR;
@@ -78,12 +80,14 @@ struct ModifyBehaviourCommand : Command {
 };
 
 struct RotateCommand : Command{
-  Entity* entity;
+  int xPos;
+  int yPos;
   Direction from;
   Direction to;
 
   RotateCommand(Entity* entity, Direction from, Direction to){
-    this->entity = entity;
+    this->xPos = entity->x;
+    this->yPos = entity->y;
     this->from = from;
     this->to = to;
     type = CMD_TYPE::ROTATE;
@@ -91,12 +95,14 @@ struct RotateCommand : Command{
 };
 
 struct MoveCommand : Command {
-  Entity* entity;
+  int xPos;
+  int yPos;
   int xDir;
   int yDir;
 
   MoveCommand(Entity* entity, int xDir, int yDir){
-    this->entity = entity;
+    this->xPos = entity->x;
+    this->yPos = entity->y;
     this->xDir = xDir;
     this->yDir = yDir;
     type = CMD_TYPE::MOVE;
@@ -104,12 +110,14 @@ struct MoveCommand : Command {
 };
 
 struct SetActionCommand : Command {
-  Entity* entity;
+  int xPos;
+  int yPos;
   Actions from;
   Actions to;
 
   SetActionCommand(Entity* entity, Actions action){
-    this->entity = entity;
+    this->xPos = entity->x;
+    this->yPos = entity->y;
     this->from = entity->action;
     this->to = action;
     type = CMD_TYPE::SET_ACTION;
