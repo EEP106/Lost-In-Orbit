@@ -9,6 +9,7 @@ enum class SFX_ID{
   FALLBACK,
   JUMP,
   FALLING,
+  MUSHROOM_ACID,
   
   COUNT
 };

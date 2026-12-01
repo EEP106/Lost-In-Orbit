@@ -105,7 +105,6 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
       RenderEntityFalling(data, renderer, entity);
       continue;
     }
-    
     bool floating = !IsWalkable(entity->x, entity->y, lvl);
     if(entity->action == Actions::MOVING){
       floating = floating || !IsWalkable(entity->x_prev, entity->y_prev, lvl); // also float when moving from a non walkable tile to a walkable tile

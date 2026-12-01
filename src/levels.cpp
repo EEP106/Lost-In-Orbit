@@ -3,6 +3,7 @@
 #include <vector>
 #include "levels.h"
 #include "arena.h"
+#include "audioSystem.h"
 #include "command.h"
 #include "Parsers/json.hpp"
 #include "common.h"
@@ -220,6 +221,7 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
       command_buffer->timestamp--;
       Queue(command_buffer, tile);
       Queue(command_buffer, remove);
+      PlaySFX(SFX_ID::MUSHROOM_ACID);
       command_buffer->timestamp++;
     }
   }

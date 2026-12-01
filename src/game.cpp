@@ -413,11 +413,29 @@ extern "C" {
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
+      for (int i = 0; i < unsupportedCount; i++) {
+        Entity* entity = unsupportedEntities[i];
+
+        printf(
+        "UNSUPPORTED active=%d id=%d x=%d y=%d\n",
+        entity->active,
+        entity->id,
+        entity->x,
+        entity->y
+    );
+      }
+
       commandBuffer->timestamp--;
 
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
+        printf(
+    "FALLING entity id=%d x=%d y=%d\n",
+    entity->id,
+    entity->x,
+    entity->y
+);
         PlaySFX(SFX_ID::FALLING);
         Push(commandBuffer, setAction, level);
       }
