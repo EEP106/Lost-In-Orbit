@@ -60,13 +60,7 @@ static const char* LEVEL_TEXTS[] = {
   "THANK YOU FOR PLAYING!"
 };
 
-void copyOriginalCells(Gameplay *gameplay) {
-  LevelData* level = &gameplay->levels[gameplay->currentLevelIndex];
-  int cellCount = level->w * level->h;
-  for (int i = 0; i < cellCount; i++) {
-    level->cells[i] = level->original_cells[i];
-  }
-}
+
 
 extern "C" {
   
@@ -108,7 +102,7 @@ extern "C" {
   void StartLevel(Gameplay* gameplay, Arena* arena_commands, Arena* arena_entities){
     ResetCommandBuffer(gameplay->commandBuffer);
     Reset(arena_commands);
-    copyOriginalCells(gameplay);
+    resetCells(GetCurrentLevel(gameplay));
     CreateEntities(&gameplay->levels[gameplay->currentLevelIndex], arena_entities);
     gameplay->activePlayerIndex = 0;
   }

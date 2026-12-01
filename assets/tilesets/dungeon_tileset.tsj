@@ -60,9 +60,14 @@
                  "value":false
                 }, 
                 {
-                 "name":"walkable",
+                 "name":"toxic",
                  "type":"bool",
                  "value":false
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":true
                 }]
         }, 
         {
@@ -72,6 +77,11 @@
                  "name":"solid",
                  "type":"bool",
                  "value":false
+                }, 
+                {
+                 "name":"toxic",
+                 "type":"bool",
+                 "value":true
                 }, 
                 {
                  "name":"walkable",

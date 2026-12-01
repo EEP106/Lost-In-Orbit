@@ -95,6 +95,13 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
   }
 }
 
+void resetCells(LevelData* level) {
+  int cellCount = level->w * level->h;
+  for (int i = 0; i < cellCount; i++) {
+    level->cells[i] = level->original_cells[i];
+  }
+}
+
 void CreateEntities(LevelData* lvl_data, Arena* arena){
   Reset(arena);
   lvl_data->entityCount = 0;
