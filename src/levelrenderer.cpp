@@ -97,7 +97,11 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
       continue;
     }
     
-    SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
+    bool floating = !IsWalkable(entity->x, entity->y, lvl);
+    if(entity->action == Actions::MOVING){
+      floating = floating || !IsWalkable(entity->x_prev, entity->y_prev, lvl); // also float when moving from a non walkable tile to a walkable tile
+    }
+    SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
     float x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
     float y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
     float ground_y = y_animated;
@@ -112,7 +116,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated, y_animated, 1, 1, false);
     if(is_slime) SHADERS::EndRipple(renderer);
 
-    if(entity == activeEntity){
+    if(entity->id == ENTITY_ID::PLAYER){
       SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);
       BeginSlimeRipple(data, renderer);
       RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, ground_y);
