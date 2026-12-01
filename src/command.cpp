@@ -87,6 +87,23 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       level->cells[tile->y * level->w + tile->x] = tile->tileNew;
       break;
       }
+    case CMD_TYPE::SWAP_ENTITIES:{
+      SwapEntitiesCommand swap = cmd.swap_entities;
+      Entity* a = GetEntity(level, swap.ax, swap.ay);
+      Entity* b = GetEntity(level, swap.bx, swap.by);
+      assert(a != nullptr && b != nullptr);
+      a->x = swap.bx;
+      a->y = swap.by;
+      b->x = swap.ax;
+      b->y = swap.ay;
+      if(fromRedo == FromRedo::Yes){
+        a->progress_01 = 1;
+        b->progress_01 = 1;
+      }
+      a->action = Actions::MOVING;
+      b->action = Actions::MOVING;
+      break;
+      }
     }
 }
 
@@ -157,7 +174,18 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
 
       break;
     }
+    case CMD_TYPE::SWAP_ENTITIES:{
+      SwapEntitiesCommand swap = cmd.swap_entities;
+      Entity* a = GetEntity(level, swap.bx, swap.by);
+      Entity* b = GetEntity(level, swap.ax, swap.ay);
+      assert(a != nullptr && b != nullptr);
+      a->x = swap.ax;
+      a->y = swap.ay;
+      b->x = swap.bx;
+      b->y = swap.by;
+      break;
     }
+  }
 }
 
 void Queue(CommandBuffer *buffer, AnyCommand cmd){

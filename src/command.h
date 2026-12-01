@@ -11,7 +11,8 @@ enum class CMD_TYPE : uint8_t{
   REMOVE = 5,
   SWAP_ACTIVE = 6,
   SET_ACTION = 7,
-  TILE_CHANGE = 8
+  TILE_CHANGE = 8,
+  SWAP_ENTITIES = 9,
 };
 
 struct Command {
@@ -142,6 +143,21 @@ struct TileChangeCommand : Command {
   }
 };
 
+struct SwapEntitiesCommand : Command {
+  int ax;
+  int ay;
+  int bx;
+  int by;
+
+  SwapEntitiesCommand(Entity* a, Entity* b){
+    ax = a->x;
+    ay = a->y;
+    bx = b->x;
+    by = b->y;
+    type = CMD_TYPE::SWAP_ENTITIES;
+  }
+};
+
 union AnyCommand {
   Command command;
   MoveCommand move;
@@ -152,6 +168,7 @@ union AnyCommand {
   SwapActiveEntityCommand swap_active;
   SetActionCommand set_action;
   TileChangeCommand tile_change;
+  SwapEntitiesCommand swap_entities;
 
   AnyCommand(MoveCommand mov){
     move = mov;
@@ -176,6 +193,9 @@ union AnyCommand {
   }
   AnyCommand(TileChangeCommand tc) {
     tile_change = tc;
+  }
+  AnyCommand(SwapEntitiesCommand se){
+    swap_entities = se;
   }
 };
 

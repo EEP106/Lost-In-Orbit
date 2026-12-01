@@ -183,10 +183,8 @@ bool TryShuffle(LevelData* level, CommandBuffer* command, int xDir, int yDir){
     if (!inFront->active) continue;
     if (inFront->id != ENTITY_ID::SLIME) continue;
 
-    MoveCommand movePlayer(player, xDir, yDir);
-    MoveCommand moveSlime(inFront, -xDir, -yDir);
-    Queue(command, movePlayer);
-    Queue(command, moveSlime);
+    SwapEntitiesCommand swap(player, inFront);
+    Queue(command, swap);
     hasShuffled = true;
   }
 
