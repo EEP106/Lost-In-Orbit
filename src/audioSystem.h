@@ -10,6 +10,8 @@ enum class SFX_ID{
   JUMP,
   FALLING,
   MUSHROOM_ACID,
+  SLIME_CONNECT,
+  SLIME_DISCONNECT,
   
   COUNT
 };

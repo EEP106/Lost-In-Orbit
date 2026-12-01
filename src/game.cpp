@@ -422,14 +422,6 @@ extern "C" {
 
       for (int i = 0; i < unsupportedCount; i++) {
         Entity* entity = unsupportedEntities[i];
-
-        printf(
-        "UNSUPPORTED active=%d id=%d x=%d y=%d\n",
-        entity->active,
-        entity->id,
-        entity->x,
-        entity->y
-    );
       }
 
       commandBuffer->timestamp--;
@@ -437,13 +429,7 @@ extern "C" {
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
-        printf(
-    "FALLING entity id=%d x=%d y=%d\n",
-    entity->id,
-    entity->x,
-    entity->y
-);
-        PlaySFX(SFX_ID::FALLING);
+        PlaySFX(SFX_ID::FALLING , 0.1);
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;

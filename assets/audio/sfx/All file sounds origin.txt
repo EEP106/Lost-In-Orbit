@@ -3,4 +3,6 @@ fallingSound : https://pixabay.com/sound-effects/film-special-effects-fx-falling
 footStepSound : https://pixabay.com/sound-effects/film-special-effects-st1-footstep-sfx-323053/
 Jump sound : https://pixabay.com/sound-effects/film-special-effects-jump-sound-531048/
 mushroomIntoAcidSound : https://pixabay.com/sound-effects/film-special-effects-water-splash-229315/
+slimeConnect : https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/
+slimeDisconnect : https://pixabay.com/sound-effects/nature-slime-water-3-381256/
 
