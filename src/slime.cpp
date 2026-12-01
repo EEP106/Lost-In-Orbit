@@ -144,9 +144,21 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
     }
   }
 
-  for (int i = 0; i < slimeCount; i++){
+  int slimeMovableCount = 0;
+  Entity** slimeMovableBuffer = ALLOC_ARRAY(arena_scratch, Entity*, slimeCount);
+  for(int i = 0; i < slimeCount; i++){
     if (slimeMovableStates[i] != SlimeMovable::Movable) continue;
-    Entity* slime = slimeBuffer[i];
+    slimeMovableBuffer[slimeMovableCount] = slimeBuffer[i];
+    slimeMovableCount++;
+  }
+
+  auto sortSlimeByDirection = [&] (Entity* a, Entity* b) {
+    return (a->x * xDir + a->y * yDir) > (b->x * xDir + b->y * yDir);
+  };
+  std::sort(slimeMovableBuffer, slimeMovableBuffer + slimeMovableCount, sortSlimeByDirection);
+
+  for (int i = 0; i < slimeMovableCount; i++){
+    Entity* slime = slimeMovableBuffer[i];
 
     Entity* entityInFront = GetEntity(level, slime->x + xDir, slime->y + yDir);
     if (entityInFront == nullptr || entityInFront->id == ENTITY_ID::PLAYER || entityInFront->id == ENTITY_ID::SLIME){
@@ -171,10 +183,8 @@ bool TryShuffle(LevelData* level, CommandBuffer* command, int xDir, int yDir){
     if (!inFront->active) continue;
     if (inFront->id != ENTITY_ID::SLIME) continue;
 
-    MoveCommand movePlayer(player, xDir, yDir);
-    MoveCommand moveSlime(inFront, -xDir, -yDir);
-    Queue(command, movePlayer);
-    Queue(command, moveSlime);
+    SwapEntitiesCommand swap(player, inFront);
+    Queue(command, swap);
     hasShuffled = true;
   }
 

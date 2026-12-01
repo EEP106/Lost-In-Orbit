@@ -43,56 +43,54 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
     level->original_cells[i] = level->cells[i];
   }
   
-  vector<uint16_t> onLevel = AssetManagement::GetCellDataFromJsonLayer(result, "on_level", &found);
+
+  const int GOAL_TILE_ID = 0; // same id as in Tiled
+
+  for (int i = 0; i < cell_count; i++) {
+    level->objects_cells[i] = 0;
+  }
+  level->goalCount = 0;
+
+  vector<uint16_t> objects = AssetManagement::GetCellDataFromJsonLayer(result, "objects", &found);
   if(found){
-    int firstNonZero = AssetManagement::GetFirstNonZeroCell(&onLevel);
-    id_offset = Get_Tileset_ID_Offset_From_Tilemap(firstNonZero, result);
-    level->goalCount = 0;
-    
-    for (int i = 0; i < level->w * level->h; i++) {
-      int local_id = onLevel[i] - id_offset + 1;
-      if(local_id > 0){
-        level->goalCount++;
-      }
-      
-      for (int i = 0; i < cell_count; i++) {
-        level->objects_cells[i] = 0;
-      }
-      vector<uint16_t> objects = AssetManagement::GetCellDataFromJsonLayer(result, "objects", &found);
-      if(found){
-        for (int i = 0; i < cell_count; i++) {
-          level->objects_cells[i] = objects[i] == 0 ? 0 : GetLocalTileID(objects[i], result) + 1;
-        }
+    int goal_count = 0;
+    for (int i = 0; i < cell_count; i++) {
+      if(objects[i] != 0 && GetLocalTileID(objects[i], result) == GOAL_TILE_ID){
+        goal_count++;
       }
     }
-    level->overlay_cells = nullptr;
-    vector<uint16_t> overlay = AssetManagement::GetCellDataFromJsonLayer(result, "ground_overlay", &found);
-    if(found){
-      level->overlay_cells = ALLOC_ARRAY(arena, uint16_t, level->w * level->h);
-      for (int i = 0; i < level->w * level->h; i++) {
-        level->overlay_cells[i] = overlay[i] == 0 ? 0 : GetLocalTileID(overlay[i], result) + 1;
-      }
+
+    if(level->goal_capacity < goal_count){
+      level->goals = ALLOC_ARRAY(arena, Goal, goal_count);
+      level->goal_capacity = goal_count;
     }
-    
-    if(level->goal_capacity < level->goalCount){
-      level->goals = ALLOC_ARRAY(arena, Goal, level->goalCount);
-      level->goal_capacity = level->goalCount;
-    }
-    int index = 0;
-    for (int i = 0; i < level->w * level->h; i++) {
-      int local_id = onLevel[i] - id_offset + 1;
-      if(local_id < 0){
-        local_id = 0;
-      }
-      if(local_id != 0){
+
+    int goal_index = 0;
+    for (int i = 0; i < cell_count; i++) {
+      if(objects[i] == 0) continue;
+      int local_id = GetLocalTileID(objects[i], result);
+
+      if(local_id == GOAL_TILE_ID){
         int x;
         int y;
         Convert1DTo2D(i, level->w, &x, &y);
-        level->goals[index].x = x; 
-        level->goals[index].y = y; 
-        index++;
+        level->goals[goal_index] = {x, y, 0.0f};
+        goal_index++;
       }
-    }  
+      else{
+        level->objects_cells[i] = local_id + 1;
+      }
+    }
+    level->goalCount = goal_count;
+  }
+
+  level->overlay_cells = nullptr;
+  vector<uint16_t> overlay = AssetManagement::GetCellDataFromJsonLayer(result, "ground_overlay", &found);
+  if(found){
+    level->overlay_cells = ALLOC_ARRAY(arena, uint16_t, cell_count);
+    for (int i = 0; i < cell_count; i++) {
+      level->overlay_cells[i] = overlay[i] == 0 ? 0 : GetLocalTileID(overlay[i], result) + 1;
+    }
   }
 }
 
@@ -173,7 +171,7 @@ bool IsWalkable(int x, int y, LevelData* level){
   if(!level->tileset->walkableBuffer[level->cells[i]]) return false;
   
   if(level->objects_cells != nullptr && level->objects_cells[i] != 0){
-    if(!level->tileset->walkableBuffer[level->objects_cells[i] - 1]) return false;   // stored as id + 1
+    if(!level->tileset->walkableBuffer[level->objects_cells[i] - 1]) return false;
   }
   return true;
 }
@@ -185,7 +183,7 @@ bool IsSolid(int x, int y, LevelData* level){
   if(level->tileset->solidBuffer[level->cells[i]]) return true;
 
   if(level->objects_cells != nullptr && level->objects_cells[i] != 0){
-    if(level->tileset->solidBuffer[level->objects_cells[i] - 1]) return true;   // stored as id + 1
+    if(level->tileset->solidBuffer[level->objects_cells[i] - 1]) return true;
   }
   return false;
 }
