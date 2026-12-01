@@ -33,6 +33,8 @@ enum class SPRITE_ID{
   Alien_Idle_Left,
   Alien_Idle_Up,
   Alien_Idle_Down,
+  Alien_Float_Down,
+  Alien_Falling,
   test_entity,
   Background_Asteroid_1,
   Background_Asteroid_2

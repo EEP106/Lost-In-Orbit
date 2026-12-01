@@ -5,9 +5,12 @@
 #include "levels.h"
 #include "rendering.h"
 #include "spriteLibrary.h"
+#include "common.h"
+#include "rippleShaders.h"
 #include <algorithm>
 #include <cmath>
 
+static constexpr int SLIME_RIPPLE_SLOT = 3;
 void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
   Gameplay* gameplay = &gameData->scenes.gameplay;
   LevelData* level = &gameplay->levels[gameplay->currentLevelIndex];
@@ -52,6 +55,24 @@ bool IsEntityBelowOtherEntity(Entity* a, Entity* b){
   return a->y < b->y;
 }
 
+static void BeginSlimeRipple(GameData* data, SDL_Renderer* renderer){
+  float t = (float)(*data->ticks_total) / FPS;
+  SHADERS::BeginRipple(renderer, SLIME_RIPPLE_SLOT, {t, 0.015f, 1.0f, 3.0f, 0.0f});
+}
+
+void RenderEntityFalling(GameData* data, SDL_Renderer* renderer, Entity* entity){
+  LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
+  SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
+  float scale = std::lerp(1.0, 0.8, entity->progress_01);
+  float alpha = std::lerp(1.0, 0.0, entity->progress_01);
+  RenderSprite_OnTile(sprite, level, renderer, &data->camera, entity->x, entity->y, scale, alpha);
+
+  if(entity == GetActiveEntity(&data->scenes.gameplay)){
+    SpriteRenderInfo slime = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);  
+    RenderSprite_OnTile(slime, level, renderer, &data->camera, entity->x, entity->y, scale, alpha);
+  }
+}
+
 void RenderEntities(GameData* data, SDL_Renderer* renderer){
   LevelData* lvl = &data->scenes.gameplay.levels[data->scenes.gameplay.currentLevelIndex];
   
@@ -70,26 +91,32 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     if(entity->active == false){
       continue;
     }
+
+    if (entity->action == Actions::FALLING){
+      RenderEntityFalling(data, renderer, entity);
+      continue;
+    }
+    
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
     float x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
     float y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
     float ground_y = y_animated;
     if(entity->action == Actions::MOVING && HasBehaviour(entity, Behaviour::JUMPS)){
-      y_animated -= (data->scenes.gameplay.input_buffer_read_count % 2 == 0 ? 0.2 : 0.1) * sinf(entity->progress_01 * 3.14);
+      y_animated -= (data->scenes.gameplay.commandBuffer->timestamp % 2 == 0 ? 0.2 : 0.1) * sinf(entity->progress_01 * 3.14);
     }
     
     Sprite* dropshadow = &data->spriteBuffer[(int)SPRITE_ID::Dropshadow];
     
-    if (entity->id != ENTITY_ID::SLIME && entity->id != ENTITY_ID::PLAYER)
-    {
-      RenderSprite_OnTile(dropshadow, lvl, renderer, &data->camera, x_animated, ground_y, 1, 0.4, false);
-    }
-    
+    bool is_slime = entity->id == ENTITY_ID::SLIME;
+    if(is_slime) BeginSlimeRipple(data, renderer);
     RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated, y_animated, 1, 1, false);
+    if(is_slime) SHADERS::EndRipple(renderer);
 
     if(entity == activeEntity){
-      SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);  
+      SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);
+      BeginSlimeRipple(data, renderer);
       RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, ground_y);
+      SHADERS::EndRipple(renderer);
     }
   }        
 }

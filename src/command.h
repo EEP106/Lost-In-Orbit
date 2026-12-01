@@ -10,7 +10,8 @@ enum class CMD_TYPE : uint8_t{
   ADD = 4,
   REMOVE = 5,
   SWAP_ACTIVE = 6,
-  TILE_CHANGE = 7
+  SET_ACTION = 7,
+  TILE_CHANGE = 8
 };
 
 struct Command {
@@ -33,27 +34,14 @@ struct SwapActiveEntityCommand : Command {
 };
 
 struct RemoveCommand : Command{
-  Entity* entity;
   int x;
   int y;
-  uint16_t tileOld;
   Behaviour storedBehaviour;
   ENTITY_ID storedID;
 
-  RemoveCommand(Entity* entity) {
-    this->entity = entity;
+  RemoveCommand(Entity* entity){
     x = entity->x;
     y = entity->y;
-    tileOld = 0;
-    storedBehaviour = entity->behaviour;
-    storedID = entity->id;
-    type = CMD_TYPE::REMOVE;
-  }
-  RemoveCommand(Entity* entity, uint16_t tileOld){
-    this->entity = entity;
-    x = entity->x;
-    y = entity->y;
-    this->tileOld = tileOld;
     storedBehaviour = entity->behaviour;
     storedID = entity->id;
     type = CMD_TYPE::REMOVE;
@@ -116,10 +104,23 @@ struct MoveCommand : Command {
   }
 };
 
+struct SetActionCommand : Command {
+  Entity* entity;
+  Actions from;
+  Actions to;
+
+  SetActionCommand(Entity* entity, Actions action){
+    this->entity = entity;
+    this->from = entity->action;
+    this->to = action;
+    type = CMD_TYPE::SET_ACTION;
+  }
+};
+
 struct TileChangeCommand : Command {
   int x;
   int y;
-  
+
   uint16_t tileOld;
   uint16_t tileNew;
 
@@ -141,8 +142,9 @@ union AnyCommand {
   AddCommand add;
   RemoveCommand remove;
   SwapActiveEntityCommand swap_active;
+  SetActionCommand set_action;
   TileChangeCommand tile_change;
-  
+
   AnyCommand(MoveCommand mov){
     move = mov;
   };
@@ -160,6 +162,9 @@ union AnyCommand {
   }
   AnyCommand(SwapActiveEntityCommand swa){
     swap_active = swa;
+  }
+  AnyCommand(SetActionCommand sa){
+    set_action = sa;
   }
   AnyCommand(TileChangeCommand tc) {
     tile_change = tc;

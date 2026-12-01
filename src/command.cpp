@@ -68,6 +68,11 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       *swap->value_to_change = swap->index_current;
       break;
       }
+    case CMD_TYPE::SET_ACTION:{
+      SetActionCommand* set = &cmd.set_action;
+      set->entity->action = set->to;
+      break;
+      }
     }
 }
 
@@ -117,6 +122,11 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
         SwapActiveEntityCommand* swap = &cmd.swap_active;
         *swap->value_to_change = swap->index_previous;
         break;
+      }
+    case CMD_TYPE::SET_ACTION:{
+      SetActionCommand* set = &cmd.set_action;
+      set->entity->action = set->from;
+      break;
       }
     }
 }

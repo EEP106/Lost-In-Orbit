@@ -86,6 +86,7 @@ extern "C" {
     AssetManagement::LoadAllSprites(data->spriteBuffer, renderer);
     data->imGui_context = ImGui::GetCurrentContext();
     AssetManagement::LoadFont(renderer, "assets/fonts/ByteBounce.ttf", &data->font, 48);
+    AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Game, 48);
     AssetManagement::LoadAllTilesets(data->tilesetBuffer, data->arena_images);
     
     SDL_Texture* blackfade = GetSprite(SPRITE_ID::black_1x1, data->spriteBuffer)->texture;
@@ -244,15 +245,15 @@ extern "C" {
   }
   enum class QueueActionResult {Nothing, Rotate, Move, MoveFailed};
   
-  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch){
+  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
     
     if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
       return QueueActionResult::Nothing;
     }
     
-    int xDir = gameplay->input_buffer[gameplay->input_buffer_read_count % gameplay->input_buffer_capacity].x;
-    int yDir = gameplay->input_buffer[gameplay->input_buffer_read_count % gameplay->input_buffer_capacity].y;
+    int xDir = input.x;
+    int yDir = input.y;
     
     Direction new_facing = DirectionFromXY(xDir, yDir);
     if(new_facing != entity->facing_current){ 
@@ -276,6 +277,27 @@ extern "C" {
     
     return QueueActionResult::Nothing;
   }
+
+  Position GetMoveInput(Input* input, bool& hasMoveInput){
+    if(KeyHeld(input, SDL_SCANCODE_RIGHT) || KeyHeld(input, SDL_SCANCODE_D)){
+      hasMoveInput = true;
+      return {1, 0};
+    }
+    else if(KeyHeld(input, SDL_SCANCODE_LEFT) || KeyHeld(input, SDL_SCANCODE_A)){
+      hasMoveInput = true;
+      return {-1, 0};
+    }
+    else if(KeyHeld(input, SDL_SCANCODE_UP) || KeyHeld(input, SDL_SCANCODE_W)){
+      hasMoveInput = true;
+      return {0, -1};
+    }
+    else if(KeyHeld(input, SDL_SCANCODE_DOWN) || KeyHeld(input, SDL_SCANCODE_S)){
+      hasMoveInput = true;
+      return {0, 1};
+    }
+    hasMoveInput = false;
+    return {0, 0};
+  }
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     
@@ -288,6 +310,7 @@ extern "C" {
     
     bool are_entities_acting = false;
     LevelData *level = GetCurrentLevel(gameplay);
+    CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
     
     for (int i = 0; i < level->entityCount; i++){
@@ -300,34 +323,13 @@ extern "C" {
     if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
       ResetKeyHeldTime(input, SDL_SCANCODE_Z);
       if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
-        Redo(gameplay->commandBuffer, GetCurrentLevel(gameplay));
+        Redo(commandBuffer, GetCurrentLevel(gameplay));
       }
       else{
-        Undo(gameplay->commandBuffer, GetCurrentLevel(gameplay));
+        Undo(commandBuffer, GetCurrentLevel(gameplay));
       }
     }
-    bool can_accept_input =! are_entities_acting && gameplay->input_buffer_read_count == gameplay->input_buffer_write_count;
-    if (can_accept_input)
-    {
-      if(KeyPressed(input,SDL_SCANCODE_RIGHT) || KeyHeld_ForTime(input,SDL_SCANCODE_RIGHT, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_RIGHT);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {1, 0};
-      }
-      else if(KeyPressed(input,SDL_SCANCODE_LEFT) || KeyHeld_ForTime(input,SDL_SCANCODE_LEFT, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_LEFT);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {-1, 0};
-      }
-      else if(KeyPressed(input,SDL_SCANCODE_UP) || KeyHeld_ForTime(input,SDL_SCANCODE_UP, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_UP);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {0, -1};
-      }
-      else if(KeyPressed(input,SDL_SCANCODE_DOWN) || KeyHeld_ForTime(input,SDL_SCANCODE_DOWN, (1 / move_speed) * 1)){
-        ResetKeyHeldTime(input, SDL_SCANCODE_DOWN);
-        gameplay->input_buffer[gameplay->input_buffer_write_count++ % gameplay->input_buffer_capacity] = {0, 1};
-      }
-    }
-    
-    
+
     for (int i = 0; i < level->goalCount; i++) {
       Entity* entity = GetEntity(level, level->goals[i].x, level->goals[i].y);
       if(entity != nullptr && !IsActing(entity)){
@@ -370,20 +372,53 @@ extern "C" {
         // Change the variable after progress_01 for the speed of rotating (higher is faster)
         entity->progress_01 += 100 * dt;
         break;
-      }
+        case Actions::FALLING:
+          entity->progress_01 += dt;
+          break;
+        }
     }
+
+    bool entityHasNoLongerActing = false;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if(entity->progress_01 >= 1){
         entity->x_prev = entity->x;
         entity->y_prev = entity->y;
         entity->facing_previous = entity->facing_current;
-        entity->action = Actions::NONE;
         entity->progress_01 = 0;
         if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
           RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         }
+        if(entity->action == Actions::FALLING){
+          RemoveCommand remove(entity);
+          commandBuffer->timestamp--;
+          Queue(commandBuffer, remove);
+          commandBuffer->timestamp++;
+        }
+        entity->action = Actions::NONE;
+        entityHasNoLongerActing = true;
       }
+    }
+
+    // Flush any actions queued in the precceding block.
+    if (commandBuffer->queueHead > commandBuffer->index){
+      Flush(commandBuffer, level);
+      return; // Since the rest of the script could depend on entities not acting.
+    }
+
+    if (entityHasNoLongerActing){
+      int unsupportedCount;
+      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
+
+      commandBuffer->timestamp--;
+
+      for (int i = 0; i < unsupportedCount; i++){
+        Entity* entity = unsupportedEntities[i];
+        SetActionCommand setAction(entity, Actions::FALLING);
+        Push(commandBuffer, setAction, level);
+      }
+      commandBuffer->timestamp++;
+      return; // Since the rest of the script could depend on entities not acting.
     }
     
     int player_count = 0;
@@ -409,37 +444,32 @@ extern "C" {
     
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
       SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
-      Push(gameplay->commandBuffer, swap, GetCurrentLevel(gameplay));
-      gameplay->commandBuffer->timestamp += 1;
+      Push(commandBuffer, swap, GetCurrentLevel(gameplay));
+      commandBuffer->timestamp += 1;
     }
-    
+
     if(are_entities_acting){
       return;
     }
-    if(gameplay->input_buffer_read_count == gameplay->input_buffer_write_count){
-      return;
-    }
     
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch);
+    bool hasMoveInput;
+    Position moveInput = GetMoveInput(input, hasMoveInput);
+    if (!hasMoveInput) return;
+    
+    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
     
     switch (result) {
       case QueueActionResult::Nothing:
       break;
       case QueueActionResult::Rotate:
-      Flush(gameplay->commandBuffer, level);
+      Flush(commandBuffer, level);
       break;
       case QueueActionResult::Move:{
-      int preFlushIndex = gameplay->commandBuffer->index;
-      Flush(gameplay->commandBuffer, level);
-      gameplay->commandBuffer->timestamp++;
-      gameplay->input_buffer_read_count++;
-
-      if (!CheckAllEntitiesSupported(arena_scratch, level)){
-        UndoTo(gameplay->commandBuffer, level, preFlushIndex);
-      }
+      int preFlushIndex = commandBuffer->index;
+      Flush(commandBuffer, level);
+      commandBuffer->timestamp++;
       break;}
       case QueueActionResult::MoveFailed:
-      gameplay->input_buffer_read_count++;
       break;
     }
   }  
@@ -606,18 +636,18 @@ extern "C" {
 
         if (!data->scenes.gameplay.paused){
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
-          RenderText(&data->font, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
+          RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
-          RenderText(&data->font, "ESC: Controls", renderer, nullptr, 20, h * 0.01f, Alignment::Left);
+          RenderText(&data->font_Game, "ESC: Controls", renderer, nullptr, 20, h * 0.01f, Alignment::Left);
         }
         
         if(data->scenes.gameplay.paused){
           DrawPauseMenu(data, renderer, (float)w, (float)h);
-          RenderText(&data->font, "Arrow keys for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
-          RenderText(&data->font, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
-          RenderText(&data->font, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
-          RenderText(&data->font, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
-          RenderText(&data->font, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
+          RenderText(&data->font_Game, "Arrow keys for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
+          RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
+          RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
+          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
         }
         break;}
         case SCENE_TYPES::CREDITS:

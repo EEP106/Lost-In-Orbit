@@ -29,10 +29,6 @@ struct Gameplay {
   int currentLevelIndex;
   int loadedLevelCount;
   float undo_timer;
-  Position* input_buffer;
-  int input_buffer_capacity;
-  int input_buffer_write_count;
-  int input_buffer_read_count;
   bool initialized;
   int activePlayerIndex;
   Entity** activePlayerBuffer;
@@ -89,6 +85,7 @@ struct GameData {
   AudioSystem audio;
   uint64_t* ticks_total;
   FontAtlas font;
+  FontAtlas font_Game;
   
   bool running;
   Memory::Arena* arena_main;

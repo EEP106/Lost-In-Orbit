@@ -50,6 +50,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Walk_Up, "assets/sprites/Alien_Walk_Up.png", 256, 956, 4, 1, 2},
   {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 956, 4, 1, 2},
+  {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 956, 4, 1, 2},
+  {SPRITE_ID::Alien_Falling, "assets/sprites/Alien_Falling.png", 256, 956},
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
   {SPRITE_ID::Background_Asteroid_2, "assets/sprites/Background_Asteroid_2.png"},
@@ -118,6 +120,10 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
   */
   switch (entity->id) {
     case ENTITY_ID::PLAYER:{
+
+      if (entity->action == Actions::FALLING){
+        return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
+      }
       
       Sprite* sprite = nullptr;
       int frame = 0;
@@ -188,7 +194,7 @@ Sprite* GetSpriteFromID(ENTITY_ID id, Sprite* spriteBuffer){
     sprite_to_return = &spriteBuffer[(int)SPRITE_ID::test_entity];
     break;
     case ENTITY_ID::PLAYER:
-    sprite_to_return = nullptr;
+    sprite_to_return = &spriteBuffer[(int)SPRITE_ID::Alien_Falling];
     break;
     case ENTITY_ID::SLIME:
     sprite_to_return = &spriteBuffer[(int)SPRITE_ID::Slime];
