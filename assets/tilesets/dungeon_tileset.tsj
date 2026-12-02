@@ -300,6 +300,20 @@
                 }]
         }, 
         {
+         "id":20,
+         "properties":[
+                {
+                 "name":"solid",
+                 "type":"bool",
+                 "value":false
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":false
+                }]
+        }, 
+        {
          "id":21,
          "properties":[
                 {
