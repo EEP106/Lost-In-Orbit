@@ -4,7 +4,7 @@
 #include <cassert>
 
 enum class FromRedo {No, Yes};
-void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer);
+
 void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, FromRedo fromRedo = FromRedo::No){
   switch(cmd.command.type){
   case CMD_TYPE::NONE:
@@ -104,13 +104,6 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       b->action = Actions::MOVING;
       break;
       }
-      case CMD_TYPE::RESET_LEVEL:{
-      ResetLevelCommand reset = cmd.reset_level;
-      for (int i = reset.stepCount - 1; i >= 0; i--) {
-        Revert(commandBuffer->allCommands[i], level, commandBuffer);
-      }
-      break;
-    }
     }
 }
 
@@ -194,13 +187,6 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       b->progress_01 = 1;
       a->action = Actions::NONE;
       b->action = Actions::NONE;
-      break;
-    }
-    case CMD_TYPE::RESET_LEVEL:{
-      ResetLevelCommand reset = cmd.reset_level;
-      for (int i = 0; i < reset.stepCount; i++) {
-        Execute(commandBuffer->allCommands[i], level, commandBuffer, FromRedo::Yes);
-      }
       break;
     }
   }

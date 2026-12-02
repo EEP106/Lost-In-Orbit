@@ -13,7 +13,6 @@ enum class CMD_TYPE : uint8_t{
   SET_ACTION = 7,
   TILE_CHANGE = 8,
   SWAP_ENTITIES = 9,
-  RESET_LEVEL = 10,
 };
 
 struct Command {
@@ -159,15 +158,6 @@ struct SwapEntitiesCommand : Command {
   }
 };
 
-struct ResetLevelCommand : Command {
-  int stepCount;   // how many commands sit before this one in the buffer
-
-  ResetLevelCommand(int stepCount){
-    this->stepCount = stepCount;
-    type = CMD_TYPE::RESET_LEVEL;
-  }
-};
-
 union AnyCommand {
   Command command;
   MoveCommand move;
@@ -179,7 +169,6 @@ union AnyCommand {
   SetActionCommand set_action;
   TileChangeCommand tile_change;
   SwapEntitiesCommand swap_entities;
-  ResetLevelCommand reset_level;
 
   AnyCommand(MoveCommand mov){
     move = mov;
@@ -207,9 +196,6 @@ union AnyCommand {
   }
   AnyCommand(SwapEntitiesCommand se){
     swap_entities = se;
-  }
-  AnyCommand(ResetLevelCommand rl){
-    reset_level = rl;
   }
 };
 
