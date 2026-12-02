@@ -40,14 +40,15 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_06.tmj",
   "assets/levels/level_07.tmj",
   "assets/levels/level_08.tmj",
-  "assets/levels/level_end.tmj",
+  "assets/levels/level_09.tmj",
   "assets/levels/level_end.tmj"
 };
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
   "Test level", // level_Test
   "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
-  "Slime sticks to you", // level_02
+  "Slime sticks to you", // level_03
+  "Use the slime to cross gaps", // level_03
   "Z to undo, R to reset. ", // level_04
   "", // level_05
   "", // level_06
@@ -64,10 +65,7 @@ static const char* LEVEL_TEXTS[] = {
   "",
   "THANK YOU FOR PLAYING!", // level_end
   "Use the enviroment to reshape yourself", // Tutorial for reshaping
-  "THANK YOU FOR PLAYING!"
 };
-
-
 
 extern "C" {
   
