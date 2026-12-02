@@ -301,10 +301,18 @@ extern "C" {
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     
-    if(KeyPressed(input, SDL_SCANCODE_R)){ // restart level on `R`
-      StartLevel(gameplay, arena_commands, arena_entities);
+    if(KeyPressed(input, SDL_SCANCODE_R)){
+      CommandBuffer* buffer = gameplay->commandBuffer;
+      bool nothing_to_reset = buffer->index == 0 ||
+        buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+      if(!nothing_to_reset){
+        ResetLevelCommand reset(buffer->index);
+        Push(buffer, reset, GetCurrentLevel(gameplay));
+        buffer->timestamp++;
+      }
       return;
     }
+    
     float speed_factor = input->keys_current[SDL_SCANCODE_SPACE] ? (float)SPEED_UP_MULTIPLIER : 1.0f;
     float move_speed = MOVE_SPEED * speed_factor;
     
