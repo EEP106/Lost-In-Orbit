@@ -26,6 +26,8 @@ struct LevelData{
   const Tileset* tileset;
   uint16_t* objects_cells;
   uint16_t* overlay_cells;
+  uint16_t* overlay_cells_2;
+  uint16_t* overlay_cells_3;
   int cell_capacity;
   int goal_capacity;
   };
