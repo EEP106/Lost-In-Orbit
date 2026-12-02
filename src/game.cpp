@@ -308,7 +308,9 @@ extern "C" {
   }
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    
+
+    UpdateAudio(g_audioSystem);
+
     if(KeyPressed(input, SDL_SCANCODE_R)){
       CommandBuffer* buffer = gameplay->commandBuffer;
       bool nothing_to_reset = buffer->index == 0 ||
