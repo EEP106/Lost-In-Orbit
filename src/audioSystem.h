@@ -12,6 +12,7 @@ enum class SFX_ID{
   MUSHROOM_ACID,
   SLIME_CONNECT,
   SLIME_DISCONNECT,
+  GOAL,
   
   COUNT
 };

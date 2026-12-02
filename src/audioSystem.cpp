@@ -4,6 +4,8 @@
 #include "arena.h"
 #include "common.h"
 #include <cassert>
+#include <cstdio>
+#include "leveleditor.h"
 
 // global
 AudioSystem* g_audioSystem;
@@ -14,7 +16,8 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
   {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"},
-  {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}
+  {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"},
+  {SFX_ID::GOAL, "assets/audio/sfx/reachedGoal.wav"}
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -94,7 +97,7 @@ void PlaySong(SONG_ID id){
   FMOD_System_PlaySound(system, g_audioSystem->song, nullptr, false, &g_audioSystem->song_channel);
 }
 
-void Update(AudioSystem* audio){
+void UpdateAudio(AudioSystem* audio){
   if(g_audioSystem == nullptr || g_audioSystem != audio){
     g_audioSystem = audio;
   }

@@ -303,7 +303,9 @@ extern "C" {
   }
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    
+
+    UpdateAudio(g_audioSystem);
+
     if(KeyPressed(input, SDL_SCANCODE_R)){ // restart level on `R`
       StartLevel(gameplay, arena_commands, arena_entities);
       return;
@@ -357,6 +359,7 @@ extern "C" {
       }
       if(goals_reached == level->goalCount && !are_entities_acting){
         gameplay->currentLevelIndex++;
+        PlaySFX(SFX_ID::GOAL);
         StartLevel(gameplay, arena_commands, arena_entities);
         return;
       }      

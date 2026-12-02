@@ -5,4 +5,5 @@ Jump sound : https://pixabay.com/sound-effects/film-special-effects-jump-sound-5
 mushroomIntoAcidSound : https://pixabay.com/sound-effects/film-special-effects-water-splash-229315/
 slimeConnect : https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/
 slimeDisconnect : https://pixabay.com/sound-effects/nature-slime-water-3-381256/
+clickStart : https://pixabay.com/sound-effects/film-special-effects-game-start-6104/
 
