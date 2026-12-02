@@ -47,7 +47,7 @@ static const char* LEVEL_PATHS[] = {
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
   "Test level", // level_Test
-  "Arrow keys to move (press ESC to pause to look at the controls)", // level_01
+  "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
   "Slime sticks to you", // level_02
   "Use the slime to cross gaps", // level_03
   "Use the enviroment to move inside the slime", // level_04
@@ -659,7 +659,7 @@ extern "C" {
         
         if(data->scenes.gameplay.paused){
           DrawPauseMenu(data, renderer, (float)w, (float)h);
-          RenderText(&data->font_Game, "Arrow keys for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
           RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
           RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
           RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
