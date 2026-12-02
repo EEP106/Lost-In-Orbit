@@ -18,7 +18,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
   {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"},         // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"},   // Unused
-{SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/slimeShuffle.wav"},
+  {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/slimeShuffle.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/reachedGoal.wav"},
   {SFX_ID::NO_FEET_ON_GROUND, "assets/audio/sfx/slimeStuckMove.wav"},
 

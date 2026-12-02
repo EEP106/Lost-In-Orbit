@@ -266,6 +266,7 @@ extern "C" {
     if(!IsActing(entity)){
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
+        // PlaySFX(SFX_ID::JUMP);
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
         return QueueActionResult::Move;
       }
@@ -300,13 +301,19 @@ extern "C" {
   }
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-
-    UpdateAudio(g_audioSystem);
-
-    if(KeyPressed(input, SDL_SCANCODE_R)){ // restart level on `R`
-      StartLevel(gameplay, arena_commands, arena_entities);
+    
+    if(KeyPressed(input, SDL_SCANCODE_R)){
+      CommandBuffer* buffer = gameplay->commandBuffer;
+      bool nothing_to_reset = buffer->index == 0 ||
+        buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+      if(!nothing_to_reset){
+        ResetLevelCommand reset(buffer->index);
+        Push(buffer, reset, GetCurrentLevel(gameplay));
+        buffer->timestamp++;
+      }
       return;
     }
+
     float speed_factor = input->keys_current[SDL_SCANCODE_SPACE] ? (float)SPEED_UP_MULTIPLIER : 1.0f;
     float move_speed = MOVE_SPEED * speed_factor;
     
@@ -359,8 +366,8 @@ extern "C" {
         }
       }
       if(goals_reached == level->goalCount && !are_entities_acting){
-        gameplay->currentLevelIndex++;
         PlaySFX(SFX_ID::GOAL);
+        gameplay->currentLevelIndex++;
         StartLevel(gameplay, arena_commands, arena_entities);
         return;
       }      
@@ -424,16 +431,12 @@ extern "C" {
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
-      for (int i = 0; i < unsupportedCount; i++) {
-        Entity* entity = unsupportedEntities[i];
-      }
-
       commandBuffer->timestamp--;
 
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
-        PlaySFX(SFX_ID::FALLING , 0.1);
+        PlaySFX(SFX_ID::FALLING, 0.1);
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
