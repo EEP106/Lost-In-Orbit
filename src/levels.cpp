@@ -91,6 +91,22 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
       level->overlay_cells[i] = overlay[i] == 0 ? 0 : GetLocalTileID(overlay[i], result) + 1;
     }
   }
+  level->overlay_cells_2 = nullptr;
+  vector<uint16_t> overlay_2 = AssetManagement::GetCellDataFromJsonLayer(result, "ground_overlay_2", &found);
+  if(found){
+    level->overlay_cells_2 = ALLOC_ARRAY(arena, uint16_t, cell_count);
+    for (int i = 0; i < cell_count; i++) {
+      level->overlay_cells_2[i] = overlay_2[i] == 0 ? 0 : GetLocalTileID(overlay_2[i], result) + 1;
+    }
+  }
+  level->overlay_cells_3 = nullptr;
+  vector<uint16_t> overlay_3 = AssetManagement::GetCellDataFromJsonLayer(result, "ground_overlay_3", &found);
+  if(found){
+    level->overlay_cells_3 = ALLOC_ARRAY(arena, uint16_t, cell_count);
+    for (int i = 0; i < cell_count; i++) {
+      level->overlay_cells_3[i] = overlay_3[i] == 0 ? 0 : GetLocalTileID(overlay_3[i], result) + 1;
+    }
+  }
 }
 
 void resetCells(LevelData* level) {
