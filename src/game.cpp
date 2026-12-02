@@ -41,7 +41,6 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_07.tmj",
   "assets/levels/level_08.tmj",
   "assets/levels/level_09.tmj",
-  "assets/levels/level_10.tmj",
   "assets/levels/level_end.tmj"
 };
 // Every level need a level text or it crashes
@@ -56,7 +55,6 @@ static const char* LEVEL_TEXTS[] = {
   " ", // level_07
   " ", // level_08
   " ", // level_09
-  " ", // level_10
   "THANK YOU FOR PLAYING!"
 };
 
@@ -277,7 +275,6 @@ extern "C" {
       }
       return QueueActionResult::MoveFailed;
     }
-    
     return QueueActionResult::Nothing;
   }
 
@@ -317,6 +314,10 @@ extern "C" {
     LevelData *level = GetCurrentLevel(gameplay);
     CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
+    for (int i = 0; i < level->entityCount; i++){
+      if(entityBuffer[i].shake_duration > 0) entityBuffer[i].shake_duration -= dt;
+      if(entityBuffer[i].shake_cooldown > 0) entityBuffer[i].shake_cooldown -= dt;
+    }
     
     for (int i = 0; i < level->entityCount; i++){
       if(IsActing(&entityBuffer[i])){
@@ -488,8 +489,13 @@ extern "C" {
       Flush(commandBuffer, level);
       commandBuffer->timestamp++;
       break;}
-      case QueueActionResult::MoveFailed:
-      break;
+      case QueueActionResult::MoveFailed:{
+      Entity* active = GetActiveEntity(gameplay);
+      if(active->shake_cooldown <= 0){
+        active->shake_duration = SHAKE_DURATION;
+        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+      }
+      break;}
     }
   }  
   

@@ -51,6 +51,24 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
       }
     }
   }
+      if(level->overlay_cells_2 != nullptr){
+    for(int x = 0; x < level->w; x++){
+      for(int y = 0; y < level->h; y++){
+        uint16_t id = level->overlay_cells_2[y * level->w + x];
+        if(id == 0) continue;
+        RenderTile(sprite, id - 1, level, renderer, &gameData->camera, x, y, 1, 1);
+      }
+    }
+  }
+      if(level->overlay_cells_3 != nullptr){
+    for(int x = 0; x < level->w; x++){
+      for(int y = 0; y < level->h; y++){
+        uint16_t id = level->overlay_cells_3[y * level->w + x];
+        if(id == 0) continue;
+        RenderTile(sprite, id - 1, level, renderer, &gameData->camera, x, y, 1, 1);
+      }
+    }
+  }
   
   for(int i = 0; i < level->goalCount; i++){
     Goal goal = level->goals[i];
@@ -113,6 +131,10 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     float x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
     float y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
     float ground_y = y_animated;
+    float shake_x = 0;
+    if(entity->shake_duration > 0){
+      shake_x = sinf(entity->shake_duration * 80.0f) * SHAKE_STRENGTH;
+    }
     if(entity->action == Actions::MOVING && HasBehaviour(entity, Behaviour::JUMPS)){
       y_animated -= (data->scenes.gameplay.commandBuffer->timestamp % 2 == 0 ? 0.2 : 0.1) * sinf(entity->progress_01 * 3.14);
     }
@@ -121,7 +143,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     
     bool is_slime = entity->id == ENTITY_ID::SLIME;
     if(is_slime) BeginSlimeRipple(data, renderer);
-    RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated, y_animated, 1, 1, false);
+    RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, 1, 1, false);
     if(is_slime) SHADERS::EndRipple(renderer);
 
     if(entity->id == ENTITY_ID::PLAYER){
