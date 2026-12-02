@@ -1,6 +1,15 @@
+#include "audioSystem.h"
 #include "command.h"
 #include "entity.h"
 #include "levels.h"
+
+void SFX_Check(Entity *mover, LevelData *level, int test_x, int test_y) {
+  if (!IsWalkable(test_x, test_y, level) && HasBehaviour(mover, IS_PLAYER)) {
+    PlaySFX(SFX_ID::NO_FEET_ON_GROUND);
+  } else {
+    PlaySFX(SFX_ID::JUMP);
+  }
+}
 
 bool TryMove(Entity* mover, LevelData* level,CommandBuffer* commandBuffer, int xDir, int yDir, int strength){
   if(HasBehaviour(mover, CAN_MOVE) == false){
@@ -17,6 +26,7 @@ bool TryMove(Entity* mover, LevelData* level,CommandBuffer* commandBuffer, int x
   uint16_t stepInto_tile_id = GetCellID(level, test_x, test_y);
   if(stepInto_entity == nullptr){
     if(!IsSolid(test_x, test_y, level)){
+      SFX_Check(mover, level, test_x, test_y);
       MoveCommand mv(mover, xDir, yDir);
       Queue(commandBuffer, mv);
       return true;
@@ -26,6 +36,7 @@ bool TryMove(Entity* mover, LevelData* level,CommandBuffer* commandBuffer, int x
 
   if(HasBehaviour(stepInto_entity, CAN_MOVE)){
     if(TryMove(stepInto_entity, level,commandBuffer, xDir, yDir, --strength)){
+      SFX_Check(mover, level, test_x, test_y);
       MoveCommand mv(mover, xDir, yDir);
       AddBehaviour(mover, Behaviour::IS_PUSHING);
       Queue(commandBuffer, mv);

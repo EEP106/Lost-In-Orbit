@@ -266,7 +266,7 @@ extern "C" {
     if(!IsActing(entity)){
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
-        PlaySFX(SFX_ID::JUMP);
+        // PlaySFX(SFX_ID::JUMP);
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
         return QueueActionResult::Move;
       }
