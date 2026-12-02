@@ -47,18 +47,25 @@ static const char* LEVEL_PATHS[] = {
 static const char* LEVEL_TEXTS[] = {
   "Test level", // level_Test
   "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
-  "Slime sticks to you", // level_02
+  "Slime sticks to you", // level_03
   "Use the slime to cross gaps", // level_03
-  "Use the enviroment to move inside the slime", // level_04
-  "Z to undo, R to reset. ", // level_05
-  "Use the enviroment to reshape yourself", // level_06
-  " ", // level_07
-  " ", // level_08
-  " ", // level_09
-  "THANK YOU FOR PLAYING!"
+  "Z to undo, R to reset. ", // level_04
+  "", // level_05
+  "", // level_06
+  "Use the enviroment to move inside the slime", // level_07
+  "", // level_08
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "THANK YOU FOR PLAYING!", // level_end
+  "Use the enviroment to reshape yourself", // Tutorial for reshaping
 };
-
-
 
 extern "C" {
   
