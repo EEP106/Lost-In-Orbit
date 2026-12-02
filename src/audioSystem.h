@@ -7,7 +7,9 @@ namespace Memory{
 
 enum class SFX_ID{
   FALLBACK,
-  JUMP,
+  FOOTSTEP_1,
+  FOOTSTEP_2,
+  FOOTSTEP_3,
   FALLING,
   MOVING_MUSHROOM,
   MUSHROOM_ACID,
@@ -50,6 +52,7 @@ void PlaySong(SONG_ID id);
 void PlaySFX(SFX_ID id, float volume = 1);
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
+void PlayFootStepSFX(AudioSystem* audio, float volume = 1);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

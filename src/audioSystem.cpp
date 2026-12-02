@@ -10,9 +10,13 @@
 // global
 AudioSystem* g_audioSystem;
 
+static int playedFootStepSFX = 0;
+
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::JUMP, "assets/audio/sfx/footStepSound.wav"},
+  {SFX_ID::FOOTSTEP_1, "assets/audio/sfx/footStepSound_1.wav"},
+  {SFX_ID::FOOTSTEP_2, "assets/audio/sfx/footStepSound_2.wav"},
+  {SFX_ID::FOOTSTEP_3, "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
   {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/fallback.wav"},           // Unused
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
@@ -107,6 +111,28 @@ void UpdateAudio(AudioSystem* audio){
   }
   assert(audio->initialized);
   FMOD_System_Update(audio->sound_system);
+}
+
+void PlayFootStepSFX(AudioSystem* audio, float Volume) {
+
+  int randomStepSFX = rand() % 3;
+
+  while (randomStepSFX == playedFootStepSFX) {
+    randomStepSFX = rand() % 3;
+  }
+
+  switch (randomStepSFX) {
+    case 0:
+      PlaySFX(SFX_ID::FOOTSTEP_1);
+      break;
+    case 1:
+      PlaySFX(SFX_ID::FOOTSTEP_2);
+      break;
+    case 2:
+      PlaySFX(SFX_ID::FOOTSTEP_3);
+      break;
+  }
+  playedFootStepSFX = randomStepSFX;
 }
 
 
