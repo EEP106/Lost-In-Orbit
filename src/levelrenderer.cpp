@@ -51,6 +51,24 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
       }
     }
   }
+      if(level->overlay_cells_2 != nullptr){
+    for(int x = 0; x < level->w; x++){
+      for(int y = 0; y < level->h; y++){
+        uint16_t id = level->overlay_cells_2[y * level->w + x];
+        if(id == 0) continue;
+        RenderTile(sprite, id - 1, level, renderer, &gameData->camera, x, y, 1, 1);
+      }
+    }
+  }
+      if(level->overlay_cells_3 != nullptr){
+    for(int x = 0; x < level->w; x++){
+      for(int y = 0; y < level->h; y++){
+        uint16_t id = level->overlay_cells_3[y * level->w + x];
+        if(id == 0) continue;
+        RenderTile(sprite, id - 1, level, renderer, &gameData->camera, x, y, 1, 1);
+      }
+    }
+  }
   
   for(int i = 0; i < level->goalCount; i++){
     Goal goal = level->goals[i];
