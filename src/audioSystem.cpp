@@ -14,10 +14,12 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
   {SFX_ID::JUMP, "assets/audio/sfx/footStepSound.wav"},
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
+  {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/fallback.wav"},           // Unused
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
-  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"},
-  {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"},
-  {SFX_ID::GOAL, "assets/audio/sfx/reachedGoal.wav"}
+  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"},         // Unused
+  {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"},   // Unused
+  {SFX_ID::GOAL, "assets/audio/sfx/reachedGoal.wav"},
+  {SFX_ID::NO_FEET_ON_GROUND, "assets/audio/sfx/slimeShuffle.wav"}          // Unused
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
