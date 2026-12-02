@@ -183,6 +183,10 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       a->y = swap.ay;
       b->x = swap.bx;
       b->y = swap.by;
+      a->progress_01 = 1;
+      b->progress_01 = 1;
+      a->action = Actions::NONE;
+      b->action = Actions::NONE;
       break;
     }
   }
