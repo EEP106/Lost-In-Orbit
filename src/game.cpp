@@ -266,11 +266,11 @@ extern "C" {
     if(!IsActing(entity)){
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
-        // PlaySFX(SFX_ID::JUMP);
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
         return QueueActionResult::Move;
       }
       else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
+        PlaySFX(SFX_ID::SLIME_SHUFFLE);
         return QueueActionResult::Move;
       }
       return QueueActionResult::MoveFailed;

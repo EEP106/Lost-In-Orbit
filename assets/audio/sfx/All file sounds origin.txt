@@ -7,6 +7,7 @@ slimeConnect : https://pixabay.com/sound-effects/film-special-effects-slimejump-
 slimeDisconnect : https://pixabay.com/sound-effects/nature-slime-water-7-381258/
 clickStart : https://pixabay.com/sound-effects/film-special-effects-game-start-6104/
 reachedGoal : https://pixabay.com/sound-effects/film-special-effects-goodresult-82807/
-slimeShuffle : https://pixabay.com/sound-effects/film-special-effects-slime-splatter-4-220263/
+slimeStuckMove : https://pixabay.com/sound-effects/film-special-effects-slime-splatter-4-220263/
+slimeShuffe (Starts 0.125 sec faster) : https://pixabay.com/sound-effects/film-special-effects-shuffle-cards-46455/
 
 
