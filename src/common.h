@@ -10,9 +10,11 @@ constexpr size_t GAME_MEMORY_ALLOWANCE = MEGABYTES(14);
 constexpr size_t AUDIO_MEMORY_ALLOWANCE = MEGABYTES(5);
 constexpr int FPS = 240;
 constexpr double FRAME_TIME_MS = 1000.0 / FPS;
-
 const float UNDO_REPEAT_TIME = 0.4;
 const float MOVE_SPEED = 3.0;
+const float SHAKE_DURATION = 0.2f; // seconds
+const float SHAKE_COOLDOWN = 0.3f; // seconds
+const float SHAKE_STRENGTH = 0.06f; // how much the sprite shakes in percent
 const int SCREEN_WIDTH = 1900;
 const int SCREEN_HEIGHT = 1000;
 const int UPSCALE_FACTOR = 3;

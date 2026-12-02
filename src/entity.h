@@ -85,6 +85,8 @@ struct Entity{
   int x_prev;
   int y_prev;
   float progress_01;
+  float shake_duration;
+  float shake_cooldown;
   Behaviour behaviour;
 };
 

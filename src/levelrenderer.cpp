@@ -114,6 +114,10 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     float x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
     float y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
     float ground_y = y_animated;
+    float shake_x = 0;
+    if(entity->shake_duration > 0){
+      shake_x = sinf(entity->shake_duration * 80.0f) * SHAKE_STRENGTH;
+    }
     if(entity->action == Actions::MOVING && HasBehaviour(entity, Behaviour::JUMPS)){
       y_animated -= (data->scenes.gameplay.commandBuffer->timestamp % 2 == 0 ? 0.2 : 0.1) * sinf(entity->progress_01 * 3.14);
     }
@@ -122,7 +126,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     
     bool is_slime = entity->id == ENTITY_ID::SLIME;
     if(is_slime) BeginSlimeRipple(data, renderer);
-    RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated, y_animated, 1, 1, false);
+    RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, 1, 1, false);
     if(is_slime) SHADERS::EndRipple(renderer);
 
     if(entity->id == ENTITY_ID::PLAYER){

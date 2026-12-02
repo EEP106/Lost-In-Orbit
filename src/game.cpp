@@ -277,7 +277,6 @@ extern "C" {
       }
       return QueueActionResult::MoveFailed;
     }
-    
     return QueueActionResult::Nothing;
   }
 
@@ -315,6 +314,10 @@ extern "C" {
     LevelData *level = GetCurrentLevel(gameplay);
     CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
+    for (int i = 0; i < level->entityCount; i++){
+      if(entityBuffer[i].shake_duration > 0) entityBuffer[i].shake_duration -= dt;
+      if(entityBuffer[i].shake_cooldown > 0) entityBuffer[i].shake_cooldown -= dt;
+    }
     
     for (int i = 0; i < level->entityCount; i++){
       if(IsActing(&entityBuffer[i])){
@@ -480,8 +483,13 @@ extern "C" {
       Flush(commandBuffer, level);
       commandBuffer->timestamp++;
       break;}
-      case QueueActionResult::MoveFailed:
-      break;
+      case QueueActionResult::MoveFailed:{
+      Entity* active = GetActiveEntity(gameplay);
+      if(active->shake_cooldown <= 0){
+        active->shake_duration = SHAKE_DURATION;
+        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+      }
+      break;}
     }
   }  
   
