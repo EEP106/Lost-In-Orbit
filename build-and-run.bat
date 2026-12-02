@@ -3,13 +3,13 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 rem ---------------------------------------------------------------------------
-rem  Moon & Shadow - one-click build and run for Windows.
+rem  Lost in Orbit - one-click build and run for Windows.
 rem  Double-click this file. Everything after the first run is incremental.
 rem  Pass "debug" as an argument to build the debug configuration instead.
 rem ---------------------------------------------------------------------------
 
 set "PRESET=release"
-set "EXE=build\release\MoonShadow.exe"
+set "EXE=build\lost_in_orbit.exe"
 if /i "%~1"=="debug" (
   set "PRESET=default"
   set "EXE=build\MoonShadow.exe"
