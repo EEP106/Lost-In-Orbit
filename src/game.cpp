@@ -41,13 +41,13 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_07.tmj",
   "assets/levels/level_08.tmj",
   "assets/levels/level_end.tmj",
+  "assets/levels/level_end.tmj"
 };
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
   "Test level", // level_Test
   "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
   "Slime sticks to you", // level_02
-  "Use the slime to cross gaps", // level_03
   "Z to undo, R to reset. ", // level_04
   "", // level_05
   "", // level_06
@@ -64,6 +64,7 @@ static const char* LEVEL_TEXTS[] = {
   "",
   "THANK YOU FOR PLAYING!", // level_end
   "Use the enviroment to reshape yourself", // Tutorial for reshaping
+  "THANK YOU FOR PLAYING!"
 };
 
 
@@ -309,10 +310,18 @@ extern "C" {
   
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     
-    if(KeyPressed(input, SDL_SCANCODE_R)){ // restart level on `R`
-      StartLevel(gameplay, arena_commands, arena_entities);
+    if(KeyPressed(input, SDL_SCANCODE_R)){
+      CommandBuffer* buffer = gameplay->commandBuffer;
+      bool nothing_to_reset = buffer->index == 0 ||
+        buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+      if(!nothing_to_reset){
+        ResetLevelCommand reset(buffer->index);
+        Push(buffer, reset, GetCurrentLevel(gameplay));
+        buffer->timestamp++;
+      }
       return;
     }
+    
     float speed_factor = input->keys_current[SDL_SCANCODE_SPACE] ? (float)SPEED_UP_MULTIPLIER : 1.0f;
     float move_speed = MOVE_SPEED * speed_factor;
     
