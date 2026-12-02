@@ -112,6 +112,10 @@ namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem){
     for (const SoundDataEntry& sound_data : all_sound_data) {
       FMOD_RESULT sound_created_ok = FMOD_System_CreateSound(audioSystem->sound_system, sound_data.path, FMOD_DEFAULT, nullptr, &audioSystem->soundEffects[(int)sound_data.id]);
+      if (sound_created_ok != FMOD_OK) {
+        // Prints out the song that failed to load.
+        printf("Failed loading: %s | error=%d\n", sound_data.path,sound_created_ok);
+      }
       assert(sound_created_ok == FMOD_OK);
     }
   }
