@@ -54,8 +54,8 @@ void PlaySong(SONG_ID id);
 void PlaySFX(SFX_ID id, float volume = 1);
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
-void PlayFootStepSFX(AudioSystem* audio, float volume = 1);
-void PlayFloatingSFX(AudioSystem* audio, float volume = 1);
+void PlayFootStepSFX(AudioSystem* audio, float volume);
+void PlayFloatingSFX(AudioSystem* audio, float volume);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

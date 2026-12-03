@@ -374,7 +374,7 @@ extern "C" {
         }
       }
       if(goals_reached == level->goalCount && !are_entities_acting){
-        PlaySFX(SFX_ID::GOAL);
+        PlaySFX(SFX_ID::GOAL, 0.5);
         gameplay->currentLevelIndex++;
         StartLevel(gameplay, arena_commands, arena_entities);
         return;
