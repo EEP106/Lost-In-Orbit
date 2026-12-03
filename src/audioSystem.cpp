@@ -11,7 +11,6 @@
 AudioSystem* g_audioSystem;
 
 static int randomSFX_3 = 0;
-static float randomPitch = 0;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
@@ -23,12 +22,11 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
   {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/fallback.wav"}, // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
-  {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/slimeShuffle.wav"},
+  {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING_1, "assets/audio/sfx/floating_1.wav"},
   {SFX_ID::FLOATING_2, "assets/audio/sfx/floating_2.wav"},
   {SFX_ID::FLOATING_3, "assets/audio/sfx/floating_3.wav"},
-
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -83,7 +81,6 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
   FMOD_System_PlaySound(g_audioSystem->sound_system, sfx, nullptr, false, channel_slot);
   FMOD_Channel_SetVolume(*channel_slot, volume);
   FMOD_Channel_SetPitch(*channel_slot, pitch);
-  printf("Pitch: %.2f\n", pitch);
 }
 
 void PlaySong(SONG_ID id){
@@ -144,12 +141,7 @@ void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
   // int randomFloatingSFX = rand() % 3;
 
-  float pitch = 0.90f + (rand() % 21) * 0.01f;
-  while (randomPitch == pitch) {
-    pitch = 0.90f + (rand() % 21) * 0.01f;
-  }
-  PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
-  randomPitch = pitch;
+  PlaySFX(SFX_ID::FLOATING_1, Volume, randomPitch());
 
   // while (randomFloatingSFX == randomSFX_3) {
   //   randomFloatingSFX = rand() % 3;
@@ -169,6 +161,9 @@ void PlayFloatingSFX(AudioSystem* audio, float Volume) {
   // randomSFX_3 = randomFloatingSFX;
 }
 
+float randomPitch() {
+  return 0.90f + (rand() % 21) * 0.01f;
+}
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem){

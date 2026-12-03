@@ -56,6 +56,7 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
+float randomPitch();
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

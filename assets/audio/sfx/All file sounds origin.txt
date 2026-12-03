@@ -8,17 +8,20 @@ mushroomIntoAcidSound : https://pixabay.com/sound-effects/film-special-effects-w
 slimeConnect : 
 slimeDisconnect : https://pixabay.com/sound-effects/nature-slime-water-7-381258/
 clickStart : https://pixabay.com/sound-effects/film-special-effects-game-start-6104/
-reachedGoal : https://pixabay.com/sound-effects/film-special-effects-goodresult-82807/
+Goal : https://pixabay.com/sound-effects/film-special-effects-scifi-anime-whoosh-24-201456/
 floating_1 : https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/
 floating_2 : -||- 1.25 speed
 floating_3 : -||- 0.75 speed
-slimeShuffe (Starts 0.125 sec faster) : https://pixabay.com/sound-effects/film-special-effects-shuffle-cards-46455/
+Shuffle_2 : https://pixabay.com/sound-effects/film-special-effects-text-notification-96707/
 
-3-4 olika gå ljud (Fixade en function så det blir olika ljud. Ljuden kanske behövs ändras till något bättre senare)
 
-3 olika floating ljud  
+3 olika gå ljud (Fixade en function så det blir olika ljud. Ljuden kanske behövs ändras till något bättre senare)
 
-Ändra goal ljudet / Portal ljud
+3 olika floating ljud  (Fixade denna functionen också. Ljuden behövs ändras också till något bättre)
+
+Ändra goal ljudet / Portal ljud (Replaced the sound but needs to be even better.)
+
+
 
 
 

@@ -285,7 +285,7 @@ extern "C" {
         return QueueActionResult::Move;
       }
       else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
-        PlaySFX(SFX_ID::SLIME_SHUFFLE);
+        PlaySFX(SFX_ID::SLIME_SHUFFLE,0.9,randomPitch());
         return QueueActionResult::Move;
       }
       return QueueActionResult::MoveFailed;
