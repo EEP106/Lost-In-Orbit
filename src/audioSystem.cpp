@@ -11,6 +11,7 @@
 AudioSystem* g_audioSystem;
 
 static int randomSFX_3 = 0;
+static float randomPitch = 0;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
@@ -18,10 +19,10 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_2, "assets/audio/sfx/footStepSound_2.wav"},
   {SFX_ID::FOOTSTEP_3, "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
-  {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/fallback.wav"},           // Unused
+  {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/fallback.wav"}, // Unused
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
-  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/fallback.wav"},         // Unused
-  {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"},   // Unused
+  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/fallback.wav"}, // Unused
+  {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
   {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/slimeShuffle.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING_1, "assets/audio/sfx/floating_1.wav"},
@@ -66,7 +67,7 @@ int GetAvailableChannelIndex(AudioSystem* audio){
   return NOT_FOUND;
 }
 
-void PlaySFX(SFX_ID id, float volume){
+void PlaySFX(SFX_ID id, float volume, float pitch){
   assert(id != SFX_ID::COUNT);
   FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
   if(sfx == nullptr){
@@ -81,6 +82,8 @@ void PlaySFX(SFX_ID id, float volume){
 
   FMOD_System_PlaySound(g_audioSystem->sound_system, sfx, nullptr, false, channel_slot);
   FMOD_Channel_SetVolume(*channel_slot, volume);
+  FMOD_Channel_SetPitch(*channel_slot, pitch);
+  printf("Pitch: %.2f\n", pitch);
 }
 
 void PlaySong(SONG_ID id){
@@ -139,24 +142,31 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
 
 void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
-  int randomFloatingSFX = rand() % 3;
+  // int randomFloatingSFX = rand() % 3;
 
-  while (randomFloatingSFX == randomSFX_3) {
-    randomFloatingSFX = rand() % 3;
+  float pitch = 0.90f + (rand() % 21) * 0.01f;
+  while (randomPitch == pitch) {
+    pitch = 0.90f + (rand() % 21) * 0.01f;
   }
-  // TODO: Also need better soundeffects for all of them.
-  switch (randomFloatingSFX) {
-    case 0:
-      PlaySFX(SFX_ID::FLOATING_1, Volume);
-      break;
-    case 1:
-      PlaySFX(SFX_ID::FLOATING_2, Volume);
-      break;
-    case 2:
-      PlaySFX(SFX_ID::FLOATING_3, Volume);
-      break;
-  }
-  randomSFX_3 = randomFloatingSFX;
+  PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
+  randomPitch = pitch;
+
+  // while (randomFloatingSFX == randomSFX_3) {
+  //   randomFloatingSFX = rand() % 3;
+  // }
+  // // TODO: Also need better soundeffects for all of them.
+  // switch (randomFloatingSFX) {
+  //   case 0:
+  //     PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
+  //     break;
+  //   case 1:
+  //     PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
+  //     break;
+  //   case 2:
+  //     PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
+  //     break;
+  // }
+  // randomSFX_3 = randomFloatingSFX;
 }
 
 
