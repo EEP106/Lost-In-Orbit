@@ -25,8 +25,8 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING_1, "assets/audio/sfx/floating_1.wav"},
-  {SFX_ID::FLOATING_2, "assets/audio/sfx/floating_2.wav"},
-  {SFX_ID::FLOATING_3, "assets/audio/sfx/floating_3.wav"},
+  {SFX_ID::FLOATING_2, "assets/audio/sfx/floating_2.wav"}, // Unused
+  {SFX_ID::FLOATING_3, "assets/audio/sfx/floating_3.wav"}, // Unused
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -134,6 +134,7 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
       PlaySFX(SFX_ID::FOOTSTEP_3, Volume);
       break;
   }
+  PlayFloatingSFX(audio, 0.15);
   randomSFX_3 = randomStepSFX;
 }
 
