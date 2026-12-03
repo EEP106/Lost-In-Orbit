@@ -1,6 +1,6 @@
 
 cmake_minimum_required(VERSION 3.26)
-project(lost_in_orbit LANGUAGES CXX)
+project(lost_in_orbit LANGUAGES CXX RC)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(DLL_NAME ${PROJECT_NAME}_game)
@@ -46,6 +46,7 @@ target_include_directories(${SHARED_LIB_NAME} PRIVATE include src_external)
 
 # EXE
 add_executable(${PROJECT_NAME} ${EXE_EXCLUSIVE} ${IMGUI})
+target_sources(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/icon.rc)
 target_include_directories(${PROJECT_NAME} PRIVATE include src_external)
 target_link_libraries(${PROJECT_NAME} PRIVATE 
     ${LIB_FILES} 

@@ -2,6 +2,7 @@
 #include "SDL3/SDL_blendmode.h"
 #include "SDL3/SDL_render.h"
 #include "SDL3/SDL_scancode.h"
+#include "SDL3_Image/SDL_image.h"
 #include "arena.h"
 #include "audioSystem.h"
 #include "button.h"
@@ -40,13 +41,8 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_06.tmj",
   "assets/levels/level_07.tmj",
   "assets/levels/level_08.tmj",
-  "assets/levels/OLD_level_04.tmj",
-  "assets/levels/OLD_level_05.tmj",
-  "assets/levels/OLD_level_06.tmj",
-  "assets/levels/OLD_level_07.tmj",
-  "assets/levels/OLD_level_08.tmj",
-  "assets/levels/OLD_level_09.tmj",
-  "assets/levels/OLD_level_10.tmj",
+  "assets/levels/level_09.tmj",
+  "assets/levels/level_10.tmj",
   "assets/levels/level_end.tmj"
 };
 // Every level need a level text or it crashes
@@ -60,13 +56,8 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_06
   "Use the enviroment to move inside the slime", // level_07
   "", // level_08
-  "", // OLD_level_04
-  "", // OLD_level_05
-  "", // OLD_level_06
-  "", // OLD_level_07
-  "", // OLD_level_08
-  "", // OLD_level_09
-  "", // OLD_level_10
+  "", // level_09
+  "", // level_10
   "THANK YOU FOR PLAYING!", // level_end
 };
 
@@ -88,6 +79,11 @@ extern "C" {
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
+  SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
+  if (icon) {
+    SDL_SetWindowIcon(window, icon);
+    SDL_DestroySurface(icon);
+  }
     data->editor_data.editor.object_to_place_id = ENTITY_ID::MUSHROOM;
     *data->ticks_total = 0;
     DEV::Initialize(window, renderer);
