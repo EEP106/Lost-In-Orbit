@@ -258,7 +258,7 @@ extern "C" {
       }
     }
   }
-  enum class QueueActionResult {Nothing, Rotate, Move, MoveFailed};
+  enum class QueueActionResult {Nothing, Move, MoveFailed};
   
   QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
@@ -274,7 +274,6 @@ extern "C" {
     if(new_facing != entity->facing_current){ 
       RotateCommand rotate(entity, entity->facing_current, new_facing);
       Queue(gameplay->commandBuffer, rotate);
-      return QueueActionResult::Rotate;
     }
     
     if(!IsActing(entity)){
@@ -293,7 +292,28 @@ extern "C" {
     return QueueActionResult::Nothing;
   }
 
-  Position GetMoveInput(Input* input, bool& hasMoveInput){
+  Position GetMoveInputPressed(Input* input, bool& hasMoveInput){
+    if(KeyPressed(input, SDL_SCANCODE_RIGHT) || KeyPressed(input, SDL_SCANCODE_D)){
+      hasMoveInput = true;
+      return {1, 0};
+    }
+    else if(KeyPressed(input, SDL_SCANCODE_LEFT) || KeyPressed(input, SDL_SCANCODE_A)){
+      hasMoveInput = true;
+      return {-1, 0};
+    }
+    else if(KeyPressed(input, SDL_SCANCODE_UP) || KeyPressed(input, SDL_SCANCODE_W)){
+      hasMoveInput = true;
+      return {0, -1};
+    }
+    else if(KeyPressed(input, SDL_SCANCODE_DOWN) || KeyPressed(input, SDL_SCANCODE_S)){
+      hasMoveInput = true;
+      return {0, 1};
+    }
+    hasMoveInput = false;
+    return {0, 0};
+  };
+
+  Position GetMoveInputHeld(Input* input, bool& hasMoveInput){
     if(KeyHeld(input, SDL_SCANCODE_RIGHT) || KeyHeld(input, SDL_SCANCODE_D)){
       hasMoveInput = true;
       return {1, 0};
@@ -313,20 +333,26 @@ extern "C" {
     hasMoveInput = false;
     return {0, 0};
   }
-  
+
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
 
     UpdateAudio(g_audioSystem);
 
     if(KeyPressed(input, SDL_SCANCODE_R)){
+      LevelData* lvl = GetCurrentLevel(gameplay);
       CommandBuffer* buffer = gameplay->commandBuffer;
-      bool nothing_to_reset = buffer->index == 0 ||
-        buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
-      if(!nothing_to_reset){
-        ResetLevelCommand reset(buffer->index);
-        Push(buffer, reset, GetCurrentLevel(gameplay));
-        buffer->timestamp++;
-      }
+      bool nothing_to_reset = buffer->index == 0 || buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+        bool busy = false;
+        for(int i = 0; i < lvl->entityCount; i++){
+        if(lvl->entityBuffer[i].active && IsActing(&lvl->entityBuffer[i])){ busy = true; break; }
+        }
+        if(!busy){
+          if(!nothing_to_reset){
+            ResetLevelCommand reset(buffer->index);
+            Push(buffer, reset, GetCurrentLevel(gameplay));
+            buffer->timestamp++;
+          }
+  }
       return;
     }
 
@@ -357,6 +383,16 @@ extern "C" {
       else{
         Undo(commandBuffer, GetCurrentLevel(gameplay));
       }
+    }
+
+    bool hasMoveInputToQueue;
+    Position moveInputToQueue = GetMoveInputPressed(input, hasMoveInputToQueue);
+    bool hasMoveInputQueued = input->queuedMoveInput.x != 0 || input->queuedMoveInput.y != 0;
+    bool sameAsCurrent =
+      moveInputToQueue.x == input->currentMoveInput.x &&
+      moveInputToQueue.y == input->currentMoveInput.y;
+    if (hasMoveInputToQueue && !hasMoveInputQueued && !sameAsCurrent){
+      input->queuedMoveInput = moveInputToQueue;
     }
 
     for (int i = 0; i < level->goalCount; i++) {
@@ -403,7 +439,7 @@ extern "C" {
         entity->progress_01 += 100 * dt;
         break;
         case Actions::FALLING:
-          entity->progress_01 += dt;
+          entity->progress_01 += dt * speed_factor;
           break;
         }
     }
@@ -444,6 +480,8 @@ extern "C" {
     }
 
     if (entityHasNoLongerActing){
+      input->currentMoveInput = {0, 0};
+      
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
@@ -491,21 +529,24 @@ extern "C" {
       return;
     }
     
-    bool hasMoveInput;
-    Position moveInput = GetMoveInput(input, hasMoveInput);
-    if (!hasMoveInput) return;
-    
+    Position moveInput = input->queuedMoveInput;
+    bool hasMoveInput = moveInput.x != 0 || moveInput.y != 0;
+    if (!hasMoveInput){
+      moveInput = GetMoveInputHeld(input, hasMoveInput);
+      if (!hasMoveInput) return;
+    }
+    else {
+      input->queuedMoveInput = {0, 0};
+    }
+
     QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
     
     switch (result) {
       case QueueActionResult::Nothing:
       break;
-      case QueueActionResult::Rotate:
-      Flush(commandBuffer, level);
-      break;
       case QueueActionResult::Move:{
-      int preFlushIndex = commandBuffer->index;
       Flush(commandBuffer, level);
+      input->currentMoveInput = moveInput;
       commandBuffer->timestamp++;
       break;}
       case QueueActionResult::MoveFailed:{
@@ -657,18 +698,18 @@ extern "C" {
         
         Sprite* background_asset = GetSprite(SPRITE_ID::Background_Asteroid_1, data->spriteBuffer);
         Sprite* background_asset_2 = GetSprite(SPRITE_ID::Background_Asteroid_2, data->spriteBuffer);
-        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*3);
-        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*3);
+        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*4);
+        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*4);
         float asteroid_speed = 0.007f;
         
         float background_asset_x = -0.15f + fmodf(ticks * asteroid_speed, 1.4f);
-        float background_asset_y = 0.3f;
+        float background_asset_y = 0.2f;
         SHADERS::BeginRipple(renderer, 1, {ticks, 0.01f, 2.0f, 0.6f, 1.0f});
         RenderSprite_World(background_asset, renderer, nullptr, w * background_asset_x, h * background_asset_y, asset_scale_background_asset);
         SHADERS::EndRipple(renderer);
         
         float background_asset_2_x = 1.15f - fmodf(ticks * asteroid_speed, 1.4f);
-        float background_asset_2_y = 0.7f;
+        float background_asset_2_y = 0.8f;
         SHADERS::BeginRipple(renderer, 2, {ticks, 0.01f, 2.0f, 0.6f, 3.0f});
         RenderSprite_World(background_asset_2, renderer, nullptr, w * background_asset_2_x, h * background_asset_2_y, asset_scale_background_asset_2);
         SHADERS::EndRipple(renderer);
