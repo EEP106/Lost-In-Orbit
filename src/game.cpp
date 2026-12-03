@@ -32,7 +32,6 @@ static bool g_show_walkable_outlines = false;
 
 // Every level needs it's path here
 static const char* LEVEL_PATHS[] = {
-  "assets/levels/level_Test.tmj",
   "assets/levels/level_01.tmj",
   "assets/levels/level_02.tmj",
   "assets/levels/level_03.tmj",
@@ -43,11 +42,15 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_08.tmj",
   "assets/levels/level_09.tmj",
   "assets/levels/level_10.tmj",
-  "assets/levels/level_end.tmj"
+  "assets/levels/level_11.tmj",
+  "assets/levels/level_12.tmj",
+  "assets/levels/level_13.tmj",
+  "assets/levels/level_14.tmj",
+  "assets/levels/level_end.tmj",
+  "assets/levels/level_Test.tmj",
 };
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
-  "Test level", // level_Test
   "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
   "Slime sticks to you", // level_03
   "Use the slime to cross gaps", // level_03
@@ -57,8 +60,13 @@ static const char* LEVEL_TEXTS[] = {
   "Use the enviroment to move inside the slime", // level_07
   "", // level_08
   "", // level_09
-  "", // level_10
+  "Use the enviroment to shape yourself", // level_10
+  "", // level_11
+  "", // level_12
+  "", // level_13
+  "", // level_14
   "THANK YOU FOR PLAYING!", // level_end
+  "Test level", // level_Test
 };
 
 extern "C" {
@@ -533,6 +541,10 @@ extern "C" {
     if(KeyPressed(&data->input, SDL_SCANCODE_TAB)){
       g_show_walkable_outlines = !g_show_walkable_outlines;
     }
+    if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
+      gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
+      StartLevel(gameplay, data->arena_commands, data->arena_entities);
+    }
     if(editorData->edit_level){
       EDITOR::Update(&editorData->editor, &data->input, GetCurrentLevel(gameplay), gameplay->commandBuffer);
     }
@@ -674,7 +686,10 @@ extern "C" {
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
           RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
-          RenderText(&data->font_Game, "ESC: Controls", renderer, nullptr, 20, h * 0.01f, Alignment::Left);
+          RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
+          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.85f, Alignment::Left);
+          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.90f, Alignment::Left);
+          RenderText(&data->font_Game, "SPACE: Speed Up", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
         }
         
         if(data->scenes.gameplay.paused){
