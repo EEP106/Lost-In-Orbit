@@ -13,6 +13,7 @@ floating_1 : https://pixabay.com/sound-effects/film-special-effects-slimejump-69
 floating_2 : -||- 1.25 speed
 floating_3 : -||- 0.75 speed
 Shuffle_2 : https://pixabay.com/sound-effects/film-special-effects-text-notification-96707/
+Push : https://pixabay.com/sound-effects/film-special-effects-push-100769/
 
 
 3 olika gå ljud (Fixade en function så det blir olika ljud. Ljuden kanske behövs ändras till något bättre senare)
