@@ -658,18 +658,18 @@ extern "C" {
         
         Sprite* background_asset = GetSprite(SPRITE_ID::Background_Asteroid_1, data->spriteBuffer);
         Sprite* background_asset_2 = GetSprite(SPRITE_ID::Background_Asteroid_2, data->spriteBuffer);
-        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*3);
-        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*3);
+        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*4);
+        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*4);
         float asteroid_speed = 0.007f;
         
         float background_asset_x = -0.15f + fmodf(ticks * asteroid_speed, 1.4f);
-        float background_asset_y = 0.3f;
+        float background_asset_y = 0.2f;
         SHADERS::BeginRipple(renderer, 1, {ticks, 0.01f, 2.0f, 0.6f, 1.0f});
         RenderSprite_World(background_asset, renderer, nullptr, w * background_asset_x, h * background_asset_y, asset_scale_background_asset);
         SHADERS::EndRipple(renderer);
         
         float background_asset_2_x = 1.15f - fmodf(ticks * asteroid_speed, 1.4f);
-        float background_asset_2_y = 0.7f;
+        float background_asset_2_y = 0.8f;
         SHADERS::BeginRipple(renderer, 2, {ticks, 0.01f, 2.0f, 0.6f, 3.0f});
         RenderSprite_World(background_asset_2, renderer, nullptr, w * background_asset_2_x, h * background_asset_2_y, asset_scale_background_asset_2);
         SHADERS::EndRipple(renderer);
