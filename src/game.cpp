@@ -41,6 +41,7 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_07.tmj",
   "assets/levels/level_08.tmj",
   "assets/levels/level_09.tmj",
+  "assets/levels/level_10.tmj",
   "assets/levels/level_end.tmj"
 };
 // Every level need a level text or it crashes
@@ -54,8 +55,8 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_06
   "Use the enviroment to move inside the slime", // level_07
   "", // level_08
-  "",
-  "",
+  "Use the enviroment to reshape yourself", // level_09
+  "", // level_10
   "",
   "",
   "",
@@ -64,7 +65,6 @@ static const char* LEVEL_TEXTS[] = {
   "",
   "",
   "THANK YOU FOR PLAYING!", // level_end
-  "Use the enviroment to reshape yourself", // Tutorial for reshaping
 };
 
 extern "C" {
