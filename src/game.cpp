@@ -2,6 +2,7 @@
 #include "SDL3/SDL_blendmode.h"
 #include "SDL3/SDL_render.h"
 #include "SDL3/SDL_scancode.h"
+#include "SDL3_Image/SDL_image.h"
 #include "arena.h"
 #include "audioSystem.h"
 #include "button.h"
@@ -78,6 +79,11 @@ extern "C" {
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
+  SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
+  if (icon) {
+    SDL_SetWindowIcon(window, icon);
+    SDL_DestroySurface(icon);
+  }
     data->editor_data.editor.object_to_place_id = ENTITY_ID::MUSHROOM;
     *data->ticks_total = 0;
     DEV::Initialize(window, renderer);
