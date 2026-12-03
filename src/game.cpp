@@ -258,7 +258,7 @@ extern "C" {
       }
     }
   }
-  enum class QueueActionResult {Nothing, Rotate, Move, MoveFailed};
+  enum class QueueActionResult {Nothing, Move, MoveFailed};
   
   QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
@@ -274,7 +274,6 @@ extern "C" {
     if(new_facing != entity->facing_current){ 
       RotateCommand rotate(entity, entity->facing_current, new_facing);
       Queue(gameplay->commandBuffer, rotate);
-      return QueueActionResult::Rotate;
     }
     
     if(!IsActing(entity)){
@@ -501,11 +500,7 @@ extern "C" {
     switch (result) {
       case QueueActionResult::Nothing:
       break;
-      case QueueActionResult::Rotate:
-      Flush(commandBuffer, level);
-      break;
       case QueueActionResult::Move:{
-      int preFlushIndex = commandBuffer->index;
       Flush(commandBuffer, level);
       commandBuffer->timestamp++;
       break;}
