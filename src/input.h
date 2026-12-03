@@ -1,6 +1,7 @@
 #pragma once
 #include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_scancode.h"
+#include "entity.h"
 
 struct Input{
   const bool* keys_current;
@@ -14,6 +15,8 @@ struct Input{
   float mouse_x_delta;
   float mouse_y_delta;
   double mouse_magnitude;
+  Position currentMoveInput;
+  Position queuedMoveInput;
 };
 
 enum class MouseButtons{

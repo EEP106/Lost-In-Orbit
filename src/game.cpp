@@ -291,7 +291,28 @@ extern "C" {
     return QueueActionResult::Nothing;
   }
 
-  Position GetMoveInput(Input* input, bool& hasMoveInput){
+  Position GetMoveInputPressed(Input* input, bool& hasMoveInput){
+    if(KeyPressed(input, SDL_SCANCODE_RIGHT) || KeyPressed(input, SDL_SCANCODE_D)){
+      hasMoveInput = true;
+      return {1, 0};
+    }
+    else if(KeyPressed(input, SDL_SCANCODE_LEFT) || KeyPressed(input, SDL_SCANCODE_A)){
+      hasMoveInput = true;
+      return {-1, 0};
+    }
+    else if(KeyPressed(input, SDL_SCANCODE_UP) || KeyPressed(input, SDL_SCANCODE_W)){
+      hasMoveInput = true;
+      return {0, -1};
+    }
+    else if(KeyPressed(input, SDL_SCANCODE_DOWN) || KeyPressed(input, SDL_SCANCODE_S)){
+      hasMoveInput = true;
+      return {0, 1};
+    }
+    hasMoveInput = false;
+    return {0, 0};
+  };
+
+  Position GetMoveInputHeld(Input* input, bool& hasMoveInput){
     if(KeyHeld(input, SDL_SCANCODE_RIGHT) || KeyHeld(input, SDL_SCANCODE_D)){
       hasMoveInput = true;
       return {1, 0};
@@ -311,7 +332,7 @@ extern "C" {
     hasMoveInput = false;
     return {0, 0};
   }
-  
+
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     
     if(KeyPressed(input, SDL_SCANCODE_R)){
@@ -359,6 +380,16 @@ extern "C" {
       else{
         Undo(commandBuffer, GetCurrentLevel(gameplay));
       }
+    }
+
+    bool hasMoveInputToQueue;
+    Position moveInputToQueue = GetMoveInputPressed(input, hasMoveInputToQueue);
+    bool hasMoveInputQueued = input->queuedMoveInput.x != 0 || input->queuedMoveInput.y != 0;
+    bool sameAsCurrent =
+      moveInputToQueue.x == input->currentMoveInput.x &&
+      moveInputToQueue.y == input->currentMoveInput.y;
+    if (hasMoveInputToQueue && !hasMoveInputQueued && !sameAsCurrent){
+      input->queuedMoveInput = moveInputToQueue;
     }
 
     for (int i = 0; i < level->goalCount; i++) {
@@ -445,6 +476,8 @@ extern "C" {
     }
 
     if (entityHasNoLongerActing){
+      input->currentMoveInput = {0, 0};
+      
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
@@ -491,10 +524,16 @@ extern "C" {
       return;
     }
     
-    bool hasMoveInput;
-    Position moveInput = GetMoveInput(input, hasMoveInput);
-    if (!hasMoveInput) return;
-    
+    Position moveInput = input->queuedMoveInput;
+    bool hasMoveInput = moveInput.x != 0 || moveInput.y != 0;
+    if (!hasMoveInput){
+      moveInput = GetMoveInputHeld(input, hasMoveInput);
+      if (!hasMoveInput) return;
+    }
+    else {
+      input->queuedMoveInput = {0, 0};
+    }
+
     QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
     
     switch (result) {
@@ -502,6 +541,7 @@ extern "C" {
       break;
       case QueueActionResult::Move:{
       Flush(commandBuffer, level);
+      input->currentMoveInput = moveInput;
       commandBuffer->timestamp++;
       break;}
       case QueueActionResult::MoveFailed:{
