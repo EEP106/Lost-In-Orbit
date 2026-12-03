@@ -10,7 +10,7 @@
 // global
 AudioSystem* g_audioSystem;
 
-static int playedFootStepSFX = 0;
+static int randomSFX_3 = 0;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
@@ -20,11 +20,13 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
   {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/fallback.wav"},           // Unused
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
-  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"},         // Unused
+  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/fallback.wav"},         // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"},   // Unused
   {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/slimeShuffle.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/reachedGoal.wav"},
-  {SFX_ID::NO_FEET_ON_GROUND, "assets/audio/sfx/slimeStuckMove.wav"},
+  {SFX_ID::FLOATING_1, "assets/audio/sfx/floating_1.wav"},
+  {SFX_ID::FLOATING_2, "assets/audio/sfx/floating_2.wav"},
+  {SFX_ID::FLOATING_3, "assets/audio/sfx/floating_3.wav"},
 
 };
 
@@ -117,10 +119,10 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
 
   int randomStepSFX = rand() % 3;
 
-  while (randomStepSFX == playedFootStepSFX) {
+  while (randomStepSFX == randomSFX_3) {
     randomStepSFX = rand() % 3;
   }
-
+  // TODO: Need better soundeffects for footsteps.
   switch (randomStepSFX) {
     case 0:
       PlaySFX(SFX_ID::FOOTSTEP_1);
@@ -132,7 +134,29 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
       PlaySFX(SFX_ID::FOOTSTEP_3);
       break;
   }
-  playedFootStepSFX = randomStepSFX;
+  randomSFX_3 = randomStepSFX;
+}
+
+void PlayFloatingSFX(AudioSystem* audio, float Volume) {
+
+  int randomFloatingSFX = rand() % 3;
+
+  while (randomFloatingSFX == randomSFX_3) {
+    randomFloatingSFX = rand() % 3;
+  }
+  // TODO: Also need better soundeffects for all of them.
+  switch (randomFloatingSFX) {
+    case 0:
+      PlaySFX(SFX_ID::FLOATING_1);
+      break;
+    case 1:
+      PlaySFX(SFX_ID::FLOATING_2);
+      break;
+    case 2:
+      PlaySFX(SFX_ID::FLOATING_3);
+      break;
+  }
+  randomSFX_3 = randomFloatingSFX;
 }
 
 

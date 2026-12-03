@@ -8,7 +8,7 @@ void SFX_Check(Entity *mover, LevelData *level, int test_x, int test_y) {
     return;
   }
   if (!IsWalkable(test_x, test_y, level)) {
-    PlaySFX(SFX_ID::NO_FEET_ON_GROUND, 0.5);
+    PlayFloatingSFX(g_audioSystem, 0.3);
   } else {
     PlayFootStepSFX(g_audioSystem, 0.5);
   }

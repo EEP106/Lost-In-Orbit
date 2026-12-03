@@ -17,7 +17,9 @@ enum class SFX_ID{
   SLIME_DISCONNECT,
   SLIME_SHUFFLE,
   GOAL,
-  NO_FEET_ON_GROUND,
+  FLOATING_1,
+  FLOATING_2,
+  FLOATING_3,
   
   COUNT
 };
@@ -53,6 +55,7 @@ void PlaySFX(SFX_ID id, float volume = 1);
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume = 1);
+void PlayFloatingSFX(AudioSystem* audio, float volume = 1);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);
