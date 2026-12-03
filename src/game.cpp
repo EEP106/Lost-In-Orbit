@@ -681,7 +681,10 @@ extern "C" {
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
           RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
-          RenderText(&data->font_Game, "ESC: Controls", renderer, nullptr, 20, h * 0.01f, Alignment::Left);
+          RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
+          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.85f, Alignment::Left);
+          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.90f, Alignment::Left);
+          RenderText(&data->font_Game, "SPACE: Speed Up", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
         }
         
         if(data->scenes.gameplay.paused){
