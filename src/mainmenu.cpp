@@ -128,11 +128,12 @@ void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, 
   float center_y = g_screen_h / 2.0f;
   float offset_x = center_x - mouse_x;
   float offset_y = center_y - mouse_y;
-  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer),     renderer, NULL, center_x, center_y, scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Back, spriteBuffer),  renderer, NULL, center_x + (offset_x / 11), center_y + (offset_y / 11), scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer), renderer, NULL, center_x + (offset_x / 9), center_y + (offset_y / 9), scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer),      renderer, NULL, center_x + (offset_x / 7), center_y + (offset_y / 7), scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Front, spriteBuffer),       renderer, NULL, center_x + (offset_x / 5), center_y + (offset_y / 5), scale);
+  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer), renderer, NULL, center_x, center_y, scale);
+  RenderSprite_World(GetSprite(SPRITE_ID::Game_Logo, spriteBuffer), renderer, NULL, g_screen_w/2, 180, (scale* 0.6));
+  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Back, spriteBuffer),  renderer, NULL, center_x + (offset_x / 11), center_y + (offset_y / 11), scale);
+  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer), renderer, NULL, center_x + (offset_x / 9), center_y + (offset_y / 9), scale);
+  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer),      renderer, NULL, center_x + (offset_x / 7), center_y + (offset_y / 7), scale);
+  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Front, spriteBuffer),       renderer, NULL, center_x + (offset_x / 5), center_y + (offset_y / 5), scale);
   for (int i = 0; i < mainmenu->activeButtonCount; i++) {
     Button* button = mainmenu->activeButtons[i];
     if(button->is_dynamic){
