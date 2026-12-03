@@ -57,8 +57,8 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_06
   "Use the enviroment to move inside the slime", // level_07
   "", // level_08
-  "Use the enviroment to reshape yourself", // level_09
-  "", // level_10
+  "", // level_09
+  "Use the enviroment to reshape yourself", // level_10
   "", // level_11
   "", // level_12
   "",
