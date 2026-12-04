@@ -52,8 +52,8 @@ static const char* LEVEL_PATHS[] = {
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
   "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
-  "Slime sticks to you", // level_03
-  "Use the slime to cross gaps", // level_03
+  "", // level_03
+  "", // level_03
   "Z to undo, R to reset. ", // level_04
   "", // level_05
   "Use the enviroment to move inside the slime", // level_07
