@@ -588,6 +588,7 @@ extern "C" {
       g_show_walkable_outlines = !g_show_walkable_outlines;
     }
     if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
+      if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME);
       gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
       StartLevel(gameplay, data->arena_commands, data->arena_entities);
     }
