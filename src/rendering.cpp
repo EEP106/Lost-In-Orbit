@@ -69,13 +69,27 @@ void RenderSprite_OnTile(SpriteRenderInfo spriteInfo, LevelData* level, SDL_Rend
 }
 
 void RenderButton(Button* button, bool is_selected, SDL_Renderer* renderer){
-  SDL_Texture* texture =button->sprite->texture;
+  Sprite* sprite = button->sprite;
+  SDL_Texture* texture = sprite->texture;
   SDL_FRect rect = button->rect;
-  SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_PIXELART);
-  uint8_t colorOverlay = is_selected ? 255: 230;
+
+  SDL_FRect src = {0, 0, (float)sprite->width, (float)sprite->height};
+  int count = GetSpriteCount(sprite);
+  if(count > 1){
+    src.w = (float)sprite->width  / sprite->sprite_count_x;
+    src.h = (float)sprite->height / sprite->sprite_count_y;
+    int frame = is_selected ? 1 : 0;
+    Convert1DTo2D(frame, sprite->sprite_count_x, &src.x, &src.y);
+    src.x *= src.w;
+    src.y *= src.h;
+  }
+
+  SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
   SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
-  SDL_SetTextureColorMod(texture, colorOverlay, colorOverlay, colorOverlay);
-  SDL_RenderTexture(renderer, button->sprite->texture, NULL, &rect);
+  uint8_t tint = (count > 1 || is_selected) ? 255 : 230;
+  SDL_SetTextureColorMod(texture, tint, tint, tint);
+  SDL_RenderTexture(renderer, texture, &src, &rect);
+
   if(!IsStringEmpty(button->text)){
     float glyph_height = button->font->glyphs['H'].atlasPosition.h / 2.0;
     RenderText(button->font, button->text, renderer, nullptr, rect.x + (rect.w / 2.0), rect.y + (rect.h / 2.0) - glyph_height, Alignment::Centered);

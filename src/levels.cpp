@@ -246,14 +246,21 @@ uint16_t GetCellID(LevelData* level, int x, int y){
 }
 
 Entity* GetEntity(LevelData* level, int x, int y, int* entityIndex){
-  return GetEntity(level->entityBuffer, level->entityCount, x, y, entityIndex);
+  for (int i = 0; i < level->entityCount; i++) {
+    if(level->entityBuffer[i].x == x && level->entityBuffer[i].y == y){
+      if (entityIndex != nullptr) *entityIndex = i;
+      return &level->entityBuffer[i];
+    }
+  }
+  
+  return nullptr; 
 }
 
-Entity* GetEntity(Entity* entities, int length, int x, int y, int* entityIndex){
+Entity* GetEntity(Entity** entities, int length, int x, int y, int* entityIndex){
   for (int i = 0; i < length; i++) {
-    if(entities[i].x == x && entities[i].y == y){
+    if(entities[i]->x == x && entities[i]->y == y){
       if (entityIndex != nullptr) *entityIndex = i;
-      return &entities[i];
+      return entities[i];
     }
   }
   
