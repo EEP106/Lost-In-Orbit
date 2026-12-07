@@ -18,7 +18,6 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_2, "assets/audio/sfx/footStepSound_2.wav"},
   {SFX_ID::FOOTSTEP_3, "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
-  {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/push.wav"}, // Unused
   {SFX_ID::MUSHROOM_SPLASH, "assets/audio/sfx/SplashSound.wav"},
   {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"}, // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
@@ -93,19 +92,53 @@ void PlaySong(SONG_ID id){
   FMOD_SYSTEM* system = g_audioSystem->sound_system;
   const char* song_name;
   switch (id) {
-  case SONG_ID::THEME:
-    song_name = "assets/audio/music/homm2Song.ogg";
-    break;
-  case SONG_ID::NONE:
-    break;
+    case SONG_ID::THEME:
+      song_name = "assets/audio/music/homm2Song.ogg";
+      break;
+    case SONG_ID::BACKGROUND:
+
+      break;
+    case SONG_ID::NONE:
+      break;
   }
+  if (id == SONG_ID::BACKGROUND) {
 
 
+    FMOD_CHANNEL* fromMusicChannel =
+      g_audioSystem->activeChannel
+    ? g_audioSystem->musicChannel_1
+    : g_audioSystem->musicChannel_2;
 
-  FMOD_System_CreateStream(system, song_name, FMOD_LOOP_NORMAL, nullptr, &g_audioSystem->song);
-  int INFINITE = -1;
-  FMOD_Sound_SetLoopCount(g_audioSystem->song, INFINITE);
-  FMOD_System_PlaySound(system, g_audioSystem->song, nullptr, false, &g_audioSystem->song_channel);
+    FMOD_CHANNEL** toMusicChannel =
+      g_audioSystem->activeChannel
+    ? &g_audioSystem->musicChannel_2
+    : &g_audioSystem->musicChannel_1;
+
+    FMOD_System_CreateStream(system,song_name,FMOD_LOOP_NORMAL, nullptr, &newSong);
+    FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
+
+    g_audioSystem->activeChannel =
+    !g_audioSystem->activeChannel;
+    
+    unsigned long long fadeLength = 48000 * 2;
+    unsigned long long dspClock;
+    FMOD_Channel_GetDSPClock(fromMusicChannel,nullptr,&dspClock);
+
+    FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock,1.0f);
+    FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock + fadeLength,0.0f);
+
+    FMOD_Channel_SetVolume(*toMusicChannel,0.0f);
+    FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock,0.0f);
+    FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock + fadeLength,1.0f);
+
+
+    return;
+  } else {
+    FMOD_System_CreateStream(system, song_name, FMOD_LOOP_NORMAL, nullptr, &g_audioSystem->song);
+    int INFINITE = -1;
+    FMOD_Sound_SetLoopCount(g_audioSystem->song, INFINITE);
+    FMOD_System_PlaySound(system, g_audioSystem->song, nullptr, false, &g_audioSystem->song_channel);
+  }
 }
 
 void UpdateAudio(AudioSystem* audio){
@@ -137,6 +170,15 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
   }
   PlayFloatingSFX(audio, 0.15);
   randomSFX_3 = randomStepSFX;
+}
+
+void songSwitcher() {
+  int randomStepSFX = rand() % 3;
+
+  switch (randomStepSFX) {
+    case 0:
+      PlaySong(SONG_ID::BACKGROUND);
+  }
 }
 
 void PlayFloatingSFX(AudioSystem* audio, float Volume) {

@@ -11,7 +11,6 @@ enum class SFX_ID{
   FOOTSTEP_2,
   FOOTSTEP_3,
   FALLING,
-  MOVING_MUSHROOM,
   MUSHROOM_SPLASH,
   SLIME_CONNECT,
   SLIME_DISCONNECT,
@@ -26,7 +25,8 @@ enum class SFX_ID{
 
 enum class SONG_ID{
   NONE,
-  THEME
+  THEME,
+  BACKGROUND,
 };
 
 struct SoundDataEntry{
@@ -37,6 +37,13 @@ struct SoundDataEntry{
 struct AudioSystem{
   bool initialized;
   void* fmod_memory;
+
+  float fadeTime;
+  float fadeDuration;
+  FMOD_CHANNEL* musicChannel_1;
+  FMOD_CHANNEL* musicChannel_2;
+  bool activeChannel;
+
   FMOD_SYSTEM* sound_system;
   static const int CHANNEL_COUNT = 32;
   FMOD_CHANNEL* channels[CHANNEL_COUNT];
@@ -57,6 +64,7 @@ void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
 void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume);
+void songSwitcher();
 float randomPitch();
 float randomLowPitch();
 
