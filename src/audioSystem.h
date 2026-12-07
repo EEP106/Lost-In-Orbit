@@ -26,7 +26,9 @@ enum class SFX_ID{
 enum class SONG_ID{
   NONE,
   THEME,
-  BACKGROUND,
+  BACKGROUND_1,
+  BACKGROUND_2,
+  BACKGROUND_3,
 };
 
 struct SoundDataEntry{
@@ -64,9 +66,9 @@ void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
 void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume);
-void songSwitcher();
 float randomPitch();
 float randomLowPitch();
+void playBackgroundSong();
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

@@ -11,6 +11,7 @@
 AudioSystem* g_audioSystem;
 
 static int randomSFX_3 = 0;
+static int previousSong = rand() % 3;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
@@ -95,14 +96,21 @@ void PlaySong(SONG_ID id){
     case SONG_ID::THEME:
       song_name = "assets/audio/music/homm2Song.ogg";
       break;
-    case SONG_ID::BACKGROUND:
-
+    case SONG_ID::BACKGROUND_1:
+      song_name = "assets/audio/music/hellofatime.mp3";
+      break;
+    case SONG_ID::BACKGROUND_2:
+      song_name = "assets/audio/music/homm2Song.ogg";
+      break;
+    case SONG_ID::BACKGROUND_3:
+      song_name = "assets/audio/music/background_3.ogg";
       break;
     case SONG_ID::NONE:
       break;
   }
-  if (id == SONG_ID::BACKGROUND) {
+  if (id == SONG_ID::BACKGROUND_1 || id == SONG_ID::BACKGROUND_2 || id == SONG_ID::BACKGROUND_3) {
 
+    FMOD_SOUND* newSong = nullptr;
 
     FMOD_CHANNEL* fromMusicChannel =
       g_audioSystem->activeChannel
@@ -114,14 +122,23 @@ void PlaySong(SONG_ID id){
     ? &g_audioSystem->musicChannel_2
     : &g_audioSystem->musicChannel_1;
 
-    FMOD_System_CreateStream(system,song_name,FMOD_LOOP_NORMAL, nullptr, &newSong);
-    FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
+    //FMOD_System_CreateStream(system,song_name,FMOD_LOOP_NORMAL, nullptr, &newSong);
+    printf("Song path: %s\n", song_name);
+    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_NORMAL, nullptr, &newSong);
+    printf("CreateStream result: %d\n", result);
+    // FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
+    FMOD_RESULT playResult = FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
+    printf("PlaySound result: %d\n", playResult);
 
     g_audioSystem->activeChannel =
     !g_audioSystem->activeChannel;
-    
+
     unsigned long long fadeLength = 48000 * 2;
     unsigned long long dspClock;
+
+    if (fromMusicChannel == nullptr) {
+      return;
+    }
     FMOD_Channel_GetDSPClock(fromMusicChannel,nullptr,&dspClock);
 
     FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock,1.0f);
@@ -172,14 +189,6 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
   randomSFX_3 = randomStepSFX;
 }
 
-void songSwitcher() {
-  int randomStepSFX = rand() % 3;
-
-  switch (randomStepSFX) {
-    case 0:
-      PlaySong(SONG_ID::BACKGROUND);
-  }
-}
 
 void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
@@ -204,6 +213,33 @@ float randomLowPitch() {
   // Change pitch somewhere between 0.70 - 0.90
   return 0.70f + (rand() % 21) * 0.01f;
 }
+
+void playBackgroundSong() {
+
+  int randomSong = rand() % 3;
+
+  while (previousSong == randomSong) {
+    randomSong = rand() % 3;
+  }
+
+  previousSong = randomSong;
+  printf("randomSong = %d\n", randomSong);
+  switch (randomSong) {
+    case 0:
+      PlaySong(SONG_ID::BACKGROUND_1);
+      break;
+    case 1:
+      PlaySong(SONG_ID::BACKGROUND_2);
+      break;
+    case 2:
+      PlaySong(SONG_ID::BACKGROUND_3);
+      break;
+    default:
+      PlaySong(SONG_ID::BACKGROUND_1);
+  }
+
+}
+
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem){

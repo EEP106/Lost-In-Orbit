@@ -16,6 +16,8 @@ Shuffle_2 : https://pixabay.com/sound-effects/film-special-effects-text-notifica
 Push : https://pixabay.com/sound-effects/film-special-effects-push-100769/
 
 
+
+
 3 olika gå ljud (Fixade en function så det blir olika ljud. Ljuden kanske behövs ändras till något bättre senare)
 
 3 olika floating ljud  (Fixade denna functionen också. Ljuden behövs ändras också till något bättre)

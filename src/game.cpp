@@ -110,6 +110,7 @@ extern "C" {
     InitializeGame(&data->scenes.gameplay, data->arena_levels, data->tilesetBuffer);
     InitializeMenu(&data->scenes.mainMenu, data->spriteBuffer, &data->font, data->arena_main);
     // PlaySong(SONG_ID::THEME);
+    playBackgroundSong();
     ChangeScene(data, SCENE_TYPES::MAINMENU);
   }
   
