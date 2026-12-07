@@ -65,7 +65,16 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
   for (int i = 0; i < slimeCount; i++){
     if (slimeMovableStates[i] == SlimeMovable::Pushed) continue;
     Entity* slime = slimeBuffer[i];
-    if (!IsSolid(slime->x + xDir, slime->y + yDir, level)) continue; 
+    if (IsSolid(slime->x + xDir, slime->y + yDir, level)){
+      slimeMovableStates[i] = SlimeMovable::Blocked;
+      continue;
+    }
+
+    Entity* entityInFront = GetEntity(level, slime->x + xDir, slime->y + yDir);
+    if (entityInFront == nullptr) continue;
+    if (!entityInFront->active) continue;
+    if (entityInFront->id == ENTITY_ID::SLIME || entityInFront->id == ENTITY_ID::PLAYER) continue;
+
     slimeMovableStates[i] = SlimeMovable::Blocked;
   }
 
@@ -212,6 +221,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
       
       Entity* entity = &level->entityBuffer[i];
       if (!entity->active) continue;
+      if (!HasBehaviour(entity, SUPPORTABLE)) continue;
       
       for (int d = 0; d < 4; d++){
         Direction dir = (Direction)d;
