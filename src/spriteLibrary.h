@@ -24,6 +24,7 @@ enum class SPRITE_ID{
   Menu_Middle,
   Menu_Front,
   Button_Basic,
+  Button_Fancy,
   Game_Logo,
   Speed_Up,
   Alien_Sprite,

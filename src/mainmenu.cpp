@@ -20,7 +20,7 @@ void MainMenu::SetScreenSize(float w, float h){
 }
  
 static void LayoutButtons(MainMenu* mainmenu){
-  static const float offsets_y[] = {0.0f, 200.0f};   // vertical offset from screen center, per button
+  static const float offsets_y[] = {50.0f, 200.0f};   // vertical offset from screen center, per button
   for (int i = 0; i < mainmenu->button_count && i < (int)(sizeof(offsets_y) / sizeof(float)); i++) {
     Button* button = &mainmenu->buttons[i];
     button->rect.x = g_screen_w / 2.0f - button->rect.w / 2.0f;
@@ -36,14 +36,13 @@ void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, M
   SetupButton(&mainmenu->buttons[0],
               ButtonType::START_GAME,
               spriteBuffer,
-              {SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0, 300, 110},
+              {SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0 , 300, 110},
               Alignment::Centered,
               font,
               "Start Game");
    
-  mainmenu->buttons[0].is_dynamic = true;
   
-  SetupButton(&mainmenu->buttons[1], ButtonType::QUIT, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0) + 200, 200, 80}, Alignment::Centered, font, "Quit");  
+  SetupButton(&mainmenu->buttons[1], ButtonType::QUIT, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0), 300, 110}, Alignment::Centered, font, "Quit");  
 
 
   mainmenu->background_horizon = GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer);

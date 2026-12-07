@@ -178,15 +178,13 @@ extern "C" {
     const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::QUIT};
     const char* labels[PAUSE_BUTTON_COUNT] = {"Resume", "Main Menu", "Quit"};
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
-      SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 80}, Alignment::Centered, &data->font, labels[i]);
-      g_pause_buttons[i].is_dynamic = true;
-      g_pause_buttons[i].sprite = GetSprite(SPRITE_ID::Button_Basic, data->spriteBuffer);
+      SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, &data->font, labels[i]);
     }
     g_pause_ready = true;
   }
   
   static void LayoutPauseButtons(){
-    const float spacing = 100.0f;
+    const float spacing = g_pause_buttons[0].rect.h + 20.0f;
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
       b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
