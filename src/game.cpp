@@ -445,7 +445,7 @@ extern "C" {
         entity->progress_01 += 100 * dt;
         break;
         case Actions::FALLING:
-          entity->progress_01 += dt * speed_factor;
+          entity->progress_01 += dt * (speed_factor * 2);
           break;
         }
     }
