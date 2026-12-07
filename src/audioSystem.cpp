@@ -20,13 +20,11 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
   {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/push.wav"}, // Unused
   {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
-  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/fallback.wav"}, // Unused
+  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"}, // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
   {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
-  {SFX_ID::FLOATING_1, "assets/audio/sfx/floating_1.wav"},
-  {SFX_ID::FLOATING_2, "assets/audio/sfx/floating_2.wav"}, // Unused
-  {SFX_ID::FLOATING_3, "assets/audio/sfx/floating_3.wav"}, // Unused
+  {SFX_ID::FLOATING, "assets/audio/sfx/floating_1.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -71,6 +69,7 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
   if(sfx == nullptr){
     assert(id != SFX_ID::FALLBACK);
     PlaySFX(SFX_ID::FALLBACK);
+    printf("No sound found! Missing SFX ID = %d\n", (int)id);
   }
   int channel_index = GetAvailableChannelIndex(g_audioSystem);
   if(channel_index == NOT_FOUND){
@@ -140,29 +139,14 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
 
 void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
-  // int randomFloatingSFX = rand() % 3;
+  // TODO: Perhaps also need a better soundeffect
 
-  PlaySFX(SFX_ID::FLOATING_1, Volume, randomPitch());
+  PlaySFX(SFX_ID::FLOATING, Volume, randomPitch());
 
-  // while (randomFloatingSFX == randomSFX_3) {
-  //   randomFloatingSFX = rand() % 3;
-  // }
-  // // TODO: Also need better soundeffects for all of them.
-  // switch (randomFloatingSFX) {
-  //   case 0:
-  //     PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
-  //     break;
-  //   case 1:
-  //     PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
-  //     break;
-  //   case 2:
-  //     PlaySFX(SFX_ID::FLOATING_1, Volume, pitch);
-  //     break;
-  // }
-  // randomSFX_3 = randomFloatingSFX;
 }
 
 float randomPitch() {
+  // Change pitch somewhere between 0.90 - 1.10
   return 0.90f + (rand() % 21) * 0.01f;
 }
 
