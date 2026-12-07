@@ -26,6 +26,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING, "assets/audio/sfx/floating.wav"},
   {SFX_ID::SIZZLE, "assets/audio/sfx/sizzle.wav"},
+  {SFX_ID::PUSH, "assets/audio/sfx/push.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -155,6 +156,11 @@ void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume) {
 float randomPitch() {
   // Change pitch somewhere between 0.90 - 1.10
   return 0.90f + (rand() % 21) * 0.01f;
+}
+
+float randomLowPitch() {
+  // Change pitch somewhere between 0.70 - 0.90
+  return 0.70f + (rand() % 21) * 0.01f;
 }
 
 namespace AssetManagement{

@@ -40,6 +40,9 @@ bool TryMove(Entity* mover, LevelData* level,CommandBuffer* commandBuffer, int x
   if(HasBehaviour(stepInto_entity, CAN_MOVE)){
     if(TryMove(stepInto_entity, level,commandBuffer, xDir, yDir, --strength)){
       SFX_Walksound_check(mover,level,test_x, test_y);
+      if (stepInto_entity->id == ENTITY_ID::MUSHROOM ) {
+        PlaySFX(SFX_ID::PUSH, 0.15, randomLowPitch());
+      }
       MoveCommand mv(mover, xDir, yDir);
       AddBehaviour(mover, Behaviour::IS_PUSHING);
       Queue(commandBuffer, mv);

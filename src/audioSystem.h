@@ -19,6 +19,7 @@ enum class SFX_ID{
   GOAL,
   FLOATING,
   SIZZLE,
+  PUSH,
   
   COUNT
 };
@@ -57,6 +58,7 @@ void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
 void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume);
 float randomPitch();
+float randomLowPitch();
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);
