@@ -29,6 +29,7 @@
 
 // bool to control whether walkable outlines are shown
 static bool g_show_walkable_outlines = false;
+static bool speed_up = false;
 
 // Every level needs it's path here
 static const char* LEVEL_PATHS[] = {
@@ -120,6 +121,7 @@ extern "C" {
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene){
+    speed_up = false;
     assert(new_scene != data->scene_current);
     data->scene_previous = data->scene_current;
     data->scene_current = new_scene;
@@ -167,7 +169,6 @@ extern "C" {
   static bool g_pause_ready = false;
   static float g_pause_w = SCREEN_WIDTH;
   static float g_pause_h = SCREEN_HEIGHT;
-  static const int SPEED_UP_MULTIPLIER = 2;
   
   static void InitPauseButtons(GameData* data){
     if(g_pause_ready) return;
@@ -352,8 +353,17 @@ extern "C" {
   }
       return;
     }
-
-    float speed_factor = input->keys_current[SDL_SCANCODE_SPACE] ? (float)SPEED_UP_MULTIPLIER : 1.0f;
+    float speed_factor;
+    if (KeyPressed(input, SDL_SCANCODE_SPACE)){
+      speed_up = !speed_up;
+    }
+    if(speed_up == true){
+      speed_factor = SPEED_UP_MULTIPLIER;
+    }
+    else{
+      speed_factor = 1.0;
+    }
+    
     float move_speed = MOVE_SPEED * speed_factor;
     
     bool are_entities_acting = false;
@@ -719,6 +729,11 @@ extern "C" {
         int text_count = (int)(sizeof(LEVEL_TEXTS) / sizeof(LEVEL_TEXTS[0]));
 
         if (!data->scenes.gameplay.paused){
+          if (speed_up == true)
+          {
+            RenderText(&data->font_Game, "S", renderer, nullptr, w - 20, h * 0.95f, Alignment::Left);
+          }
+          
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
           RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
