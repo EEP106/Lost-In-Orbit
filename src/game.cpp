@@ -28,8 +28,9 @@
 #include <algorithm>
 
 // bool to control whether walkable outlines are shown
-static bool g_show_walkable_outlines = false;
+static bool show_grid = false;
 static bool speed_up = false;
+static bool show_controls = true;
 
 // Every level needs it's path here
 static const char* LEVEL_PATHS[] = {
@@ -122,6 +123,8 @@ extern "C" {
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene){
     speed_up = false;
+    show_grid = false;
+    show_controls = true;
     assert(new_scene != data->scene_current);
     data->scene_previous = data->scene_current;
     data->scene_current = new_scene;
@@ -585,9 +588,13 @@ extern "C" {
       editorData->edit_level = !editorData->edit_level;
     }
     if(KeyPressed(&data->input, SDL_SCANCODE_TAB)){
-      g_show_walkable_outlines = !g_show_walkable_outlines;
+      show_grid = !show_grid;
+    }
+    if(KeyPressed(&data->input, SDL_SCANCODE_C)){
+      show_controls = !show_controls;
     }
     if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
+      if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME);
       gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
       StartLevel(gameplay, data->arena_commands, data->arena_entities);
     }
@@ -648,19 +655,19 @@ extern "C" {
     }
   }  
   
-  static void DrawWalkableOutlines(GameData* data, SDL_Renderer* renderer){
+  static void DrawGrid(GameData* data, SDL_Renderer* renderer){
     LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255); // color of the outline (r,g,b,alpha)
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 120); // color of the outline (r,g,b,alpha)
     
     const float size = TILE_SIZE_PX_SCALED;
-    const float gap = size * 0.1f; // gap between the tile edge and the square
-    const float border = UPSCALE_FACTOR; // border size based on upscale factor so the tickness is allways the same even at different zoom levels
+    const float gap = size * 0; // gap between the tile edge and the square
+    const float border = UPSCALE_FACTOR/2.5f; // border size based on upscale factor so the tickness is allways the same even at different zoom levels
     
     const float inner = size - 2 * gap;   // side length of the square
     
     for(int gx = 0; gx < level->w; gx++){
       for(int gy = 0; gy < level->h; gy++){
-        if(!IsWalkable(gx, gy, level)) continue;
         
         float x = gx;
         float y = gy;
@@ -668,16 +675,17 @@ extern "C" {
         x += gap;
         y += gap;
         
-        SDL_FRect top    = {x,                 y,                 inner,  border};
-        SDL_FRect bottom = {x,                 y + inner - border, inner,  border};
-        SDL_FRect left   = {x,                 y + border,        border, inner - 2 * border};
-        SDL_FRect right  = {x + inner - border, y + border,        border, inner - 2 * border};
+        SDL_FRect top    = {x, y, inner, border};
+        SDL_FRect bottom = {x, y + inner - border, inner, border};
+        SDL_FRect left   = {x, y + border, border, inner - 2 * border};
+        SDL_FRect right  = {x + inner - border, y + border, border, inner - 2 * border};
         SDL_RenderFillRect(renderer, &top);
         SDL_RenderFillRect(renderer, &bottom);
         SDL_RenderFillRect(renderer, &left);
         SDL_RenderFillRect(renderer, &right);
       }
     }
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
   }
   
   void DrawScene(GameData* data, SCENE_TYPES scene, SDL_Renderer* renderer){
@@ -720,9 +728,6 @@ extern "C" {
         SHADERS::EndRipple(renderer);
         
         RenderLevel(data, renderer);
-        if(g_show_walkable_outlines){
-          DrawWalkableOutlines(data, renderer);
-        }
         RenderEntities(data, renderer);
         
         int level_index = data->scenes.gameplay.currentLevelIndex;
@@ -737,11 +742,20 @@ extern "C" {
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
           RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
-          RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
-          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.85f, Alignment::Left);
-          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.90f, Alignment::Left);
-          RenderText(&data->font_Game, "SPACE: Speed Up", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
+        if (show_controls == true){
+          RenderText(&data->font_Game, "C: Hide controls", renderer, nullptr, 20, h * 0.60f, Alignment::Left);
+          RenderText(&data->font_Game, "Arrow kes/WASD: Movement", renderer, nullptr, 20, h * 0.65f, Alignment::Left);
+          RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.70f, Alignment::Left);
+          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.75f, Alignment::Left);
+          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
+          RenderText(&data->font_Game, "Shift + Z: Redo", renderer, nullptr, 20, h * 0.85f, Alignment::Left);
+          RenderText(&data->font_Game, "SPACE: Speed Up", renderer, nullptr, 20, h * 0.90f, Alignment::Left);
+          RenderText(&data->font_Game, "TAB: Show grid", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
         }
+        else{
+          RenderText(&data->font_Game, "C: Show controls", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
+        }      
+      }
         
         if(data->scenes.gameplay.paused){
           DrawPauseMenu(data, renderer, (float)w, (float)h);
@@ -750,6 +764,10 @@ extern "C" {
           RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
           RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
           RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
+        }
+
+        if(show_grid && !data->scenes.gameplay.paused){
+          DrawGrid(data, renderer);
         }
         break;}
         case SCENE_TYPES::CREDITS:
