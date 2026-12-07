@@ -23,10 +23,16 @@ void SetupButton(Button* button, ButtonType type, Sprite* spriteBuffer, SDL_FRec
 
   switch(button->type){
   case ButtonType::START_GAME:
+  button->sprite = GetSprite(SPRITE_ID::Button_Start, spriteBuffer);
+  break;
   case ButtonType::QUIT:
+    button->sprite = GetSprite(SPRITE_ID::Button_Quit, spriteBuffer);
+    break;
   case ButtonType::RESUME:
+    button->sprite = GetSprite(SPRITE_ID::Button_Resume, spriteBuffer);
+    break;
   case ButtonType::MAIN_MENU:
-    button->sprite = GetSprite(SPRITE_ID::Button_Fancy, spriteBuffer);
+    button->sprite = GetSprite(SPRITE_ID::Button_Main_Menu, spriteBuffer);
     break;
   default:
     button->sprite = GetSprite(SPRITE_ID::Fallback, spriteBuffer);
