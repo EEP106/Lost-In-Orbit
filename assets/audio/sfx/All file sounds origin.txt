@@ -4,14 +4,14 @@ footStepSound_1 : https://pixabay.com/sound-effects/film-special-effects-st1-foo
 footStepSound_2 : https://pixabay.com/sound-effects/film-special-effects-st2-footstep-sfx-323055/
 footStepSound_3 : https://pixabay.com/sound-effects/film-special-effects-st3-footstep-sfx-323056/
 Jump sound : https://pixabay.com/sound-effects/film-special-effects-jump-sound-531048/
-mushroomIntoAcidSound : https://pixabay.com/sound-effects/film-special-effects-water-splash-229315/
-slimeConnect : 
+SplashSound: https://pixabay.com/sound-effects/big-rock-splash-5-467472/
+sizzle : https://pixabay.com/sound-effects/film-special-effects-8-bit-sizzle-102668/
+sizzle_2: https://pixabay.com/sound-effects/film-special-effects-lava-death-103785/ (Cut out 1.4 seconds at start)
+slimeConnect : https://pixabay.com/sound-effects/nature-slime-water-7-381258/
 slimeDisconnect : https://pixabay.com/sound-effects/nature-slime-water-7-381258/
 clickStart : https://pixabay.com/sound-effects/film-special-effects-game-start-6104/
 Goal : https://pixabay.com/sound-effects/film-special-effects-scifi-anime-whoosh-24-201456/
-floating_1 : https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/
-floating_2 : -||- 1.25 speed
-floating_3 : -||- 0.75 speed
+floating : https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/
 Shuffle_2 : https://pixabay.com/sound-effects/film-special-effects-text-notification-96707/
 Push : https://pixabay.com/sound-effects/film-special-effects-push-100769/
 

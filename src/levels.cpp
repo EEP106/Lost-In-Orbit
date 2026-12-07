@@ -206,7 +206,7 @@ bool IsSolid(int x, int y, LevelData* level){
   return false;
 }
 
-bool IsToxic(int x, int y, LevelData* level) {
+bool IsLava(int x, int y, LevelData* level) {
   if(x < 0 || y < 0 || x >= level->w || y >= level->h) return false;
   int i = y * level->w + x;
 
@@ -218,7 +218,7 @@ bool IsToxic(int x, int y, LevelData* level) {
   return false;
 }
 
-void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
+void MushroomOverLava(LevelData* level, CommandBuffer* command_buffer) {
 
   for (int i = 0; i < level->entityCount; i++) {
     Entity* entity = &level->entityBuffer[i];
@@ -227,17 +227,17 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
       continue;
     }
 
-    if (IsToxic(entity->x, entity->y, level)) {
+    if (IsLava(entity->x, entity->y, level)) {
 
       uint16_t oldTile = GetCellID(level, entity->x, entity->y);
       TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
 
-      printf("Mushroom Over Toxic\n");
+      printf("Mushroom Over Lava\n");
       RemoveCommand remove(entity);
       command_buffer->timestamp--;
       Queue(command_buffer, tile);
       Queue(command_buffer, remove);
-      PlaySFX(SFX_ID::MUSHROOM_ACID);
+      PlayMushroomIntoLavaSFX(g_audioSystem, 1);
       command_buffer->timestamp++;
     }
   }

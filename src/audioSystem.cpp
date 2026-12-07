@@ -19,12 +19,13 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_3, "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
   {SFX_ID::MOVING_MUSHROOM, "assets/audio/sfx/push.wav"}, // Unused
-  {SFX_ID::MUSHROOM_ACID, "assets/audio/sfx/mushroomIntoAcidSound.wav"},
+  {SFX_ID::MUSHROOM_SPLASH, "assets/audio/sfx/SplashSound.wav"},
   {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"}, // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
   {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
-  {SFX_ID::FLOATING, "assets/audio/sfx/floating_1.wav"},
+  {SFX_ID::FLOATING, "assets/audio/sfx/floating.wav"},
+  {SFX_ID::SIZZLE, "assets/audio/sfx/sizzle.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -143,6 +144,12 @@ void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
   PlaySFX(SFX_ID::FLOATING, Volume, randomPitch());
 
+}
+
+void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume) {
+  // TODO: Choose if we want to keep both soundeffects or just keep one of them
+  PlaySFX(SFX_ID::MUSHROOM_SPLASH, 0.1);
+  PlaySFX(SFX_ID::SIZZLE, 0.25);
 }
 
 float randomPitch() {

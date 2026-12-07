@@ -12,12 +12,13 @@ enum class SFX_ID{
   FOOTSTEP_3,
   FALLING,
   MOVING_MUSHROOM,
-  MUSHROOM_ACID,
+  MUSHROOM_SPLASH,
   SLIME_CONNECT,
   SLIME_DISCONNECT,
   SLIME_SHUFFLE,
   GOAL,
   FLOATING,
+  SIZZLE,
   
   COUNT
 };
@@ -54,6 +55,7 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
+void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume);
 float randomPitch();
 
 namespace AssetManagement{
