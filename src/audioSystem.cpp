@@ -5,13 +5,20 @@
 #include "common.h"
 #include <cassert>
 #include <cstdio>
+#include <cstdlib>
+#include <random>
 #include "leveleditor.h"
 
 // global
 AudioSystem* g_audioSystem;
 
+// Better random generator according to CLion
+std::random_device rd;
+std::mt19937 rng(rd());
+std::uniform_int_distribution<int> randomZeroToTwo(0, 2);
+
 static int randomSFX_3 = 0;
-static int previousSong = rand() % 3;
+static int previousSong = randomZeroToTwo(rng);
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
@@ -216,10 +223,10 @@ float randomLowPitch() {
 
 void playBackgroundSong() {
 
-  int randomSong = rand() % 3;
+  int randomSong = randomZeroToTwo(rng);
 
   while (previousSong == randomSong) {
-    randomSong = rand() % 3;
+    randomSong = randomZeroToTwo(rng);
   }
 
   previousSong = randomSong;
@@ -235,7 +242,9 @@ void playBackgroundSong() {
       PlaySong(SONG_ID::BACKGROUND_3);
       break;
     default:
+      printf("Default selected");
       PlaySong(SONG_ID::BACKGROUND_1);
+      break;
   }
 
 }
