@@ -30,8 +30,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
   {SPRITE_ID::Slime_Right, "assets/sprites/Slime_Right.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
-  {SPRITE_ID::Slime_Up, "assets/sprites/Slime.png",256,256,2,1,2},
-  {SPRITE_ID::Slime_Down, "assets/sprites/Slime.png",256,256,2,1,2},
+  {SPRITE_ID::Slime_Up, "assets/sprites/Slime_Up.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Down, "assets/sprites/Slime_Down.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},
@@ -91,7 +91,7 @@ static SPRITE_ID SlimeMoveSprite(int dir){
     case 1:  return SPRITE_ID::Slime_Right;
     case 2:  return SPRITE_ID::Slime_Left;
     case 3:  return SPRITE_ID::Slime_Up;
-    default: return SPRITE_ID::Slime;
+    default: return SPRITE_ID::Slime_Down;
   }
 }
 SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
