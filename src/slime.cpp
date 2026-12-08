@@ -1,7 +1,6 @@
 #include "arena.h"
 #include "entity.h"
 #include "levels.h"
-#include "movement.h"
 #include "command.h"
 
 Entity* GetSlime(Entity** slimeBuffer, int slimeCount, int x, int y, int* slimeIndex = nullptr){
