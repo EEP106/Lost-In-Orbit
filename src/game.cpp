@@ -113,9 +113,11 @@ extern "C" {
     ChangeScene(data, SCENE_TYPES::MAINMENU);
   }
   
-  void StartLevel(Gameplay* gameplay, Arena* arena_commands, Arena* arena_entities){
+  void StartLevel(Gameplay* gameplay, Arena* arena_commands, Arena* arena_entities, Input* input){
     ResetCommandBuffer(gameplay->commandBuffer);
     Reset(arena_commands);
+    input->currentMoveInput = {0, 0};
+    input->queuedMoveInput = {0, 0};
     resetCells(GetCurrentLevel(gameplay));
     CreateEntities(&gameplay->levels[gameplay->currentLevelIndex], arena_entities);
     gameplay->activePlayerIndex = 0;
@@ -141,7 +143,7 @@ extern "C" {
         data->transition.fade_time_duration = 0.5f;
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
-        StartLevel(gameplay, data->arena_commands, data->arena_entities);
+        StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
         break;
       }
       case SCENE_TYPES::CREDITS:
@@ -427,7 +429,7 @@ extern "C" {
       }
       if(goals_reached == level->goalCount && !are_entities_acting){
         gameplay->currentLevelIndex++;
-        StartLevel(gameplay, arena_commands, arena_entities);
+        StartLevel(gameplay, arena_commands, arena_entities, input);
         return;
       }      
     }
@@ -480,6 +482,8 @@ extern "C" {
       Flush(commandBuffer, level);
       if (playerFell){
         Undo(commandBuffer, level);
+        input->currentMoveInput = {0, 0};
+        input->queuedMoveInput = {0, 0};
         commandBuffer->head = commandBuffer->index;
         commandBuffer->queueHead = commandBuffer->index;
       }
@@ -594,7 +598,7 @@ extern "C" {
     if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
       if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME);
       gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
-      StartLevel(gameplay, data->arena_commands, data->arena_entities);
+      StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
     }
     if(editorData->edit_level){
       EDITOR::Update(&editorData->editor, &data->input, GetCurrentLevel(gameplay), gameplay->commandBuffer);

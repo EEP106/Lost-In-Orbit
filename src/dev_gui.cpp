@@ -103,7 +103,7 @@ void Draw_Level_List(GameData* data){
         ChangeScene(data, SCENE_TYPES::GAME);      // starts the level as part of the scene change
       }
       else{
-        StartLevel(gameplay, data->arena_commands, data->arena_entities);
+        StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
       }
     }
     ImGui::PopID();
@@ -148,7 +148,7 @@ void DEV::Draw(GameData* data, SDL_Renderer* renderer){
         }
 
         CreateLevel(data->arena_levels, level, const_cast<Tileset*>(level->tileset), level->level_path);
-        StartLevel(gameplay, data->arena_commands, data->arena_entities);
+        StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
       }
     }
 
