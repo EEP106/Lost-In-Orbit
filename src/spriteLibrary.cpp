@@ -29,8 +29,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   */
   {SPRITE_ID::Slime, "assets/sprites/slime.png"},
   {.id = SPRITE_ID::Slime_Right, .path = "assets/sprites/Slime_Right.png",
-    .pivot_x = 256, .pivot_y = 256,
-    .tileset_cell_count_x = 8, .tileset_cell_count_y = 1,
+    .pivot_x = 768, .pivot_y = 256,
+    .tileset_cell_count_x = 6, .tileset_cell_count_y = 1,
     .framerate = 8, .pixels_per_tile = 512},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
