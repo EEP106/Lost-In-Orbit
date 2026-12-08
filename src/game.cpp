@@ -177,17 +177,14 @@ extern "C" {
   static void InitPauseButtons(GameData* data){
     if(g_pause_ready) return;
     const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::QUIT};
-    const char* labels[PAUSE_BUTTON_COUNT] = {"Resume", "Main Menu", "Quit"};
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
-      SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 80}, Alignment::Centered, &data->font, labels[i]);
-      g_pause_buttons[i].is_dynamic = true;
-      g_pause_buttons[i].sprite = GetSprite(SPRITE_ID::Button_Basic, data->spriteBuffer);
+      SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, nullptr, nullptr);
     }
     g_pause_ready = true;
   }
   
   static void LayoutPauseButtons(){
-    const float spacing = 100.0f;
+    const float spacing = g_pause_buttons[0].rect.h + 20.0f;
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
       b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
@@ -717,6 +714,7 @@ extern "C" {
         
         Sprite* background_asset = GetSprite(SPRITE_ID::Background_Asteroid_1, data->spriteBuffer);
         Sprite* background_asset_2 = GetSprite(SPRITE_ID::Background_Asteroid_2, data->spriteBuffer);
+        Sprite* speed_up_sprite = GetSprite(SPRITE_ID::Speed_Up, data->spriteBuffer);
         float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*4);
         float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*4);
         float asteroid_speed = 0.007f;
@@ -742,7 +740,7 @@ extern "C" {
         if (!data->scenes.gameplay.paused){
           if (speed_up == true)
           {
-            RenderText(&data->font_Game, "S", renderer, nullptr, w - 20, h * 0.95f, Alignment::Left);
+            RenderSprite_World(speed_up_sprite, renderer, nullptr, w * 0.95f, h * 0.92f, asset_scale_background_asset/5);
           }
           
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){

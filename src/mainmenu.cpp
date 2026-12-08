@@ -20,7 +20,7 @@ void MainMenu::SetScreenSize(float w, float h){
 }
  
 static void LayoutButtons(MainMenu* mainmenu){
-  static const float offsets_y[] = {0.0f, 200.0f};   // vertical offset from screen center, per button
+  static const float offsets_y[] = {50.0f, 200.0f};   // vertical offset from screen center, per button
   for (int i = 0; i < mainmenu->button_count && i < (int)(sizeof(offsets_y) / sizeof(float)); i++) {
     Button* button = &mainmenu->buttons[i];
     button->rect.x = g_screen_w / 2.0f - button->rect.w / 2.0f;
@@ -36,14 +36,13 @@ void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, M
   SetupButton(&mainmenu->buttons[0],
               ButtonType::START_GAME,
               spriteBuffer,
-              {SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0, 300, 110},
+              {SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0 , 300, 110},
               Alignment::Centered,
-              font,
-              "Start Game");
+              nullptr,
+              nullptr);
    
-  mainmenu->buttons[0].is_dynamic = true;
   
-  SetupButton(&mainmenu->buttons[1], ButtonType::QUIT, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0) + 200, 200, 80}, Alignment::Centered, font, "Quit");  
+  SetupButton(&mainmenu->buttons[1], ButtonType::QUIT, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0), 300, 110}, Alignment::Centered, nullptr, nullptr);  
 
 
   mainmenu->background_horizon = GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer);
@@ -129,7 +128,7 @@ void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, 
   float offset_x = center_x - mouse_x;
   float offset_y = center_y - mouse_y;
   RenderSprite_World(GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer), renderer, NULL, center_x, center_y, scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Game_Logo, spriteBuffer), renderer, NULL, g_screen_w/2, 180, (scale* 0.6));
+  RenderSprite_World(GetSprite(SPRITE_ID::Game_Logo, spriteBuffer), renderer, NULL, g_screen_w/2, 190, (scale* 0.6));
   //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Back, spriteBuffer),  renderer, NULL, center_x + (offset_x / 11), center_y + (offset_y / 11), scale);
   //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer), renderer, NULL, center_x + (offset_x / 9), center_y + (offset_y / 9), scale);
   //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer),      renderer, NULL, center_x + (offset_x / 7), center_y + (offset_y / 7), scale);

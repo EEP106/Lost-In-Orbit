@@ -5,6 +5,7 @@
 #include "gameState.h"
 #include "rendering.h"
 #include "spriteLibrary.h"
+#include <algorithm>
 
 bool IsHoveredOver(Button* button, float x, float y){
   if(button == nullptr) return false;
@@ -18,34 +19,35 @@ void SetupButton(Button* button, ButtonType type, Sprite* spriteBuffer, SDL_FRec
   assert(type != ButtonType::NONE);
   button->type = type;
   button->rect = rect;
+  button->is_active = true;
+
+  switch(button->type){
+  case ButtonType::START_GAME:
+  button->sprite = GetSprite(SPRITE_ID::Button_Start, spriteBuffer);
+  break;
+  case ButtonType::QUIT:
+    button->sprite = GetSprite(SPRITE_ID::Button_Quit, spriteBuffer);
+    break;
+  case ButtonType::RESUME:
+    button->sprite = GetSprite(SPRITE_ID::Button_Resume, spriteBuffer);
+    break;
+  case ButtonType::MAIN_MENU:
+    button->sprite = GetSprite(SPRITE_ID::Button_Main_Menu, spriteBuffer);
+    break;
+  default:
+    button->sprite = GetSprite(SPRITE_ID::Fallback, spriteBuffer);
+    break;
+  }
+
+  if(button->rect.h <= 0){
+    float cell_w = (float)button->sprite->width  / std::max(1, button->sprite->sprite_count_x);
+    float cell_h = (float)button->sprite->height / std::max(1, button->sprite->sprite_count_y);
+    button->rect.h = button->rect.w * cell_h / cell_w;
+  }
+
   if(mode == Alignment::Centered){
     button->rect.x -= button->rect.w / 2;
     button->rect.y -= button->rect.h / 2;
-  }
-  button->is_active = true;
-  switch(button->type){
-  case ButtonType::START_GAME:
-    button->sprite = GetSprite(SPRITE_ID::Button_Basic, spriteBuffer);
-    break;
-  case ButtonType::QUIT:
-    button->sprite = GetSprite(SPRITE_ID::Fallback, spriteBuffer);
-    break;
-  case ButtonType::RESUME:
-    button->sprite = GetSprite(SPRITE_ID::Button_Basic, spriteBuffer);
-  case ButtonType::MAIN_MENU:
-    button->sprite = GetSprite(SPRITE_ID::Button_Basic, spriteBuffer);
-  break;
-  default:
-    button->sprite = GetSprite(SPRITE_ID::Fallback, spriteBuffer);
-  break;
-  }
-  bool hasText = !IsStringEmpty(text);
-
-  if(font == nullptr){
-    assert(!hasText);
-  }
-  if(hasText){
-    assert(font != nullptr);
   }
 
   button->font = font;
