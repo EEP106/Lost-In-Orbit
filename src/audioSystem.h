@@ -44,7 +44,8 @@ struct AudioSystem{
   float fadeDuration;
   FMOD_CHANNEL* musicChannel_1;
   FMOD_CHANNEL* musicChannel_2;
-  bool activeChannel;
+  FMOD_CHANNEL* currentChannel;
+  bool nextChannel;
 
   FMOD_SYSTEM* sound_system;
   static const int CHANNEL_COUNT = 32;

@@ -9,6 +9,10 @@
 #include <random>
 #include "leveleditor.h"
 
+// TODO: Check if the pause menu need to either stop the background track or play another track.
+// TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out.
+// TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.
+
 // global
 AudioSystem* g_audioSystem;
 
@@ -19,6 +23,7 @@ std::uniform_int_distribution<int> randomZeroToTwo(0, 2);
 
 static int randomSFX_3 = 0;
 static int previousSong = randomZeroToTwo(rng);
+static FMOD_BOOL isPlaying = false;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
@@ -116,48 +121,45 @@ void PlaySong(SONG_ID id){
       break;
   }
   if (id == SONG_ID::BACKGROUND_1 || id == SONG_ID::BACKGROUND_2 || id == SONG_ID::BACKGROUND_3) {
-
     FMOD_SOUND* newSong = nullptr;
 
     FMOD_CHANNEL* fromMusicChannel =
-      g_audioSystem->activeChannel
+      g_audioSystem->nextChannel
     ? g_audioSystem->musicChannel_1
     : g_audioSystem->musicChannel_2;
 
     FMOD_CHANNEL** toMusicChannel =
-      g_audioSystem->activeChannel
+      g_audioSystem->nextChannel
     ? &g_audioSystem->musicChannel_2
     : &g_audioSystem->musicChannel_1;
 
-    //FMOD_System_CreateStream(system,song_name,FMOD_LOOP_NORMAL, nullptr, &newSong);
-    printf("Song path: %s\n", song_name);
-    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_NORMAL, nullptr, &newSong);
-    printf("CreateStream result: %d\n", result);
-    // FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
+    // Need to put in FMOD_LOOP_OFF so it doesn't loop infinitely
+    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_OFF, nullptr, &newSong);
     FMOD_RESULT playResult = FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
-    printf("PlaySound result: %d\n", playResult);
 
-    g_audioSystem->activeChannel =
-    !g_audioSystem->activeChannel;
+    g_audioSystem->currentChannel = *toMusicChannel;
+    g_audioSystem->nextChannel = !g_audioSystem->nextChannel;
 
-    unsigned long long fadeLength = 48000 * 2;
+    // How long the fade length is (48000 * amount of seconds)
+    // VERY IMPORTANT TO USE/DECIDE LATER HOW LONG THE FADE SHOULD BE
+    unsigned long long fadeLength = 48000 * 4;
     unsigned long long dspClock;
 
     if (fromMusicChannel == nullptr) {
       return;
     }
+
     FMOD_Channel_GetDSPClock(fromMusicChannel,nullptr,&dspClock);
 
+    // Both the fade in and fade out happens at the same time
     FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock,1.0f);
     FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock + fadeLength,0.0f);
 
-    FMOD_Channel_SetVolume(*toMusicChannel,0.0f);
     FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock,0.0f);
     FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock + fadeLength,1.0f);
 
-
-    return;
   } else {
+    // This is used for both the Beginning theme song, the slideshow intro and the ending. It cuts of without a fadePoint
     FMOD_System_CreateStream(system, song_name, FMOD_LOOP_NORMAL, nullptr, &g_audioSystem->song);
     int INFINITE = -1;
     FMOD_Sound_SetLoopCount(g_audioSystem->song, INFINITE);
@@ -165,13 +167,6 @@ void PlaySong(SONG_ID id){
   }
 }
 
-void UpdateAudio(AudioSystem* audio){
-  if(g_audioSystem == nullptr || g_audioSystem != audio){
-    g_audioSystem = audio;
-  }
-  assert(audio->initialized);
-  FMOD_System_Update(audio->sound_system);
-}
 
 void PlayFootStepSFX(AudioSystem* audio, float Volume) {
 
@@ -211,15 +206,6 @@ void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume) {
   PlaySFX(SFX_ID::SIZZLE, 0.25);
 }
 
-float randomPitch() {
-  // Change pitch somewhere between 0.90 - 1.10
-  return 0.90f + (rand() % 21) * 0.01f;
-}
-
-float randomLowPitch() {
-  // Change pitch somewhere between 0.70 - 0.90
-  return 0.70f + (rand() % 21) * 0.01f;
-}
 
 void playBackgroundSong() {
 
@@ -230,7 +216,6 @@ void playBackgroundSong() {
   }
 
   previousSong = randomSong;
-  printf("randomSong = %d\n", randomSong);
   switch (randomSong) {
     case 0:
       PlaySong(SONG_ID::BACKGROUND_1);
@@ -242,10 +227,40 @@ void playBackgroundSong() {
       PlaySong(SONG_ID::BACKGROUND_3);
       break;
     default:
-      printf("Default selected");
+      printf("Default song is selected. Needs to be checked and fixed ");
       PlaySong(SONG_ID::BACKGROUND_1);
       break;
   }
+
+}
+
+float randomPitch() {
+  // Change pitch somewhere between 0.90 - 1.10
+  return 0.90f + (rand() % 21) * 0.01f;
+}
+
+float randomLowPitch() {
+  // Change pitch somewhere between 0.70 - 0.90
+  return 0.70f + (rand() % 21) * 0.01f;
+}
+
+void UpdateAudio(AudioSystem* audio){
+  if(g_audioSystem == nullptr || g_audioSystem != audio){
+    g_audioSystem = audio;
+  }
+  assert(audio->initialized);
+
+  // Checks if the backgroundSong is playing or not. And if not, then it calls the playBackgroundSong().
+  if (g_audioSystem->currentChannel != nullptr) {
+    FMOD_Channel_IsPlaying(g_audioSystem->currentChannel, &isPlaying);
+
+    if (!isPlaying) {
+      printf("Starting next song\n");
+      playBackgroundSong();
+    }
+  }
+
+  FMOD_System_Update(audio->sound_system);
 
 }
 
