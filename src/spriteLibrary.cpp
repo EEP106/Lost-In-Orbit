@@ -27,7 +27,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   .framerate = 8
   },
   */
-  {SPRITE_ID::Slime, "assets/sprites/slime.png"},
+  {SPRITE_ID::Slime, "assets/sprites/Slime.png",0,0,2,1,2},
   {.id = SPRITE_ID::Slime_Right, .path = "assets/sprites/Slime_Right.png",
     .pivot_x = 768, .pivot_y = 256,
     .tileset_cell_count_x = 6, .tileset_cell_count_y = 1,
@@ -43,7 +43,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 732, 4, 1, 4}, // last int is framerate
   {SPRITE_ID::Menu_Horizon, "assets/sprites/mainmenu_background.png"},
   {SPRITE_ID::Menu_Cloud_Back, "assets/sprites/mainmenu_cloud_back.png"},
-  {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/mainmenu_Asteroid_front.png"},
+  {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/Menu_Asteroid_Front.png"},
   {SPRITE_ID::Menu_Middle, "assets/sprites/mainmenu_middle.png"},
   {SPRITE_ID::Menu_Front, "assets/sprites/mainmenu_front.png"},
   {SPRITE_ID::Button_Basic, "assets/sprites/basic_button.png",0,0,3,3},
