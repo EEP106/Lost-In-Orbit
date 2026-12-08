@@ -123,14 +123,21 @@ extern "C" {
     gameplay->activePlayerIndex = 0;
   }
   
-  void ChangeScene(GameData* data, SCENE_TYPES new_scene){
+  void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
     speed_up = false;
     show_grid = false;
     show_controls = true;
     assert(new_scene != data->scene_current);
     data->scene_previous = data->scene_current;
     data->scene_current = new_scene;
-    data->transition.state = data->scene_previous == SCENE_TYPES::NONE ? Transition::FadeFrom : Transition::FadeTo;
+
+    if (animate){
+      data->transition.state = data->scene_previous == SCENE_TYPES::NONE ? Transition::FadeFrom : Transition::FadeTo;
+    }
+    else {
+      data->transition.state = Transition::Inactive;
+    }
+
     data->transition.fade_time_elapsed = 0;
     switch (data->scene_current) {
       case SCENE_TYPES::TITLESCREEN:
@@ -585,7 +592,7 @@ extern "C" {
       show_controls = !show_controls;
     }
     if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
-      if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME);
+      if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME, false);
       gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
       StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
     }
