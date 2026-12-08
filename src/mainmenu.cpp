@@ -115,6 +115,7 @@ void UpdateMenu(GameData* data){
       }
     } 
   }
+  // Checks if the active button has changed. And if it does, then play the SELECT sound.
   if (mainmenu->activeButtonIndex != mainmenu->previousButtonIndex) {
     PlaySFX(SFX_ID::UI_BUTTON_SELECT, 0.5);
     mainmenu->previousButtonIndex = mainmenu->activeButtonIndex;

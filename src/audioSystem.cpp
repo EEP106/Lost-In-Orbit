@@ -12,6 +12,7 @@
 
 // TODO: UI button / Menu SFX
 // TODO: Add sound when character bumps into the rock
+// TODO: Change BACKGROUND_2 track
 // TODO: Check if the pause menu need to either stop the background track or play another track.
 // TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out.
 // TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.

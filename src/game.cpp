@@ -238,6 +238,12 @@ extern "C" {
     if(KeyPressed(input, SDL_SCANCODE_DOWN)){
       index = (index + 1) % PAUSE_BUTTON_COUNT;
     }
+
+    // Checks is the button has already been selected or not. And if not, then play SELECTED sound effect
+    if (index != data->scenes.gameplay.previous_pause_button_index) {
+      PlaySFX(SFX_ID::UI_BUTTON_SELECT);
+      data->scenes.gameplay.previous_pause_button_index = index;
+    }
     
     Button* selected = &g_pause_buttons[index];
     bool clicked = MousePressed(input, MouseButtons::LEFT) && IsHoveredOver(selected, input->mouse_x, input->mouse_y);

@@ -34,6 +34,7 @@ struct Gameplay {
   Entity** activePlayerBuffer;
   bool paused;
   int pause_index;
+  int previous_pause_button_index;
 };
 
 struct Transition {
