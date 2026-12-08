@@ -21,7 +21,7 @@ enum Behaviour : uint32_t {
 enum class Actions {
   NONE = 0,
   MOVING = 1,
-  ROTATING = 2,
+  // 2 not taken
   FALLING = 3,
 };
 

@@ -439,10 +439,6 @@ extern "C" {
         case Actions::MOVING:
         entity->progress_01 += move_speed * dt;
         break;
-        case Actions::ROTATING:
-        // Change the variable after progress_01 for the speed of rotating (higher is faster)
-        entity->progress_01 += 100 * dt;
-        break;
         case Actions::FALLING:
           entity->progress_01 += dt * (speed_factor * 2);
           break;
