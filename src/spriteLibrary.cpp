@@ -27,7 +27,11 @@ static const SpriteDataEntry all_sprite_data[] = {
   .framerate = 8
   },
   */
-  {SPRITE_ID::Slime, "assets/sprites/slime.png"},
+  {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
+  {SPRITE_ID::Slime_Right, "assets/sprites/Slime_Right.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Up, "assets/sprites/Slime.png",256,256,2,1,2},
+  {SPRITE_ID::Slime_Down, "assets/sprites/Slime.png",256,256,2,1,2},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},
@@ -39,7 +43,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 732, 4, 1, 4}, // last int is framerate
   {SPRITE_ID::Menu_Horizon, "assets/sprites/mainmenu_background.png"},
   {SPRITE_ID::Menu_Cloud_Back, "assets/sprites/mainmenu_cloud_back.png"},
-  {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/mainmenu_Asteroid_front.png"},
+  {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/Menu_Asteroid_Front.png"},
   {SPRITE_ID::Menu_Middle, "assets/sprites/mainmenu_middle.png"},
   {SPRITE_ID::Menu_Front, "assets/sprites/mainmenu_front.png"},
   {SPRITE_ID::Button_Basic, "assets/sprites/basic_button.png",0,0,3,3},
@@ -82,6 +86,14 @@ static SpriteRenderInfo IdleFrame(Sprite* sprite, const uint64_t* ticks_total){
   return {frame, sprite};
 }
 
+static SPRITE_ID SlimeMoveSprite(int dir){
+  switch(dir){
+    case 1:  return SPRITE_ID::Slime_Right;
+    case 2:  return SPRITE_ID::Slime_Left;
+    case 3:  return SPRITE_ID::Slime_Up;
+    default: return SPRITE_ID::Slime;
+  }
+}
 SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
   /*
   if(entity->id == ENTITY_ID::PLAYER && entity->action == Actions::ROTATING){
@@ -129,12 +141,12 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
   */
   switch (entity->id) {
     case ENTITY_ID::PLAYER:{
-
+      
       if(floating){
         Sprite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
         return IdleFrame(float_sprite, ticks_total);
       }
-
+      
       if (entity->action == Actions::FALLING){
         return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
       }
@@ -181,8 +193,39 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
     return GetSprite(SPRITE_ID::Mushroom, spritebuffer);
     case ENTITY_ID::TEST_ENTITY:
     return GetSprite(SPRITE_ID::test_entity, spritebuffer);
-    case ENTITY_ID::SLIME:
-    return GetSprite(SPRITE_ID::Slime, spritebuffer);
+    
+    case ENTITY_ID::SLIME:{
+      bool moving = entity->action == Actions::MOVING;
+      int dir = 0;
+      if(moving){
+        if(entity->x > entity->x_prev)      dir = 1;
+        else if(entity->x < entity->x_prev) dir = 2;
+        else if(entity->y < entity->y_prev) dir = 3;
+        else if(entity->y > entity->y_prev) dir = 4;
+        entity->slime_last_move = *ticks_total;
+      }
+      
+      if(dir != 0 && (entity->slime_anim_state == 0 || dir != entity->slime_anim_dir)){
+        entity->slime_anim_state = 1;
+        entity->slime_anim_dir = dir;
+        entity->slime_anim_start = *ticks_total;
+      }
+      
+      if(entity->slime_anim_state == 1){
+        Sprite* s = GetSprite(SlimeMoveSprite(entity->slime_anim_dir), spritebuffer);
+        uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
+        uint64_t elapsed = *ticks_total - entity->slime_anim_start;
+        if(elapsed < duration){
+          return {(int)(elapsed * s->framerate / FPS), s};
+        }
+        entity->slime_anim_state = 2;
+      }
+      
+      if(entity->slime_anim_state == 2 && !moving && *ticks_total - entity->slime_last_move > FPS / 4){
+        entity->slime_anim_state = 0;
+      }
+      return IdleFrame(GetSprite(SPRITE_ID::Slime, spritebuffer), ticks_total);
+    }
     default:
     return GetSprite(SPRITE_ID::Fallback, spritebuffer);
   }  

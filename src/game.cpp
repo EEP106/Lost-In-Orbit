@@ -550,11 +550,16 @@ extern "C" {
     switch (result) {
       case QueueActionResult::Nothing:
       break;
-      case QueueActionResult::Move:{
+    case QueueActionResult::Move:{
       Flush(commandBuffer, level);
-      input->currentMoveInput = moveInput;
-      commandBuffer->timestamp++;
-      break;}
+      for(int i = 0; i < level->entityCount; i++){
+        if(level->entityBuffer[i].id == ENTITY_ID::SLIME){
+          level->entityBuffer[i].slime_anim_state = 0;  // interrupt the slime animation on any new move
+        }
+      }   
+  input->currentMoveInput = moveInput;
+  commandBuffer->timestamp++;
+  break;}
       case QueueActionResult::MoveFailed:{
       Entity* active = GetActiveEntity(gameplay);
       if(active->shake_cooldown <= 0){
