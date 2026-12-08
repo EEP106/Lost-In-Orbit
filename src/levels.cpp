@@ -11,6 +11,31 @@
 using namespace std;
 using namespace nlohmann;
 
+struct GoalTileDef{
+  int id; // first tile id (the one you place in Tiled)
+  int frames; // number of consecutive tiles in the animation
+};
+
+static const GoalTileDef GOAL_TILES[] = {
+  {0, 1},
+  {1, 4},
+  {5, 4},
+};
+
+static bool IsGoalTile(int local_id){
+  for(const GoalTileDef& g : GOAL_TILES){
+    if(g.id == local_id) return true;
+  }
+  return false;
+}
+
+int GetGoalFrameCount(int tile_id){
+  for(const GoalTileDef& g : GOAL_TILES){
+    if(g.id == tile_id) return g.frames;
+  }
+  return 1;
+}
+
 void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* level_name){
   level->goalCount = 0;
   fstream stream(level_name);
@@ -41,47 +66,44 @@ void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* l
     level->cells[i] = local_id;
     level->original_cells[i] = level->cells[i];
   }
-  
-
-  const int GOAL_TILE_ID = 0; // same id as in Tiled
 
   for (int i = 0; i < cell_count; i++) {
     level->objects_cells[i] = 0;
   }
-  level->goalCount = 0;
 
   vector<uint16_t> objects = AssetManagement::GetCellDataFromJsonLayer(result, "objects", &found);
   if(found){
-    int goal_count = 0;
     for (int i = 0; i < cell_count; i++) {
-      if(objects[i] != 0 && GetLocalTileID(objects[i], result) == GOAL_TILE_ID){
-        goal_count++;
+      if(objects[i] != 0){
+        level->objects_cells[i] = GetLocalTileID(objects[i], result) + 1;
       }
     }
+  } 
 
-    if(level->goal_capacity < goal_count){
-      level->goals = ALLOC_ARRAY(arena, Goal, goal_count);
-      level->goal_capacity = goal_count;
-    }
-
-    int goal_index = 0;
-    for (int i = 0; i < cell_count; i++) {
-      if(objects[i] == 0) continue;
-      int local_id = GetLocalTileID(objects[i], result);
-
-      if(local_id == GOAL_TILE_ID){
-        int x;
-        int y;
-        Convert1DTo2D(i, level->w, &x, &y);
-        level->goals[goal_index] = {x, y, 0.0f};
-        goal_index++;
-      }
-      else{
-        level->objects_cells[i] = local_id + 1;
-      }
-    }
-    level->goalCount = goal_count;
+level->goalCount = 0;
+vector<uint16_t> goal_cells = AssetManagement::GetCellDataFromJsonLayer(result, "goals", &found);
+if(found){
+  int goal_count = 0;
+  for (int i = 0; i < cell_count; i++) {
+    if(goal_cells[i] != 0) goal_count++;
   }
+
+  if(level->goal_capacity < goal_count){
+    level->goals = ALLOC_ARRAY(arena, Goal, goal_count);
+    level->goal_capacity = goal_count;
+  }
+
+  int goal_index = 0;
+  for (int i = 0; i < cell_count; i++) {
+    if(goal_cells[i] == 0) continue;
+    int x;
+    int y;
+    Convert1DTo2D(i, level->w, &x, &y);
+    level->goals[goal_index] = {x, y, GetLocalTileID(goal_cells[i], result)};
+    goal_index++;
+  }
+  level->goalCount = goal_count;
+}
 
   level->overlay_cells = nullptr;
   vector<uint16_t> overlay = AssetManagement::GetCellDataFromJsonLayer(result, "ground_overlay", &found);

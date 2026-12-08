@@ -11,6 +11,16 @@
 #include <cmath>
 
 static constexpr int SLIME_RIPPLE_SLOT = 3;
+
+static SPRITE_ID GoalSpriteFromTileID(int tile_id){
+  switch(tile_id){
+    case 1:  return SPRITE_ID::Goal_Portal;
+    case 2:  return SPRITE_ID::Goal_Portal_Flipped;
+    case 0:
+    default: return SPRITE_ID::Goal;
+  }
+}
+
 void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
   Gameplay* gameplay = &gameData->scenes.gameplay;
   LevelData* level = &gameplay->levels[gameplay->currentLevelIndex];
@@ -70,12 +80,16 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
     }
   }
   
-  for(int i = 0; i < level->goalCount; i++){
-    Goal goal = level->goals[i];
-    Sprite* sprite = GetSprite(SPRITE_ID::Goal, gameData->spriteBuffer);
-    int frame = (int)(goal.blink_timer / 0.2) % (sprite->sprite_count_x * sprite->sprite_count_y);
-    RenderSprite_OnTile({frame, sprite}, level, renderer, &gameData->camera, goal.x, goal.y);
-  }  
+for(int i = 0; i < level->goalCount; i++){
+  Goal goal = level->goals[i];
+  Sprite* goal_sprite = GetSprite(GoalSpriteFromTileID(goal.tile_id), gameData->spriteBuffer);
+  int count = GetSpriteCount(goal_sprite);
+  int frame = 0;
+  if(count > 1 && goal_sprite->framerate > 0){
+    frame = (int)((*gameData->ticks_total * goal_sprite->framerate) / FPS % count);
+  }
+  RenderSprite_OnTile({frame, goal_sprite}, level, renderer, &gameData->camera, goal.x, goal.y);
+}
 }
 
 bool IsEntityBelowOtherEntity(Entity* a, Entity* b){

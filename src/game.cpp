@@ -403,16 +403,6 @@ extern "C" {
     if (hasMoveInputToQueue && !hasMoveInputQueued && !sameAsCurrent){
       input->queuedMoveInput = moveInputToQueue;
     }
-
-    for (int i = 0; i < level->goalCount; i++) {
-      Entity* entity = GetEntity(level, level->goals[i].x, level->goals[i].y);
-      if(entity != nullptr && !IsActing(entity)){
-        level->goals[i].blink_timer += dt;
-      }
-      else{
-        level->goals[i].blink_timer = 0;
-      }
-    }
     
     if(level->goalCount > 0){
       int goals_reached = 0;
