@@ -39,7 +39,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 732, 4, 1, 4}, // last int is framerate
   {SPRITE_ID::Menu_Horizon, "assets/sprites/mainmenu_background.png"},
   {SPRITE_ID::Menu_Cloud_Back, "assets/sprites/mainmenu_cloud_back.png"},
-  {SPRITE_ID::Menu_Cloud_Front, "assets/sprites/mainmenu_cloud_front.png"},
+  {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/mainmenu_Asteroid_front.png"},
   {SPRITE_ID::Menu_Middle, "assets/sprites/mainmenu_middle.png"},
   {SPRITE_ID::Menu_Front, "assets/sprites/mainmenu_front.png"},
   {SPRITE_ID::Button_Basic, "assets/sprites/basic_button.png",0,0,3,3},
