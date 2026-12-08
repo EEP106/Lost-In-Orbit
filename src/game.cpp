@@ -761,14 +761,14 @@ extern "C" {
         }      
       }
         
-        /*if(data->scenes.gameplay.paused){
+        if(data->scenes.gameplay.paused){
           DrawPauseMenu(data, renderer, (float)w, (float)h);
-          RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          /*RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
           RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
           RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
           RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
-          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
-        }*/
+          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);*/
+        }
 
         if(show_grid && !data->scenes.gameplay.paused){
           DrawGrid(data, renderer);
