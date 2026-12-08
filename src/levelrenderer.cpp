@@ -10,8 +10,6 @@
 #include <algorithm>
 #include <cmath>
 
-static constexpr int SLIME_RIPPLE_SLOT = 3;
-
 static SPRITE_ID GoalSpriteFromTileID(int tile_id){
   switch(tile_id){
     case 1:  return SPRITE_ID::Goal_Portal;
@@ -96,11 +94,6 @@ bool IsEntityBelowOtherEntity(Entity* a, Entity* b){
   return a->y < b->y;
 }
 
-static void BeginSlimeRipple(GameData* data, SDL_Renderer* renderer){
-  float t = (float)(*data->ticks_total) / FPS;
-  SHADERS::BeginRipple(renderer, SLIME_RIPPLE_SLOT, {t, 0.015f, 1.0f, 3.0f, 0.0f});
-}
-
 void RenderEntityFalling(GameData* data, SDL_Renderer* renderer, Entity* entity){
   LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
   SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
@@ -157,15 +150,11 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     Sprite* dropshadow = &data->spriteBuffer[(int)SPRITE_ID::Dropshadow];
     
     bool is_slime = entity->id == ENTITY_ID::SLIME;
-    if(is_slime) BeginSlimeRipple(data, renderer);
     RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, 1, 1, false);
-    if(is_slime) SHADERS::EndRipple(renderer);
 
     if(entity->id == ENTITY_ID::PLAYER){
       SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);
-      BeginSlimeRipple(data, renderer);
       RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, ground_y);
-      SHADERS::EndRipple(renderer);
     }
   }        
 }
