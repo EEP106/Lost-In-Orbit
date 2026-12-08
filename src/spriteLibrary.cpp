@@ -35,8 +35,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::selection_marker, "assets/sprites/selection_marker.png",9,9},
   {.id = SPRITE_ID::dungeon_tileset, .path = "assets/sprites/Lost_In_Orbit_Tileset.png", .pivot_x = 0, .pivot_y = 0, .cell_width = 512, .cell_height = 512},
   {SPRITE_ID::Goal, "assets/sprites/Goal.png"},
-  {SPRITE_ID::Goal_Portal, "assets/sprites/Portal.png", 256, 768, 4, 1, 4},
-  {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 768, 4, 1, 4},
+  {SPRITE_ID::Goal_Portal, "assets/sprites/Portal.png", 256, 732, 4, 1, 4}, // last int is framerate
+  {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 732, 4, 1, 4}, // last int is framerate
   {SPRITE_ID::Menu_Horizon, "assets/sprites/mainmenu_background.png"},
   {SPRITE_ID::Menu_Cloud_Back, "assets/sprites/mainmenu_cloud_back.png"},
   {SPRITE_ID::Menu_Cloud_Front, "assets/sprites/mainmenu_cloud_front.png"},
