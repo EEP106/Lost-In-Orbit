@@ -16,22 +16,11 @@ const char* FALLBACK_PATH = "assets/sprites/fallback.png";
 static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Fallback, FALLBACK_PATH,8,8},
   {SPRITE_ID::Mushroom, "assets/sprites/fallback.png"},
-  //{SPRITE_ID::Medusa_Rotate, "assets/sprites/medusa_rotate.png", 12, 24, 8, 1},
-  /*{
-  .id = SPRITE_ID::Medusa_Idle_Left,
-  .path = "assets/sprites/medusa_idle_left.png",
-  .pivot_x = 12,
-  .pivot_y = 24,
-  .tileset_cell_count_x = 4,
-  .tileset_cell_count_y = 1,
-  .framerate = 8
-  },
-  */
   {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
   {SPRITE_ID::Slime_Right, "assets/sprites/Slime_Right.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
-  {SPRITE_ID::Slime_Up, "assets/sprites/Slime.png",256,256,2,1,2},
-  {SPRITE_ID::Slime_Down, "assets/sprites/Slime.png",256,256,2,1,2},
+  {SPRITE_ID::Slime_Up, "assets/sprites/Slime_Up.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Down, "assets/sprites/Slime_Down.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},
@@ -91,54 +80,10 @@ static SPRITE_ID SlimeMoveSprite(int dir){
     case 1:  return SPRITE_ID::Slime_Right;
     case 2:  return SPRITE_ID::Slime_Left;
     case 3:  return SPRITE_ID::Slime_Up;
-    default: return SPRITE_ID::Slime;
+    default: return SPRITE_ID::Slime_Down;
   }
 }
 SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
-  /*
-  if(entity->id == ENTITY_ID::PLAYER && entity->action == Actions::ROTATING){
-  Sprite* spritesheet = GetSprite(SPRITE_ID::Medusa_Rotate, spritebuffer);
-  
-  int start = 0;
-  int end = 0;
-  switch(entity->facing_previous){
-  case Direction::RIGHT:
-  start = 6;
-  break;
-  case Direction::LEFT:
-  start = 2;
-  break;
-  case Direction::UP:
-  start = 4;
-  break;
-  case Direction::DOWN:
-  start = 0;
-  break;
-  }
-  
-  switch(entity->facing_current){
-  case Direction::RIGHT:
-  end = 6;
-  break;
-  case Direction::LEFT:
-  end = 2;
-  break;
-  case Direction::UP:
-  end = 4;
-  break;
-  case Direction::DOWN:
-  end = 0;
-  break;
-  }
-  
-  int sprite_count = GetSpriteCount(spritesheet);
-  int forward = ((end - start) % sprite_count + sprite_count) % sprite_count;
-  int backward = sprite_count - forward;
-  end = (forward <= backward) ? (start + forward) : (start - backward);
-  int current_frame = (((int)lerp(start, end, entity->progress_01) + sprite_count) % sprite_count);
-  return {current_frame, spritesheet};
-  }
-  */
   switch (entity->id) {
     case ENTITY_ID::PLAYER:{
       
