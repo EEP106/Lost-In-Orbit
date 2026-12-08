@@ -42,6 +42,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FLOATING, "assets/audio/sfx/floating.wav"},
   {SFX_ID::SIZZLE, "assets/audio/sfx/sizzle.wav"},
   {SFX_ID::PUSH, "assets/audio/sfx/push.wav"},
+  {SFX_ID::UI_BUTTON_SELECT, "assets/audio/sfx/UIButtonSwitch.wav"}
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){

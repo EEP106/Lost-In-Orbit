@@ -15,6 +15,7 @@ struct MainMenu {
   Button* buttons;
   int button_count;
   int activeButtonIndex;
+  int previousButtonIndex;
   Button** activeButtons;
   int activeButtonCount;
   bool initialized;

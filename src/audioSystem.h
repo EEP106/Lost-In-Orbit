@@ -19,6 +19,7 @@ enum class SFX_ID{
   FLOATING,
   SIZZLE,
   PUSH,
+  UI_BUTTON_SELECT,
   
   COUNT
 };
