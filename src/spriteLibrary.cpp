@@ -27,7 +27,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   .framerate = 8
   },
   */
-  {SPRITE_ID::Slime, "assets/sprites/Slime.png",0,0,2,1,2},
+  {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
   {.id = SPRITE_ID::Slime_Right, .path = "assets/sprites/Slime_Right.png",
     .pivot_x = 768, .pivot_y = 256,
     .tileset_cell_count_x = 6, .tileset_cell_count_y = 1,
