@@ -178,9 +178,8 @@ extern "C" {
   static void InitPauseButtons(GameData* data){
     if(g_pause_ready) return;
     const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::QUIT};
-    const char* labels[PAUSE_BUTTON_COUNT] = {"Resume", "Main Menu", "Quit"};
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
-      SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, &data->font, labels[i]);
+      SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, nullptr, nullptr);
     }
     g_pause_ready = true;
   }
