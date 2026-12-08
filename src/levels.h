@@ -10,7 +10,7 @@ using namespace Memory;
 struct Goal{
   int x;
   int y;
-  float blink_timer;
+  int tile_id;
 };
 
 struct LevelData{
@@ -32,7 +32,7 @@ struct LevelData{
   int goal_capacity;
   };
 
-
+int GetGoalFrameCount(int tile_id);
 bool IsWalkable(int x, int y, LevelData* level);
 bool IsSolid(int x, int y, LevelData* level);
 bool IsLava(int x, int y, LevelData* level);

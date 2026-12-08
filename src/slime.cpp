@@ -65,17 +65,23 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
   for (int i = 0; i < slimeCount; i++){
     if (slimeMovableStates[i] == SlimeMovable::Pushed) continue;
     Entity* slime = slimeBuffer[i];
-    if (IsSolid(slime->x + xDir, slime->y + yDir, level)){
-      slimeMovableStates[i] = SlimeMovable::Blocked;
-      continue;
+    int targetX = slime->x;
+    int targetY = slime->y;
+    Entity* targetEntity = slime;
+    while (targetEntity != nullptr) {
+      targetX += xDir;
+      targetY += yDir;
+
+      if (IsSolid(targetX, targetY, level)){
+        slimeMovableStates[i] = SlimeMovable::Blocked;
+        break;
+      }
+
+      targetEntity = GetEntity(level, targetX, targetY);
+      if (targetEntity == nullptr) break;
+      if (!targetEntity->active) break;
+      if (targetEntity->id == ENTITY_ID::SLIME || targetEntity->id == ENTITY_ID::PLAYER) break;
     }
-
-    Entity* entityInFront = GetEntity(level, slime->x + xDir, slime->y + yDir);
-    if (entityInFront == nullptr) continue;
-    if (!entityInFront->active) continue;
-    if (entityInFront->id == ENTITY_ID::SLIME || entityInFront->id == ENTITY_ID::PLAYER) continue;
-
-    slimeMovableStates[i] = SlimeMovable::Blocked;
   }
 
   bool propagating = true;
@@ -169,14 +175,32 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
   for (int i = 0; i < slimeMovableCount; i++){
     Entity* slime = slimeMovableBuffer[i];
 
-    Entity* entityInFront = GetEntity(level, slime->x + xDir, slime->y + yDir);
-    if (entityInFront == nullptr || entityInFront->id == ENTITY_ID::PLAYER || entityInFront->id == ENTITY_ID::SLIME){
-      MoveCommand move(slime, xDir, yDir);
-      Queue(command, move);
+    int steps = 0;
+    int targetX = slime->x;
+    int targetY = slime->y;
+    Entity* targetEntity = slime;
+    while (targetEntity != nullptr) {
+      targetX += xDir;
+      targetY += yDir;
+
+      targetEntity = GetEntity(level, targetX, targetY);
+      if (targetEntity == nullptr) break;
+      if (!targetEntity->active) break;
+      if (targetEntity->id == ENTITY_ID::SLIME || targetEntity->id == ENTITY_ID::PLAYER) break;
+      steps++;
     }
-    else if(EntityHasMoveQueued(command, entityInFront)){
-      TryMove(slime, level, command, xDir, yDir, 1);
+
+    for (int i = steps; i > 0; i--){
+      int x = slime->x + xDir * i;
+      int y = slime->y + yDir * i;
+      Entity* entity = GetEntity(level, x, y);
+
+      MoveCommand moveInfront(entity, xDir, yDir);
+      Queue(command, moveInfront);
     }
+
+    MoveCommand move(slime, xDir, yDir);
+    Queue(command, move);
   }
 }
 
@@ -233,6 +257,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
         int connectedEntityIndex;
         Entity* connectedEntity = GetEntity(level, xPos, yPos, &connectedEntityIndex);
         if (connectedEntity == nullptr) continue;
+        if (!HasBehaviour(connectedEntity, SUPPORTABLE)) continue;
         if (supportedBuffer[connectedEntityIndex]){
           supportedBuffer[i] = true;
           changed = true;
