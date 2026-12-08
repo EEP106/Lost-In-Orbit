@@ -72,6 +72,7 @@ void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume);
 float randomPitch();
 float randomLowPitch();
 void playBackgroundSong();
+void muffleSong(bool paused);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

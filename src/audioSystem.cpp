@@ -10,7 +10,8 @@
 #include "leveleditor.h"
 
 
-// TODO: UI button / Menu SFX
+// TODO: Add better SFX when pressing menu buttons
+// TODO: Add Better SFX when pause/unpause
 // TODO: Add sound when character bumps into the rock
 // TODO: Change BACKGROUND_2 track
 // TODO: Check if the pause menu need to either stop the background track or play another track.
@@ -270,6 +271,13 @@ void UpdateAudio(AudioSystem* audio){
 
 }
 
+void muffleSong(bool paused) {
+  if (paused) {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 0.25);
+  } else {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0);
+  }
+}
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem){

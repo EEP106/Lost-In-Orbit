@@ -31,6 +31,9 @@
 static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
+static bool Paused = false;
+
+
 
 // Every level needs it's path here
 static const char* LEVEL_PATHS[] = {
@@ -206,10 +209,14 @@ extern "C" {
     switch(button->type){
       case ButtonType::RESUME:
       data->scenes.gameplay.paused = false;
+        Paused = false;
+        muffleSong(Paused);
       break;
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+        Paused = false;
+        muffleSong(Paused);
       break;
       case ButtonType::QUIT:
       data->running = false;
@@ -650,9 +657,19 @@ extern "C" {
       break;
       case SCENE_TYPES::MAINMENU:
       UpdateMenu(data);
+        muffleSong(Paused);
+        Paused = false;
       break;
       case SCENE_TYPES::GAME:
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE)){
+        PlaySFX(SFX_ID::FALLBACK);
+        if (Paused) {
+          Paused = false;
+          muffleSong(Paused);
+        } else {
+          Paused = true;
+          muffleSong(Paused);
+        }
         gameplay->paused = !gameplay->paused;
         gameplay->pause_index = 0;
       }
