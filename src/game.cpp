@@ -272,6 +272,8 @@ extern "C" {
   
   QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
+
+    if (entity == nullptr) return QueueActionResult::Nothing;
     
     if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
       return QueueActionResult::Nothing;
@@ -519,6 +521,9 @@ extern "C" {
       if(HasBehaviour(&level->entityBuffer[i], (Behaviour)(IS_PLAYER))){
         gameplay->activePlayerBuffer[index++] = &level->entityBuffer[i];
       }
+    }
+    if (index <= 0){
+      gameplay->activePlayerIndex = -1; // Flag for no players present
     }
     
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){

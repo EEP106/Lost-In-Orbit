@@ -11,6 +11,7 @@ void SnapEntityToEndOfAction(Entity* entity){
   entity->action = Actions::NONE;}
   
   Entity* GetActiveEntity(Gameplay* gameplay){
+    if (gameplay->activePlayerIndex < 0) return nullptr;
     return gameplay->activePlayerBuffer[gameplay->activePlayerIndex];
   }
   
