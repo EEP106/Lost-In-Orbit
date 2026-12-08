@@ -21,7 +21,7 @@ struct MainMenu {
   bool initialized;
   Sprite* background_horizon;
   Sprite* background_cloud_back;
-  Sprite* background_cloud_front;
+  Sprite* background_asteroid_front;
   Sprite* background_middle;
   Sprite* background_front;
 };

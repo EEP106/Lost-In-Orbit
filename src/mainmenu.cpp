@@ -47,7 +47,7 @@ void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, M
 
   mainmenu->background_horizon = GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer);
   mainmenu->background_cloud_back = GetSprite(SPRITE_ID::Menu_Cloud_Back, spriteBuffer);
-  mainmenu->background_cloud_front = GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer);
+  mainmenu->background_asteroid_front = GetSprite(SPRITE_ID::Menu_Asteroid_Front, spriteBuffer);
   mainmenu->background_middle = GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer);
   mainmenu->background_front = GetSprite(SPRITE_ID::Menu_Front, spriteBuffer);
 
@@ -137,7 +137,7 @@ void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, 
   RenderSprite_World(GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer), renderer, NULL, center_x, center_y, scale);
   RenderSprite_World(GetSprite(SPRITE_ID::Game_Logo, spriteBuffer), renderer, NULL, g_screen_w/5, 230, (scale* 0.6));
   //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Back, spriteBuffer),  renderer, NULL, center_x + (offset_x / 11), center_y + (offset_y / 11), scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer), renderer, NULL, center_x*1.1 + (offset_x / 15), center_y*1.1 + (offset_y / 15), scale* 0.8);
+  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Asteroid_Front, spriteBuffer), renderer, NULL, center_x*1.1 + (offset_x / 15), center_y*1.1 + (offset_y / 15), scale* 0.8);
   RenderSprite_World(GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer),      renderer, NULL, center_x*1.1 + (offset_x / 20), center_y*1.1 + (offset_y / 20), scale* 0.8);
   RenderSprite_World(GetSprite(SPRITE_ID::Menu_Front, spriteBuffer),       renderer, NULL, center_x*1.1 + (offset_x / 25), center_y*1.1 + (offset_y / 25), scale* 0.8);
   for (int i = 0; i < mainmenu->activeButtonCount; i++) {

@@ -89,6 +89,9 @@ struct Entity{
   float shake_duration;
   float shake_cooldown;
   Behaviour behaviour;
+  int slime_anim_state;      // 0 = idle, 1 = playing, 2 = finished
+  uint64_t slime_anim_start;
+  uint64_t slime_last_move;
 };
 
 Entity* GetActiveEntity(Gameplay* gameplay);

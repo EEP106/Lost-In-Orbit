@@ -11,6 +11,7 @@ enum class SPRITE_ID{
   //Medusa_Idle_Front,
   //Medusa_Idle_Back,
   Slime,
+  Slime_Right,
   Dropshadow,
   titlescreen_background,
   Space_Test_Background,
