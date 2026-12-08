@@ -253,6 +253,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
         int connectedEntityIndex;
         Entity* connectedEntity = GetEntity(level, xPos, yPos, &connectedEntityIndex);
         if (connectedEntity == nullptr) continue;
+        if (!HasBehaviour(connectedEntity, SUPPORTABLE)) continue;
         if (supportedBuffer[connectedEntityIndex]){
           supportedBuffer[i] = true;
           changed = true;
