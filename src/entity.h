@@ -12,7 +12,7 @@ enum Behaviour : uint32_t {
   IS_PLAYER = 1 << 1,
   RESPOND_TO_INPUT = 1 << 2,
   CAN_ROTATE = 1 << 3,
-  JUMPS = 1 << 4,
+  // 1 << 4 not taken
   IS_PUSHING = 1 << 5,
   ONTO_TOXIC = 1 << 6,
   SUPPORTABLE = 1 << 7,
@@ -21,7 +21,7 @@ enum Behaviour : uint32_t {
 enum class Actions {
   NONE = 0,
   MOVING = 1,
-  ROTATING = 2,
+  // 2 not taken
   FALLING = 3,
 };
 

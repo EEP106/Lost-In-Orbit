@@ -33,10 +33,6 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       if(!HasBehaviour(entity, CAN_ROTATE)){
         break;
       }
-      if(fromRedo == FromRedo::Yes){
-        entity->progress_01 = 1;
-      }
-      entity->action = Actions::ROTATING;
       if(fromRedo == FromRedo::No){
         PreRotation(entity, level, commandBuffer, rotate->from, rotate->to);
       }

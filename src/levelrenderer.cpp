@@ -6,7 +6,6 @@
 #include "rendering.h"
 #include "spriteLibrary.h"
 #include "common.h"
-#include "rippleShaders.h"
 #include <algorithm>
 #include <cmath>
 
@@ -136,9 +135,22 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
       continue;
     }
 
-    if (entity->action == Actions::FALLING){
-      RenderEntityFalling(data, renderer, entity);
-      continue;
+    float x_animated = entity->x;
+    float y_animated = entity->y;
+    float scale = 1;
+    float alpha = 1;
+    switch (entity->action) {
+
+      case Actions::NONE:
+        break;
+      case Actions::MOVING:
+        x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
+        y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
+        break;
+      case Actions::FALLING:
+        scale = std::lerp(1.0, 0.8, entity->progress_01);
+        alpha = std::lerp(1.0, 0.0, entity->progress_01);
+        break;
     }
     
     bool floating = !IsWalkable(entity->x, entity->y, lvl);
@@ -146,25 +158,20 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
       floating = floating || !IsWalkable(entity->x_prev, entity->y_prev, lvl); // also float when moving from a non walkable tile to a walkable tile
     }
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
-    float x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
-    float y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
-    float ground_y = y_animated;
+
     float shake_x = 0;
     if(entity->shake_duration > 0){
       shake_x = sinf(entity->shake_duration * 80.0f) * SHAKE_STRENGTH;
-    }
-    if(entity->action == Actions::MOVING && HasBehaviour(entity, Behaviour::JUMPS)){
-      y_animated -= (data->scenes.gameplay.commandBuffer->timestamp % 2 == 0 ? 0.2 : 0.1) * sinf(entity->progress_01 * 3.14);
     }
     
     Sprite* dropshadow = &data->spriteBuffer[(int)SPRITE_ID::Dropshadow];
     
     bool is_slime = entity->id == ENTITY_ID::SLIME;
-    RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, 1, 1, false);
+    RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, scale, alpha, false);
 
-    if(entity->id == ENTITY_ID::PLAYER){
+    if(entity->id == ENTITY_ID::PLAYER){      
       SpriteRenderInfo selection_marker = SlimeIdleFrame(data);
-      RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, ground_y);
+      RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, y_animated, scale, alpha);
     } 
   }        
 }
