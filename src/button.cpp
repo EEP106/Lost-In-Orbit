@@ -59,6 +59,7 @@ void PressButton(Button *button, GameData *data){
     return;
   }
   assert(button->is_active);
+  PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
   switch(button->type){
   case ButtonType::NONE:
     assert(false);

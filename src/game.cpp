@@ -202,6 +202,7 @@ extern "C" {
   }
   
   static void PressPauseButton(Button* button, GameData* data){
+    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
     switch(button->type){
       case ButtonType::RESUME:
       data->scenes.gameplay.paused = false;
