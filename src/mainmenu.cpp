@@ -23,7 +23,7 @@ static void LayoutButtons(MainMenu* mainmenu){
   static const float offsets_y[] = {50.0f, 200.0f};   // vertical offset from screen center, per button
   for (int i = 0; i < mainmenu->button_count && i < (int)(sizeof(offsets_y) / sizeof(float)); i++) {
     Button* button = &mainmenu->buttons[i];
-    button->rect.x = g_screen_w / 2.0f - button->rect.w / 2.0f;
+    button->rect.x = g_screen_w / 5.0f - button->rect.w / 2.0f;
     button->rect.y = g_screen_h / 2.0f + offsets_y[i] - button->rect.h / 2.0f;
   }
 }
@@ -135,11 +135,11 @@ void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, 
   float offset_x = center_x - mouse_x;
   float offset_y = center_y - mouse_y;
   RenderSprite_World(GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer), renderer, NULL, center_x, center_y, scale);
-  RenderSprite_World(GetSprite(SPRITE_ID::Game_Logo, spriteBuffer), renderer, NULL, g_screen_w/2, 190, (scale* 0.6));
+  RenderSprite_World(GetSprite(SPRITE_ID::Game_Logo, spriteBuffer), renderer, NULL, g_screen_w/5, 230, (scale* 0.6));
   //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Back, spriteBuffer),  renderer, NULL, center_x + (offset_x / 11), center_y + (offset_y / 11), scale);
-  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer), renderer, NULL, center_x + (offset_x / 9), center_y + (offset_y / 9), scale);
-  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer),      renderer, NULL, center_x + (offset_x / 7), center_y + (offset_y / 7), scale);
-  //RenderSprite_World(GetSprite(SPRITE_ID::Menu_Front, spriteBuffer),       renderer, NULL, center_x + (offset_x / 5), center_y + (offset_y / 5), scale);
+  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Cloud_Front, spriteBuffer), renderer, NULL, center_x*1.1 + (offset_x / 15), center_y*1.1 + (offset_y / 15), scale* 0.8);
+  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Middle, spriteBuffer),      renderer, NULL, center_x*1.1 + (offset_x / 20), center_y*1.1 + (offset_y / 20), scale* 0.8);
+  RenderSprite_World(GetSprite(SPRITE_ID::Menu_Front, spriteBuffer),       renderer, NULL, center_x*1.1 + (offset_x / 25), center_y*1.1 + (offset_y / 25), scale* 0.8);
   for (int i = 0; i < mainmenu->activeButtonCount; i++) {
     Button* button = mainmenu->activeButtons[i];
     if(button->is_dynamic){

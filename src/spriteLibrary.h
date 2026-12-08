@@ -22,7 +22,7 @@ enum class SPRITE_ID{
   Goal_Portal_Flipped,
   Menu_Horizon,
   Menu_Cloud_Back,
-  Menu_Cloud_Front,
+  Menu_Asteroid_Front,
   Menu_Middle,
   Menu_Front,
   Button_Basic,
