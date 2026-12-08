@@ -8,15 +8,35 @@
  "margin":0,
  "name":"ontop_of_level",
  "spacing":0,
- "tilecount":1,
+ "tilecount":3,
  "tiledversion":"1.12.2",
- "tileheight":512,
+ "tileheight":1024,
  "tiles":[
         {
          "id":0,
          "image":"..\/sprites\/goal.png",
          "imageheight":512,
          "imagewidth":512
+        }, 
+        {
+         "height":1024,
+         "id":1,
+         "image":"..\/sprites\/Portal.png",
+         "imageheight":1024,
+         "imagewidth":2048,
+         "width":512,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "height":1024,
+         "id":2,
+         "image":"..\/sprites\/Portal_Flipped.png",
+         "imageheight":1024,
+         "imagewidth":2048,
+         "width":512,
+         "x":0,
+         "y":0
         }],
  "tilewidth":512,
  "type":"tileset",

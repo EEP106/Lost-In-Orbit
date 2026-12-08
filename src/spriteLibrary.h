@@ -18,6 +18,8 @@ enum class SPRITE_ID{
   dungeon_tileset,
   selection_marker,
   Goal,
+  Goal_Portal,
+  Goal_Portal_Flipped,
   Menu_Horizon,
   Menu_Cloud_Back,
   Menu_Cloud_Front,
