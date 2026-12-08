@@ -736,7 +736,7 @@ extern "C" {
         }
         if (show_controls == true){
           RenderText(&data->font_Game, "C: Hide controls", renderer, nullptr, 20, h * 0.60f, Alignment::Left);
-          RenderText(&data->font_Game, "Arrow kes/WASD: Movement", renderer, nullptr, 20, h * 0.65f, Alignment::Left);
+          RenderText(&data->font_Game, "Arrow keys/WASD: Movement", renderer, nullptr, 20, h * 0.65f, Alignment::Left);
           RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.70f, Alignment::Left);
           RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.75f, Alignment::Left);
           RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
