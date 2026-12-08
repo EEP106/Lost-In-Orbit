@@ -9,6 +9,9 @@
 #include <random>
 #include "leveleditor.h"
 
+
+// TODO: UI button / Menu SFX
+// TODO: Add sound when character bumps into the rock
 // TODO: Check if the pause menu need to either stop the background track or play another track.
 // TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out.
 // TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.
@@ -109,7 +112,7 @@ void PlaySong(SONG_ID id){
       song_name = "assets/audio/music/homm2Song.ogg";
       break;
     case SONG_ID::BACKGROUND_1:
-      song_name = "assets/audio/music/hellofatime.mp3";
+      song_name = "assets/audio/music/background_1.ogg";
       break;
     case SONG_ID::BACKGROUND_2:
       song_name = "assets/audio/music/homm2Song.ogg";
