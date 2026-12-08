@@ -65,10 +65,14 @@
                 }]
         }, 
         {
+         "height":512,
          "id":4,
          "image":"..\/sprites\/slime.png",
          "imageheight":512,
-         "imagewidth":512
+         "imagewidth":1024,
+         "width":512,
+         "x":0,
+         "y":0
         }],
  "tilewidth":512,
  "type":"tileset",
