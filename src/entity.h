@@ -90,6 +90,7 @@ struct Entity{
   float shake_cooldown;
   Behaviour behaviour;
   int slime_anim_state;      // 0 = idle, 1 = playing, 2 = finished
+  int slime_anim_dir;  // 1 right, 2 left, 3 up, 4 down
   uint64_t slime_anim_start;
   uint64_t slime_last_move;
 };

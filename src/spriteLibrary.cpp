@@ -28,10 +28,10 @@ static const SpriteDataEntry all_sprite_data[] = {
   },
   */
   {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
-  {.id = SPRITE_ID::Slime_Right, .path = "assets/sprites/Slime_Right.png",
-    .pivot_x = 768, .pivot_y = 256,
-    .tileset_cell_count_x = 6, .tileset_cell_count_y = 1,
-    .framerate = 8, .pixels_per_tile = 512},
+  {SPRITE_ID::Slime_Right, "assets/sprites/Slime_Right.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Up, "assets/sprites/Slime.png",256,256,2,1,2},
+  {SPRITE_ID::Slime_Down, "assets/sprites/Slime.png",256,256,2,1,2},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},
@@ -86,6 +86,14 @@ static SpriteRenderInfo IdleFrame(Sprite* sprite, const uint64_t* ticks_total){
   return {frame, sprite};
 }
 
+static SPRITE_ID SlimeMoveSprite(int dir){
+  switch(dir){
+    case 1:  return SPRITE_ID::Slime_Right;
+    case 2:  return SPRITE_ID::Slime_Left;
+    case 3:  return SPRITE_ID::Slime_Up;
+    default: return SPRITE_ID::Slime;
+  }
+}
 SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
   /*
   if(entity->id == ENTITY_ID::PLAYER && entity->action == Actions::ROTATING){
@@ -133,12 +141,12 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
   */
   switch (entity->id) {
     case ENTITY_ID::PLAYER:{
-
+      
       if(floating){
         Sprite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
         return IdleFrame(float_sprite, ticks_total);
       }
-
+      
       if (entity->action == Actions::FALLING){
         return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
       }
@@ -185,37 +193,39 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
     return GetSprite(SPRITE_ID::Mushroom, spritebuffer);
     case ENTITY_ID::TEST_ENTITY:
     return GetSprite(SPRITE_ID::test_entity, spritebuffer);
+    
     case ENTITY_ID::SLIME:{
-      Sprite* right = GetSprite(SPRITE_ID::Slime_Right, spritebuffer);
-      int count = GetSpriteCount(right);
-      uint64_t duration = (uint64_t)(count * FPS / right->framerate); // animation length in ticks
-
       bool moving = entity->action == Actions::MOVING;
-      bool moving_right = moving && entity->x > entity->x_prev;
-    if(moving) entity->slime_last_move = *ticks_total;
-
-    if(moving && !moving_right){
-      entity->slime_anim_state = 0;                    // other direction: reset
+      int dir = 0;
+      if(moving){
+        if(entity->x > entity->x_prev)      dir = 1;
+        else if(entity->x < entity->x_prev) dir = 2;
+        else if(entity->y < entity->y_prev) dir = 3;
+        else if(entity->y > entity->y_prev) dir = 4;
+        entity->slime_last_move = *ticks_total;
+      }
+      
+      if(dir != 0 && (entity->slime_anim_state == 0 || dir != entity->slime_anim_dir)){
+        entity->slime_anim_state = 1;
+        entity->slime_anim_dir = dir;
+        entity->slime_anim_start = *ticks_total;
+      }
+      
+      if(entity->slime_anim_state == 1){
+        Sprite* s = GetSprite(SlimeMoveSprite(entity->slime_anim_dir), spritebuffer);
+        uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
+        uint64_t elapsed = *ticks_total - entity->slime_anim_start;
+        if(elapsed < duration){
+          return {(int)(elapsed * s->framerate / FPS), s};
+        }
+        entity->slime_anim_state = 2;
+      }
+      
+      if(entity->slime_anim_state == 2 && !moving && *ticks_total - entity->slime_last_move > FPS / 4){
+        entity->slime_anim_state = 0;
+      }
+      return IdleFrame(GetSprite(SPRITE_ID::Slime, spritebuffer), ticks_total);
     }
-    else if(moving_right && entity->slime_anim_state == 0){
-      entity->slime_anim_state = 1;                    // start once
-      entity->slime_anim_start = *ticks_total;
-    }
-
-    if(entity->slime_anim_state == 1){
-      uint64_t elapsed = *ticks_total - entity->slime_anim_start;
-    if(elapsed < duration){
-      return {(int)(elapsed * right->framerate / FPS), right};
-    }
-    entity->slime_anim_state = 2;                    // finished, no replay
-    }
-
-  // After the slime has stopped for a moment, allow the next right move to animate again
-  if(entity->slime_anim_state == 2 && !moving && *ticks_total - entity->slime_last_move > FPS / 4){
-    entity->slime_anim_state = 0;
-  }
-  return GetSprite(SPRITE_ID::Slime, spritebuffer);
-}
     default:
     return GetSprite(SPRITE_ID::Fallback, spritebuffer);
   }  

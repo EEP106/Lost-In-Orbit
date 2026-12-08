@@ -10,6 +10,16 @@
 #include <algorithm>
 #include <cmath>
 
+static SpriteRenderInfo SlimeIdleFrame(GameData* data){
+  Sprite* s = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);
+  int count = GetSpriteCount(s);
+  int frame = 0;
+  if(count > 1 && s->framerate > 0){
+    frame = (int)((*data->ticks_total * s->framerate) / FPS % count);
+  }
+  return {frame, s};
+}
+
 static SPRITE_ID GoalSpriteFromTileID(int tile_id){
   switch(tile_id){
     case 1:  return SPRITE_ID::Goal_Portal;
@@ -152,8 +162,8 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, 1, 1, false);
 
     if(entity->id == ENTITY_ID::PLAYER){
-      SpriteRenderInfo selection_marker = GetSprite(SPRITE_ID::Slime, data->spriteBuffer);
+      SpriteRenderInfo selection_marker = SlimeIdleFrame(data);
       RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, ground_y);
-    }
+    } 
   }        
 }
