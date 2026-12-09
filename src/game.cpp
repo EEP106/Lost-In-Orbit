@@ -676,7 +676,7 @@ extern "C" {
       break;
       case SCENE_TYPES::GAME:
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE)){
-        PlaySFX(SFX_ID::FALLBACK);
+        // PlaySFX(SFX_ID::FALLBACK);
         if (Paused) {
           Paused = false;
           muffleSong(Paused);
