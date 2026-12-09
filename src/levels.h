@@ -35,6 +35,7 @@ struct LevelData{
 int GetGoalFrameCount(int tile_id);
 bool IsWalkable(int x, int y, LevelData* level);
 bool IsSolid(int x, int y, LevelData* level);
+bool IsSlippery(int x, int y, LevelData* level);
 bool IsToxic(int x, int y, LevelData* level);
 void MushroomOverToxic(LevelData* level, CommandBuffer* command_Buffer);
 void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* level_name);

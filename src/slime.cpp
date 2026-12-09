@@ -16,6 +16,66 @@ Entity* GetSlime(Entity** slimeBuffer, int slimeCount, int x, int y, int* slimeI
   return nullptr;
 }
 
+void GetConnectedSlimesTo(Entity* entity, LevelData* level, Memory::Arena* arena_scratch, Entity*** slimesConnected, int& connectedCount){
+  bool* slimeIndexConnected = ALLOC_ARRAY(arena_scratch, bool, level->entityCount);
+  
+  for (int d = 0; d < 4; d++){
+    Direction dir = (Direction)d;
+    int xPos, yPos;
+    XYFromDirection(dir, xPos, yPos);
+    xPos += entity->x;
+    yPos += entity->y;
+
+    int intoEntityIndex;
+    Entity* intoEntity = GetEntity(level, xPos, yPos, &intoEntityIndex);
+    if (intoEntity == nullptr) continue;
+    if (!intoEntity->active) continue;
+    if (intoEntity->id != ENTITY_ID::SLIME) continue;
+
+    slimeIndexConnected[intoEntityIndex] = true;
+  }
+
+  bool changed = true;
+  while (changed){
+    changed = false;
+    for (int i = 0; i < level->entityCount; i++){
+      if (!slimeIndexConnected[i]) continue;
+  
+      Entity* slime = &level->entityBuffer[i];
+      if (!slime->active) continue;
+      if (slime->id != ENTITY_ID::SLIME) continue;
+
+      for (int d = 0; d < 4; d++){
+        Direction dir = (Direction)d;
+        int xPos, yPos;
+        XYFromDirection(dir, xPos, yPos);
+        xPos += slime->x;
+        yPos += slime->y;
+
+        int intoEntityIndex;
+        Entity* intoEntity = GetEntity(level, xPos, yPos, &intoEntityIndex);
+        if (intoEntity == nullptr) continue;
+        if (!intoEntity->active) continue;
+        if (intoEntity->id != ENTITY_ID::SLIME) continue;
+
+        if (slimeIndexConnected[intoEntityIndex]) continue;
+        slimeIndexConnected[intoEntityIndex] = true;
+        changed = true;
+      }
+    }
+  }
+
+  *slimesConnected = ALLOC_ARRAY(arena_scratch, Entity*, level->entityCount);
+  connectedCount = 0;
+
+  for (int i = 0; i < level->entityCount; i++){
+    if (slimeIndexConnected[i]){
+      (*slimesConnected)[connectedCount] = &level->entityBuffer[i];
+      connectedCount++;
+    } 
+  }
+}
+
 bool EntityHasMoveQueued(CommandBuffer* command, Entity* entity){
   for(int i = command->index; i < command->queueHead; i++){
     AnyCommand cmd = command->allCommands[i];

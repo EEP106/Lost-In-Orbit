@@ -354,6 +354,55 @@ extern "C" {
     return {0, 0};
   }
 
+  bool GetPlayerSlipping(Gameplay* gameplay, Memory::Arena* arena_scratch){
+    LevelData* level = GetCurrentLevel(gameplay);
+    Entity* player = GetActiveEntity(gameplay);
+    if (!IsSlippery(player->x, player->y, level)) return false;
+
+    Entity** connectedSlimes = nullptr;
+    int connectedCount = 0;
+    GetConnectedSlimesTo(player, level, arena_scratch, &connectedSlimes, connectedCount);
+
+    bool anyPartOnNotSlippery = false;
+    for (int i = 0; i < connectedCount; i++){
+      Entity* slime = connectedSlimes[i];
+      if (IsWalkable(slime->x, slime->y, level) && !IsSlippery(slime->x, slime->y, level)){
+        anyPartOnNotSlippery = true;
+        break;
+      }
+    }
+
+    return !anyPartOnNotSlippery;
+  }
+
+  void Move(Gameplay* gameplay, Memory::Arena* arena_scratch, Input* input, Position moveInput){    
+    LevelData* level = GetCurrentLevel(gameplay);
+    CommandBuffer* commandBuffer = gameplay->commandBuffer;
+    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
+    
+    switch (result) {
+      case QueueActionResult::Nothing:
+      break;
+    case QueueActionResult::Move:{
+      Flush(commandBuffer, level);
+      for(int i = 0; i < level->entityCount; i++){
+        if(level->entityBuffer[i].id == ENTITY_ID::SLIME){
+          level->entityBuffer[i].slime_anim_state = 0;  // interrupt the slime animation on any new move
+        }
+      }   
+      input->currentMoveInput = moveInput;
+      commandBuffer->timestamp++;
+      break;}
+      case QueueActionResult::MoveFailed:{
+      Entity* active = GetActiveEntity(gameplay);
+      if(active->shake_cooldown <= 0){
+        active->shake_duration = SHAKE_DURATION;
+        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+      }
+      break;}
+    }
+  }
+
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     
     if(KeyPressed(input, SDL_SCANCODE_R)){
@@ -493,24 +542,6 @@ extern "C" {
       return; // Since the rest of the script could depend on entities not acting.
     }
 
-    if (entityHasNoLongerActing){
-      input->currentMoveInput = {0, 0};
-      
-      int unsupportedCount;
-      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
-
-      commandBuffer->timestamp--;
-
-      for (int i = 0; i < unsupportedCount; i++){
-        Entity* entity = unsupportedEntities[i];
-        SetActionCommand setAction(entity, Actions::FALLING);
-        Push(commandBuffer, setAction, level);
-      }
-      commandBuffer->timestamp++;
-      MushroomOverToxic(level, commandBuffer);
-      return; // Since the rest of the script could depend on entities not acting.
-    }
-    
     int player_count = 0;
     for (int i = 0; i < level->entityCount; i++) {
       if(entityBuffer[i].active == false){
@@ -535,6 +566,33 @@ extern "C" {
       gameplay->activePlayerIndex = -1; // Flag for no players present
     }
     
+    if (entityHasNoLongerActing){      
+      int unsupportedCount;
+      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
+
+      commandBuffer->timestamp--;
+
+      for (int i = 0; i < unsupportedCount; i++){
+        Entity* entity = unsupportedEntities[i];
+        SetActionCommand setAction(entity, Actions::FALLING);
+        Push(commandBuffer, setAction, level);
+      }
+      commandBuffer->timestamp++;
+      MushroomOverToxic(level, commandBuffer);
+
+      bool playerSlipping = GetPlayerSlipping(gameplay, arena_scratch);
+      if (playerSlipping){
+        commandBuffer->timestamp--; // so the next input is counted with the last one.
+        Move(gameplay, arena_scratch, input, input->currentMoveInput);
+        return;
+      }
+      else{
+        input->currentMoveInput = {0, 0};
+      }
+      
+      return; // Since the rest of the script could depend on entities not acting.
+    }
+    
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
       SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
       Push(commandBuffer, swap, GetCurrentLevel(gameplay));
@@ -555,29 +613,7 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
-    
-    switch (result) {
-      case QueueActionResult::Nothing:
-      break;
-    case QueueActionResult::Move:{
-      Flush(commandBuffer, level);
-      for(int i = 0; i < level->entityCount; i++){
-        if(level->entityBuffer[i].id == ENTITY_ID::SLIME){
-          level->entityBuffer[i].slime_anim_state = 0;  // interrupt the slime animation on any new move
-        }
-      }   
-  input->currentMoveInput = moveInput;
-  commandBuffer->timestamp++;
-  break;}
-      case QueueActionResult::MoveFailed:{
-      Entity* active = GetActiveEntity(gameplay);
-      if(active->shake_cooldown <= 0){
-        active->shake_duration = SHAKE_DURATION;
-        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
-      }
-      break;}
-    }
+    Move(gameplay, arena_scratch, input, moveInput);
   }  
   
   void Update(GameData* data,float dt){

@@ -149,14 +149,19 @@
          "id":9,
          "properties":[
                 {
-                 "name":"solid",
+                 "name":"slippery",
                  "type":"bool",
                  "value":true
                 }, 
                 {
-                 "name":"walkable",
+                 "name":"solid",
                  "type":"bool",
                  "value":false
+                }, 
+                {
+                 "name":"walkable",
+                 "type":"bool",
+                 "value":true
                 }]
         }, 
         {

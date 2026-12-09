@@ -17,6 +17,7 @@ struct Tileset{
   TILESETS type;
   bool* walkableBuffer;
   bool* solidBuffer;
+  bool* slipperyBuffer;
   bool* toxicBuffer;
 };
 

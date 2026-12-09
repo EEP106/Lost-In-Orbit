@@ -227,6 +227,18 @@ bool IsSolid(int x, int y, LevelData* level){
   return false;
 }
 
+bool IsSlippery(int x, int y, LevelData* level){
+  if(x < 0 || y < 0 || x >= level->w || y >= level->h) return true;
+  int i = y * level->w + x;
+  
+  if(level->tileset->slipperyBuffer[level->cells[i]]) return true;
+
+  if(level->objects_cells != nullptr && level->objects_cells[i] != 0){
+    if(level->tileset->slipperyBuffer[level->objects_cells[i] - 1]) return true;
+  }
+  return false;
+ }
+
 bool IsToxic(int x, int y, LevelData* level) {
   if(x < 0 || y < 0 || x >= level->w || y >= level->h) return false;
   int i = y * level->w + x;
