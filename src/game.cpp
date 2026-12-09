@@ -217,6 +217,7 @@ extern "C" {
       ChangeScene(data, SCENE_TYPES::MAINMENU);
         Paused = false;
         muffleSong(Paused);
+        // PlaySong(SONG_ID::THEME); Un-Comment this when ready
       break;
       case ButtonType::QUIT:
       data->running = false;
@@ -419,6 +420,10 @@ extern "C" {
       else{
         Undo(commandBuffer, GetCurrentLevel(gameplay));
       }
+    }
+
+    if (KeyPressed(input, SDL_SCANCODE_M)) {
+      g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
     }
 
     bool hasMoveInputToQueue;

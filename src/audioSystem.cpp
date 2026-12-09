@@ -9,9 +9,9 @@
 #include <random>
 #include "leveleditor.h"
 
-// TODO: Add better SFX when pressing menu buttons
-// TODO: Add Better SFX when pause/unpause
-// TODO: Change BACKGROUND_2 track
+// TODO: Add better SFX when pressing menu buttons (OnHold)
+// TODO: Add Better SFX when pause/unpause (OnHold)
+// TODO: Make it so it changes back to the Main menu music when returning to the Main menu
 // TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out from/to the background track
 // TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.
 
@@ -26,6 +26,8 @@ std::uniform_int_distribution<int> randomZeroToTwo(0, 2);
 static int randomSFX_3 = 0;
 static int previousSong = randomZeroToTwo(rng);
 static FMOD_BOOL isPlaying = false;
+// Don't actually need this here and can just use g_audioSystem->IsMuted but it still works for now
+static bool IsMuted = false;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,         "assets/audio/sfx/fallback.wav"},
@@ -80,6 +82,15 @@ int GetAvailableChannelIndex(AudioSystem* audio){
   }
 
   return NOT_FOUND;
+}
+
+// Need to be right here for the function to work.
+void IsMutedCheckBeforePlaying() {
+  if(IsMuted) {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel,0.0f);
+  } else {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0f);
+  }
 }
 
 void PlaySFX(SFX_ID id, float volume, float pitch){
@@ -146,6 +157,7 @@ void PlaySong(SONG_ID id){
     FMOD_RESULT playResult = FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
 
     g_audioSystem->currentChannel = *toMusicChannel;
+    IsMutedCheckBeforePlaying();
     g_audioSystem->nextChannel = !g_audioSystem->nextChannel;
 
     // How long the fade length is (48000 * amount of seconds)
@@ -172,6 +184,8 @@ void PlaySong(SONG_ID id){
     int INFINITE = -1;
     FMOD_Sound_SetLoopCount(g_audioSystem->song, INFINITE);
     FMOD_System_PlaySound(system, g_audioSystem->song, nullptr, false, &g_audioSystem->song_channel);
+    g_audioSystem->currentChannel = g_audioSystem->song_channel;
+    IsMutedCheckBeforePlaying();
   }
 }
 
@@ -273,11 +287,25 @@ void UpdateAudio(AudioSystem* audio){
 }
 
 void muffleSong(bool paused) {
-  if (paused) {
+  if (paused && !IsMuted) {
     FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 0.25);
-  } else {
+  } else if (!paused && !IsMuted) {
     FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0);
   }
+}
+
+bool muteSong(bool muted) {
+  // Checks if the song is currently muted or not.
+  if (muted) {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0f);
+    IsMuted = false;
+    return false;
+  } else if (!muted) {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 0.0f);
+    IsMuted = true;
+    return true;
+  }
+  return false;
 }
 
 namespace AssetManagement{

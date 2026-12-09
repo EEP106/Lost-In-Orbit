@@ -13,6 +13,7 @@
 
 static float g_screen_w = SCREEN_WIDTH;
 static float g_screen_h = SCREEN_HEIGHT;
+static bool Muted = false;
 
 void MainMenu::SetScreenSize(float w, float h){
   g_screen_w = w;
@@ -119,6 +120,10 @@ void UpdateMenu(GameData* data){
   if (mainmenu->activeButtonIndex != mainmenu->previousButtonIndex) {
     PlaySFX(SFX_ID::UI_BUTTON_SELECT, 0.5);
     mainmenu->previousButtonIndex = mainmenu->activeButtonIndex;
+  }
+
+  if (KeyPressed(input, SDL_SCANCODE_M)) {
+    g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
   }
 }
 

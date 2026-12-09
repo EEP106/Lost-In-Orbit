@@ -49,6 +49,7 @@ struct AudioSystem{
   FMOD_CHANNEL* musicChannel_2;
   FMOD_CHANNEL* currentChannel;
   bool nextChannel;
+  bool isMuted;
 
   FMOD_SYSTEM* sound_system;
   static const int CHANNEL_COUNT = 32;
@@ -74,6 +75,7 @@ float randomPitch();
 float randomLowPitch();
 void playBackgroundSong();
 void muffleSong(bool paused);
+bool muteSong(bool muted);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);
