@@ -51,6 +51,7 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_12.tmj",
   "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
+  "assets/levels/level_15.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -70,6 +71,7 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_12
   "", // level_13
   "", // level_14
+  "", // level_15
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -287,6 +289,8 @@ extern "C" {
   
   QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
+
+    if (entity == nullptr) return QueueActionResult::Nothing;
     
     if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
       return QueueActionResult::Nothing;
@@ -458,10 +462,6 @@ extern "C" {
         case Actions::MOVING:
         entity->progress_01 += move_speed * dt;
         break;
-        case Actions::ROTATING:
-        // Change the variable after progress_01 for the speed of rotating (higher is faster)
-        entity->progress_01 += 100 * dt;
-        break;
         case Actions::FALLING:
           entity->progress_01 += dt * (speed_factor * 2);
           break;
@@ -543,6 +543,9 @@ extern "C" {
       if(HasBehaviour(&level->entityBuffer[i], (Behaviour)(IS_PLAYER))){
         gameplay->activePlayerBuffer[index++] = &level->entityBuffer[i];
       }
+    }
+    if (index <= 0){
+      gameplay->activePlayerIndex = -1; // Flag for no players present
     }
     
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
@@ -794,11 +797,11 @@ extern "C" {
         
         if(data->scenes.gameplay.paused){
           DrawPauseMenu(data, renderer, (float)w, (float)h);
-          RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          /*RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
           RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
           RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
           RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
-          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
+          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);*/
         }
 
         if(show_grid && !data->scenes.gameplay.paused){
