@@ -8,11 +8,18 @@
 #include <cstdlib>
 #include <random>
 #include "leveleditor.h"
+// TODO: Find out if there is a need for a slime disconnect/connect sound effect
 
 // TODO: Add better SFX when pressing menu buttons (OnHold)
+
 // TODO: Add Better SFX when pause/unpause (OnHold)
-// TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out from/to the background track
-// TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.
+
+/* TODO: Check if there is a need for a fade point whenever the Theme song -
+*      - SlideShow song is switched out from/to the background track
+*/
+/* TODO: Decide where the playBackground(); should be called so that the song plays even after you -
+*      - switched to the next level.
+*/
 
 // global
 AudioSystem* g_audioSystem;
@@ -33,7 +40,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_1,       "assets/audio/sfx/footStepSound_1.wav"},
   {SFX_ID::FOOTSTEP_2,       "assets/audio/sfx/footStepSound_2.wav"},
   {SFX_ID::FOOTSTEP_3,       "assets/audio/sfx/footStepSound_3.wav"},
-  {SFX_ID::FALLING,          "assets/audio/sfx/fallingSound.wav"},
+  {SFX_ID::FALLING,          "assets/audio/sfx/TestFalling_6.wav"},
   {SFX_ID::MUSHROOM_SPLASH,  "assets/audio/sfx/SplashSound.wav"},
   {SFX_ID::SLIME_CONNECT,    "assets/audio/sfx/slimeConnect.wav"}, // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused

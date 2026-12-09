@@ -526,7 +526,7 @@ extern "C" {
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
-        PlaySFX(SFX_ID::FALLING, 0.1);
+        PlaySFX(SFX_ID::FALLING, 2.0);
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
