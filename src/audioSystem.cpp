@@ -11,7 +11,6 @@
 
 // TODO: Add better SFX when pressing menu buttons
 // TODO: Add Better SFX when pause/unpause
-// TODO: Add sound when character bumps into the rock
 // TODO: Change BACKGROUND_2 track
 // TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out from/to the background track
 // TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.
@@ -29,22 +28,22 @@ static int previousSong = randomZeroToTwo(rng);
 static FMOD_BOOL isPlaying = false;
 
 static const SoundDataEntry all_sound_data[] = {
-  {SFX_ID::FALLBACK, "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::FOOTSTEP_1, "assets/audio/sfx/footStepSound_1.wav"},
-  {SFX_ID::FOOTSTEP_2, "assets/audio/sfx/footStepSound_2.wav"},
-  {SFX_ID::FOOTSTEP_3, "assets/audio/sfx/footStepSound_3.wav"},
-  {SFX_ID::FALLING, "assets/audio/sfx/fallingSound.wav"},
-  {SFX_ID::MUSHROOM_SPLASH, "assets/audio/sfx/SplashSound.wav"},
-  {SFX_ID::SLIME_CONNECT, "assets/audio/sfx/slimeConnect.wav"}, // Unused
+  {SFX_ID::FALLBACK,         "assets/audio/sfx/fallback.wav"},
+  {SFX_ID::FOOTSTEP_1,       "assets/audio/sfx/footStepSound_1.wav"},
+  {SFX_ID::FOOTSTEP_2,       "assets/audio/sfx/footStepSound_2.wav"},
+  {SFX_ID::FOOTSTEP_3,       "assets/audio/sfx/footStepSound_3.wav"},
+  {SFX_ID::FALLING,          "assets/audio/sfx/fallingSound.wav"},
+  {SFX_ID::MUSHROOM_SPLASH,  "assets/audio/sfx/SplashSound.wav"},
+  {SFX_ID::SLIME_CONNECT,    "assets/audio/sfx/slimeConnect.wav"}, // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
-  {SFX_ID::SLIME_SHUFFLE, "assets/audio/sfx/Shuffle_3.wav"},
-  {SFX_ID::GOAL, "assets/audio/sfx/Goal.wav"},
-  {SFX_ID::FLOATING, "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE, "assets/audio/sfx/sizzle.wav"},
-  {SFX_ID::PUSH, "assets/audio/sfx/push.wav"},
+  {SFX_ID::SLIME_SHUFFLE,    "assets/audio/sfx/Shuffle_3.wav"},
+  {SFX_ID::GOAL,             "assets/audio/sfx/Goal.wav"},
+  {SFX_ID::FLOATING,         "assets/audio/sfx/floating.wav"},
+  {SFX_ID::SIZZLE,           "assets/audio/sfx/sizzle.wav"},
+  {SFX_ID::PUSH,             "assets/audio/sfx/push.wav"},
   {SFX_ID::UI_BUTTON_SELECT, "assets/audio/sfx/UIButtonSwitch.wav"},
-  {SFX_ID::UI_BUTTON_PRESSED, "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::SOLID_BLOCK, "assets/audio/sfx/solidBlock.wav"},
+  {SFX_ID::UI_BUTTON_PRESSED,"assets/audio/sfx/fallback.wav"},
+  {SFX_ID::SOLID_BLOCK,      "assets/audio/sfx/solidBlock.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -112,18 +111,21 @@ void PlaySong(SONG_ID id){
   const char* song_name;
   switch (id) {
     case SONG_ID::THEME:
-      song_name = "assets/audio/music/homm2Song.ogg";
+      song_name = "assets/audio/music/Main_menu.ogg";
       break;
     case SONG_ID::BACKGROUND_1:
       song_name = "assets/audio/music/background_1.ogg";
       break;
     case SONG_ID::BACKGROUND_2:
-      song_name = "assets/audio/music/homm2Song.ogg";
+      song_name = "assets/audio/music/background_2.ogg";
       break;
     case SONG_ID::BACKGROUND_3:
       song_name = "assets/audio/music/background_3.ogg";
       break;
     case SONG_ID::NONE:
+      break;
+    default:
+      song_name = "assets/audio/music/homm2Song.ogg";
       break;
   }
   if (id == SONG_ID::BACKGROUND_1 || id == SONG_ID::BACKGROUND_2 || id == SONG_ID::BACKGROUND_3) {

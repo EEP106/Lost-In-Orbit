@@ -1,2 +1,3 @@
 background_1 = https://pixabay.com/music/ambient-deep-space-ambient-153309/
-background_3 = https://pixabay.com/sound-effects/musical-revelation-and-awe-50372/
+background_3 = https://pixabay.com/sound-effects/film-special-effects-ambient-soundscapes-004-space-atmosphere-303243/
+Main_menu = https://pixabay.com/sound-effects/musical-revelation-and-awe-50372/
