@@ -9,13 +9,11 @@
 #include <random>
 #include "leveleditor.h"
 
-
 // TODO: Add better SFX when pressing menu buttons
 // TODO: Add Better SFX when pause/unpause
 // TODO: Add sound when character bumps into the rock
 // TODO: Change BACKGROUND_2 track
-// TODO: Check if the pause menu need to either stop the background track or play another track.
-// TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out.
+// TODO: Check if there is a need for a fade point whenever the Theme song / SlideShow song is switched out from/to the background track
 // TODO: Decide where the playBackground(); should be called so that the song plays even after you switched to the next level.
 
 // global
@@ -45,7 +43,8 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::SIZZLE, "assets/audio/sfx/sizzle.wav"},
   {SFX_ID::PUSH, "assets/audio/sfx/push.wav"},
   {SFX_ID::UI_BUTTON_SELECT, "assets/audio/sfx/UIButtonSwitch.wav"},
-  {SFX_ID::UI_BUTTON_PRESSED, "assets/audio/sfx/fallback.wav"}
+  {SFX_ID::UI_BUTTON_PRESSED, "assets/audio/sfx/fallback.wav"},
+  {SFX_ID::SOLID_BLOCK, "assets/audio/sfx/solidBlock.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){

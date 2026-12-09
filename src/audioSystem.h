@@ -21,6 +21,7 @@ enum class SFX_ID{
   PUSH,
   UI_BUTTON_SELECT,
   UI_BUTTON_PRESSED,
+  SOLID_BLOCK,
   
   COUNT
 };

@@ -585,6 +585,7 @@ extern "C" {
       if(active->shake_cooldown <= 0){
         active->shake_duration = SHAKE_DURATION;
         active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+        PlaySFX(SFX_ID::SOLID_BLOCK);
       }
       break;}
     }
