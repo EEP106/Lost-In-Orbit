@@ -26,6 +26,7 @@
 #include "slime.h"
 #include <cmath>
 #include <algorithm>
+#include <filesystem>
 
 // bool to control whether walkable outlines are shown
 static bool show_grid = false;
@@ -48,7 +49,6 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_12.tmj",
   "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
-  "assets/levels/level_15.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -68,7 +68,6 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_12
   "", // level_13
   "", // level_14
-  "", // level_15
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -78,14 +77,20 @@ extern "C" {
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
     gameplay->paused = false;
     gameplay->pause_index = 0;
-    assert(gameplay->initialized == false);
+    static_assert(std::size(LEVEL_PATHS) == std::size(LEVEL_TEXTS), "LEVEL_PATHS and LEVEL_TEXTS must have the same number of entries");
     gameplay->loadedLevelCount = 0;
     
-    for(const char* path : LEVEL_PATHS){
-      LevelData* level = &gameplay->levels[gameplay->loadedLevelCount++];
-      *level = {};
-      CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
+  for(const char* path : LEVEL_PATHS){
+    if(!std::filesystem::exists(path)){
+      fprintf(stderr, "CRASH: level file not found: %s\n", path);
+      fflush(stderr);
+      assert(false && "Level file listed in LEVEL_PATHS does not exist");
+      std::abort();
     }
+    LevelData* level = &gameplay->levels[gameplay->loadedLevelCount++];
+    *level = {};
+    CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
+}
     
     gameplay->initialized = true;
   }
@@ -274,6 +279,8 @@ extern "C" {
   
   QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
     Entity* entity = GetActiveEntity(gameplay);
+
+    if (entity == nullptr) return QueueActionResult::Nothing;
     
     if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
       return QueueActionResult::Nothing;
@@ -521,6 +528,9 @@ extern "C" {
       if(HasBehaviour(&level->entityBuffer[i], (Behaviour)(IS_PLAYER))){
         gameplay->activePlayerBuffer[index++] = &level->entityBuffer[i];
       }
+    }
+    if (index <= 0){
+      gameplay->activePlayerIndex = -1; // Flag for no players present
     }
     
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
