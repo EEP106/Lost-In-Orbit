@@ -119,8 +119,7 @@ extern "C" {
     SDL_SetTextureBlendMode(blackfade, SDL_BLENDMODE_BLEND);
     InitializeGame(&data->scenes.gameplay, data->arena_levels, data->tilesetBuffer);
     InitializeMenu(&data->scenes.mainMenu, data->spriteBuffer, &data->font, data->arena_main);
-    // PlaySong(SONG_ID::THEME);
-    playBackgroundSong();
+    PlaySong(SONG_ID::THEME);
     ChangeScene(data, SCENE_TYPES::MAINMENU);
   }
   
@@ -162,6 +161,7 @@ extern "C" {
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
         StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+        playBackgroundSong();
         break;
       }
       case SCENE_TYPES::CREDITS:
@@ -224,7 +224,7 @@ extern "C" {
       ChangeScene(data, SCENE_TYPES::MAINMENU);
         Paused = false;
         muffleSong(Paused);
-        // PlaySong(SONG_ID::THEME); Un-Comment this when ready
+        PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::QUIT:
       data->running = false;
