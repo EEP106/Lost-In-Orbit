@@ -707,7 +707,7 @@ extern "C" {
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
       case SCENE_TYPES::MAINMENU:
-      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input);
+      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
       break;
       case SCENE_TYPES::GAME:{
         
