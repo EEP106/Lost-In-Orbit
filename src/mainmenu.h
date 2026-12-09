@@ -20,7 +20,7 @@ struct MainMenu {
   int activeButtonCount;
   bool initialized;
   Sprite* background_horizon;
-  Sprite* background_cloud_back;
+  Sprite* background_asteroid_back;
   Sprite* background_asteroid_front;
   Sprite* background_middle;
   Sprite* background_front;
@@ -28,4 +28,4 @@ struct MainMenu {
 
 void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, Memory::Arena* arena_main);
 void UpdateMenu(GameData* data);
-void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, Input* input);
+void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, Input* input, const uint64_t* ticks_total);

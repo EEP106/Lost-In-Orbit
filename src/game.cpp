@@ -26,6 +26,7 @@
 #include "slime.h"
 #include <cmath>
 #include <algorithm>
+#include <filesystem>
 
 // bool to control whether walkable outlines are shown
 static bool show_grid = false;
@@ -79,14 +80,20 @@ extern "C" {
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
     gameplay->paused = false;
     gameplay->pause_index = 0;
-    assert(gameplay->initialized == false);
+    static_assert(std::size(LEVEL_PATHS) == std::size(LEVEL_TEXTS), "LEVEL_PATHS and LEVEL_TEXTS must have the same number of entries");
     gameplay->loadedLevelCount = 0;
     
-    for(const char* path : LEVEL_PATHS){
-      LevelData* level = &gameplay->levels[gameplay->loadedLevelCount++];
-      *level = {};
-      CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
+  for(const char* path : LEVEL_PATHS){
+    if(!std::filesystem::exists(path)){
+      fprintf(stderr, "CRASH: level file not found: %s\n", path);
+      fflush(stderr);
+      assert(false && "Level file listed in LEVEL_PATHS does not exist");
+      std::abort();
     }
+    LevelData* level = &gameplay->levels[gameplay->loadedLevelCount++];
+    *level = {};
+    CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
+}
     
     gameplay->initialized = true;
   }
@@ -734,7 +741,7 @@ extern "C" {
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
       case SCENE_TYPES::MAINMENU:
-      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input);
+      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
       break;
       case SCENE_TYPES::GAME:{
         
