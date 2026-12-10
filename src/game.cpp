@@ -22,7 +22,6 @@
 #include "levelRenderer.h"
 #include "tilesetLibrary.h"
 #include "rippleShaders.h"
-#include "warpShader.h"
 #include "movement.h"
 #include "slime.h"
 #include <cmath>
@@ -33,6 +32,9 @@
 static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
+static bool Paused = false;
+
+
 
 // Every level needs it's path here
 static const char* LEVEL_PATHS[] = {
@@ -50,7 +52,6 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_12.tmj",
   "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
-  "assets/levels/level_15.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -70,7 +71,6 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_12
   "", // level_13
   "", // level_14
-  "", // level_15
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -78,7 +78,6 @@ static const char* LEVEL_TEXTS[] = {
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
-    gameplay->pending_level = -1;
     gameplay->paused = false;
     gameplay->pause_index = 0;
     static_assert(std::size(LEVEL_PATHS) == std::size(LEVEL_TEXTS), "LEVEL_PATHS and LEVEL_TEXTS must have the same number of entries");
@@ -135,8 +134,6 @@ extern "C" {
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
-    data->transition.level_warp = false;
-    data->scenes.gameplay.pending_level = -1;
     speed_up = false;
     show_grid = false;
     show_controls = true;
@@ -164,6 +161,7 @@ extern "C" {
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
         StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+        playBackgroundSong();
         break;
       }
       case SCENE_TYPES::CREDITS:
@@ -214,13 +212,19 @@ extern "C" {
   }
   
   static void PressPauseButton(Button* button, GameData* data){
+    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
     switch(button->type){
       case ButtonType::RESUME:
       data->scenes.gameplay.paused = false;
+        Paused = false;
+        muffleSong(Paused);
       break;
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+        Paused = false;
+        muffleSong(Paused);
+        PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::QUIT:
       data->running = false;
@@ -249,6 +253,12 @@ extern "C" {
     }
     if(KeyPressed(input, SDL_SCANCODE_DOWN)){
       index = (index + 1) % PAUSE_BUTTON_COUNT;
+    }
+
+    // Checks is the button has already been selected or not. And if not, then play SELECTED sound effect
+    if (index != data->scenes.gameplay.previous_pause_button_index) {
+      PlaySFX(SFX_ID::UI_BUTTON_SELECT);
+      data->scenes.gameplay.previous_pause_button_index = index;
     }
     
     Button* selected = &g_pause_buttons[index];
@@ -304,11 +314,12 @@ extern "C" {
     if(!IsActing(entity)){
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
-        PlaySFX(SFX_ID::JUMP);
+        // PlaySFX(SFX_ID::JUMP);
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
         return QueueActionResult::Move;
       }
       else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
+        PlaySFX(SFX_ID::SLIME_SHUFFLE,0.9,randomPitch());
         return QueueActionResult::Move;
       }
       return QueueActionResult::MoveFailed;
@@ -359,7 +370,9 @@ extern "C" {
   }
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    
+
+    UpdateAudio(g_audioSystem);
+
     if(KeyPressed(input, SDL_SCANCODE_R)){
       LevelData* lvl = GetCurrentLevel(gameplay);
       CommandBuffer* buffer = gameplay->commandBuffer;
@@ -416,6 +429,10 @@ extern "C" {
       }
     }
 
+    if (KeyPressed(input, SDL_SCANCODE_M)) {
+      g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
+    }
+
     bool hasMoveInputToQueue;
     Position moveInputToQueue = GetMoveInputPressed(input, hasMoveInputToQueue);
     bool hasMoveInputQueued = input->queuedMoveInput.x != 0 || input->queuedMoveInput.y != 0;
@@ -439,6 +456,7 @@ extern "C" {
         }
       }
       if(goals_reached == level->goalCount && !are_entities_acting){
+        PlaySFX(SFX_ID::GOAL, 0.5);
         gameplay->currentLevelIndex++;
         StartLevel(gameplay, arena_commands, arena_entities, input);
         return;
@@ -508,10 +526,11 @@ extern "C" {
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
+        PlaySFX(SFX_ID::FALLING, 2.0);
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
-      MushroomOverToxic(level, commandBuffer);
+      MushroomOverLava(level, commandBuffer);
       return; // Since the rest of the script could depend on entities not acting.
     }
     
@@ -579,6 +598,7 @@ extern "C" {
       if(active->shake_cooldown <= 0){
         active->shake_duration = SHAKE_DURATION;
         active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+        PlaySFX(SFX_ID::SOLID_BLOCK);
       }
       break;}
     }
@@ -651,9 +671,19 @@ extern "C" {
       break;
       case SCENE_TYPES::MAINMENU:
       UpdateMenu(data);
+        muffleSong(Paused);
+        Paused = false;
       break;
       case SCENE_TYPES::GAME:
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE)){
+        // PlaySFX(SFX_ID::FALLBACK);
+        if (Paused) {
+          Paused = false;
+          muffleSong(Paused);
+        } else {
+          Paused = true;
+          muffleSong(Paused);
+        }
         gameplay->paused = !gameplay->paused;
         gameplay->pause_index = 0;
       }
@@ -823,111 +853,6 @@ extern "C" {
         }
       }
       
-      if(goals_reached == level->goalCount && !are_entities_acting
-        && gameplay->pending_level < 0
-        && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
-        gameplay->pending_level = gameplay->currentLevelIndex + 1;
-      return;
-}
-            transition->state = Transition::FadeFrom;
-          if(transition->level_warp && gameplay->pending_level >= 0){
-            gameplay->currentLevelIndex = gameplay->pending_level;
-            gameplay->pending_level = -1;
-            StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
-          }
-            transition->state = Transition::Inactive;
-            transition->level_warp = false;
-        if(gameplay->pending_level >= 0 && !transition->level_warp){
-          transition->level_warp = true;
-          transition->state = Transition::FadeTo;
-          transition->fade_time_elapsed = 0;
-          transition->fade_time_duration = 0.9f;
-  }
-      if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE) && !transition->level_warp){
-      if(gameplay->paused){ UpdatePauseMenu(data); }
-      else if(!transition->level_warp){
-        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }
-  }
-
-
-    static SDL_Texture* g_scene_tex = nullptr;
-static int g_scene_w = 0, g_scene_h = 0;
-
-static bool LevelHasPlayer(LevelData* level){
-  for(int i = 0; i < level->entityCount; i++){
-    Entity* e = &level->entityBuffer[i];
-    if(e->active && e->id == ENTITY_ID::PLAYER) return true;
-  }
-  return false;
-}
-
-static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h){
-  LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
-
-  if(!LevelHasPlayer(level)){
-    return false;
-  }
-
-  if(g_scene_tex == nullptr || g_scene_w != w || g_scene_h != h){
-    if(g_scene_tex) SDL_DestroyTexture(g_scene_tex);
-    g_scene_tex = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
-    g_scene_w = w; g_scene_h = h;
-  }
-  if(g_scene_tex == nullptr) return false;
-
-  SDL_SetRenderTarget(renderer, g_scene_tex);
-  SDL_SetRenderDrawColor(renderer, 120, 70, 120, 255);
-  SDL_RenderClear(renderer);
-  DrawScene(data, data->scene_current, renderer);
-  SDL_SetRenderTarget(renderer, nullptr);
-
-  float t = data->transition.fade_time_elapsed / data->transition.fade_time_duration;
-  float progress = data->transition.state == Transition::FadeTo ? t : 1.0f - t;
-  progress = progress * progress * (3.0f - 2.0f * progress);
-
-  float cx = 0.5f, cy = 0.5f;
-
-  Entity* player = nullptr;
-  for(int i = 0; i < level->entityCount; i++){
-    Entity* e = &level->entityBuffer[i];
-    if(e->active && e->id == ENTITY_ID::PLAYER){ player = e; break; }
-  }
-
-  if(player != nullptr || level->goalCount > 0){
-    float x = player ? player->x : level->goals[0].x;
-    float y = player ? player->y : level->goals[0].y;
-    camera::GridToWorld(&x, &y, level);
-    x += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_x;
-    y += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_y;
-    cx = x / w;
-    cy = y / h - 0.03f;
-  }
-
-  if(!SHADERS::BeginWarp(renderer, {progress, cx, cy, (float)w / h})) return false;
-  SDL_RenderTexture(renderer, g_scene_tex, nullptr, nullptr);
-  SHADERS::EndWarp(renderer);
-  return true;
-}
-
-
-      bool warped = false;
-      bool use_warp = data->transition.level_warp && data->transition.state != Transition::Inactive;
-      if(use_warp && data->transition.state == Transition::FadeFrom && !LevelHasPlayer(GetCurrentLevel(&data->scenes.gameplay))){
-      use_warp = false;
-      }
-      if(data->transition.level_warp && data->transition.state != Transition::Inactive){
-      warped = DrawWarpedScene(data, renderer, w, h);
-      }
-      if(use_warp){
-        warped = DrawWarpedScene(data, renderer, w, h);
-      }
-
-      if(!warped){
-        switch(data->transition.state){
-          DrawScene(data, data->scene_current, renderer);
-        break;
-        break;
-    }
       DEV::Draw(data, renderer);
       SDL_RenderPresent(renderer);
     }
@@ -935,7 +860,6 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
     void OnQuit(SDL_Renderer* renderer){
       SDL_DestroyRenderer(renderer);
       SHADERS::KillRipple(renderer);
-      SHADERS::KillWarp(renderer);
     }
     
   }
