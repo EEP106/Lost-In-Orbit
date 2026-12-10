@@ -212,8 +212,9 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
       Entity* intoEntity = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoEntityIndex);
       if (intoEntity == nullptr) continue;
       if (!intoEntity->active) continue;
-      if (slimeMovableStates[intoEntityIndex] != SlimeMovable::Undetermined) {
-        if (shapeChanged != nullptr) *shapeChanged = true;
+      auto intoState = slimeMovableStates[intoEntityIndex];
+      if (intoState != SlimeMovable::Undetermined) {
+        if (shapeChanged != nullptr && intoState == SlimeMovable::Blocked) *shapeChanged = true;
         continue;
       }
 
