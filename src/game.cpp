@@ -22,6 +22,7 @@
 #include "levelRenderer.h"
 #include "tilesetLibrary.h"
 #include "rippleShaders.h"
+#include "warpShader.h"
 #include "movement.h"
 #include "slime.h"
 #include <cmath>
@@ -49,6 +50,7 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_12.tmj",
   "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
+  "assets/levels/level_15.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -68,6 +70,7 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_12
   "", // level_13
   "", // level_14
+  "", // level_15
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -75,6 +78,7 @@ static const char* LEVEL_TEXTS[] = {
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
+    gameplay->pending_level = -1;
     gameplay->paused = false;
     gameplay->pause_index = 0;
     static_assert(std::size(LEVEL_PATHS) == std::size(LEVEL_TEXTS), "LEVEL_PATHS and LEVEL_TEXTS must have the same number of entries");
@@ -131,6 +135,8 @@ extern "C" {
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
+    data->transition.level_warp = false;
+    data->scenes.gameplay.pending_level = -1;
     speed_up = false;
     show_grid = false;
     show_controls = true;
@@ -432,11 +438,12 @@ extern "C" {
           goals_reached++;
         }
       }
-      if(goals_reached == level->goalCount && !are_entities_acting){
-        gameplay->currentLevelIndex++;
-        StartLevel(gameplay, arena_commands, arena_entities, input);
-        return;
-      }      
+      if(goals_reached == level->goalCount && !are_entities_acting
+        && gameplay->pending_level < 0
+        && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
+        gameplay->pending_level = gameplay->currentLevelIndex + 1;
+      return;
+}     
     }
     
     for (int i = 0; i < level->entityCount; i++){
@@ -625,10 +632,16 @@ extern "C" {
           case Transition::Inactive:
           break;
           case Transition::FadeTo:
-          transition->state = Transition::FadeFrom;
+            transition->state = Transition::FadeFrom;
+          if(transition->level_warp && gameplay->pending_level >= 0){
+            gameplay->currentLevelIndex = gameplay->pending_level;
+            gameplay->pending_level = -1;
+            StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+          }
           break;
           case Transition::FadeFrom:
-          transition->state = Transition::Inactive;
+            transition->state = Transition::Inactive;
+            transition->level_warp = false;
           break;
         }
       }
@@ -647,16 +660,19 @@ extern "C" {
       UpdateMenu(data);
       break;
       case SCENE_TYPES::GAME:
-      if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE)){
+        if(gameplay->pending_level >= 0 && !transition->level_warp){
+          transition->level_warp = true;
+          transition->state = Transition::FadeTo;
+          transition->fade_time_elapsed = 0;
+          transition->fade_time_duration = 0.9f;
+  }
+      if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE) && !transition->level_warp){
         gameplay->paused = !gameplay->paused;
         gameplay->pause_index = 0;
       }
-      if(gameplay->paused){
-        UpdatePauseMenu(data);
-      }
-      else{
-        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt);
-      }
+      if(gameplay->paused){ UpdatePauseMenu(data); }
+      else if(!transition->level_warp){ 
+        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }
       break;
       case SCENE_TYPES::CREDITS:
       break;
@@ -664,7 +680,7 @@ extern "C" {
       assert(false);
       break;
     }
-  }  
+  } 
   
   static void DrawGrid(GameData* data, SDL_Renderer* renderer){
     LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
@@ -705,9 +721,11 @@ extern "C" {
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
       case SCENE_TYPES::MAINMENU:
-      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input);
+      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
       break;
       case SCENE_TYPES::GAME:{
+
+        
         
         Sprite* level_background = GetSprite(SPRITE_ID::Space_Test_Background, data->spriteBuffer);
         int w, h;
@@ -790,7 +808,67 @@ extern "C" {
       }
     }
     
+    static SDL_Texture* g_scene_tex = nullptr;
+static int g_scene_w = 0, g_scene_h = 0;
+
+static bool LevelHasPlayer(LevelData* level){
+  for(int i = 0; i < level->entityCount; i++){
+    Entity* e = &level->entityBuffer[i];
+    if(e->active && e->id == ENTITY_ID::PLAYER) return true;
+  }
+  return false;
+}
+
+static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h){
+  LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
+  
+  if(!LevelHasPlayer(level)){
+    return false;
+  }
+  
+  if(g_scene_tex == nullptr || g_scene_w != w || g_scene_h != h){
+    if(g_scene_tex) SDL_DestroyTexture(g_scene_tex);
+    g_scene_tex = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+    g_scene_w = w; g_scene_h = h;
+  }
+  if(g_scene_tex == nullptr) return false;
+
+  SDL_SetRenderTarget(renderer, g_scene_tex);
+  SDL_SetRenderDrawColor(renderer, 120, 70, 120, 255);
+  SDL_RenderClear(renderer);
+  DrawScene(data, data->scene_current, renderer);
+  SDL_SetRenderTarget(renderer, nullptr);
+
+  float t = data->transition.fade_time_elapsed / data->transition.fade_time_duration;
+  float progress = data->transition.state == Transition::FadeTo ? t : 1.0f - t;
+  progress = progress * progress * (3.0f - 2.0f * progress); 
+
+  float cx = 0.5f, cy = 0.5f;
+
+  Entity* player = nullptr;
+  for(int i = 0; i < level->entityCount; i++){
+    Entity* e = &level->entityBuffer[i];
+    if(e->active && e->id == ENTITY_ID::PLAYER){ player = e; break; }
+  }
+
+  if(player != nullptr || level->goalCount > 0){
+    float x = player ? player->x : level->goals[0].x;
+    float y = player ? player->y : level->goals[0].y;
+    camera::GridToWorld(&x, &y, level);
+    x += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_x;
+    y += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_y;
+    cx = x / w;
+    cy = y / h - 0.03f;
+  }
+
+  if(!SHADERS::BeginWarp(renderer, {progress, cx, cy, (float)w / h})) return false;
+  SDL_RenderTexture(renderer, g_scene_tex, nullptr, nullptr);
+  SHADERS::EndWarp(renderer);
+  return true;
+}
+
     void Draw(GameData* data, SDL_Renderer* renderer){
+      
       DEV::PreDraw(data->imGui_context);
       int w, h;
       SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
@@ -798,24 +876,37 @@ extern "C" {
       data->scenes.mainMenu.SetScreenSize((float)w, (float)h);
       SDL_SetRenderDrawColor(renderer, 120, 70, 120, 255);
       SDL_RenderClear(renderer);
-      
-      switch(data->transition.state){
+      bool warped = false;
+      bool use_warp = data->transition.level_warp && data->transition.state != Transition::Inactive;
+      if(use_warp && data->transition.state == Transition::FadeFrom && !LevelHasPlayer(GetCurrentLevel(&data->scenes.gameplay))){
+      use_warp = false;
+      }
+      if(data->transition.level_warp && data->transition.state != Transition::Inactive){
+      warped = DrawWarpedScene(data, renderer, w, h);
+      }
+      if(use_warp){
+        warped = DrawWarpedScene(data, renderer, w, h);
+      }
+
+      if(!warped){
+        switch(data->transition.state){                   
         case Transition::Inactive:
-        DrawScene(data, data->scene_current, renderer);
+          DrawScene(data, data->scene_current, renderer);
         break;
         case Transition::FadeTo: {
           DrawScene(data, data->scene_previous, renderer);
           float alpha = data->transition.fade_time_elapsed / data->transition.fade_time_duration;
           RenderSprite_World(GetSprite(SPRITE_ID::black_1x1, data->spriteBuffer), renderer, &data->camera, 0, 0, w,alpha);
-          break;
+        break;
         }
         case Transition::FadeFrom:{
           DrawScene(data, data->scene_current, renderer);
           float alpha = 1 - data->transition.fade_time_elapsed / data->transition.fade_time_duration;
           RenderSprite_World(GetSprite(SPRITE_ID::black_1x1, data->spriteBuffer), renderer, &data->camera, 0, 0, w,alpha);
-          break;
+        break;
         }
       }
+    }  
       
       DEV::Draw(data, renderer);
       SDL_RenderPresent(renderer);
@@ -824,6 +915,7 @@ extern "C" {
     void OnQuit(SDL_Renderer* renderer){
       SDL_DestroyRenderer(renderer);
       SHADERS::KillRipple(renderer);
+      SHADERS::KillWarp(renderer);
     }
     
   }
