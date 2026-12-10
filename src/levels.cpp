@@ -243,22 +243,28 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
 
   for (int i = 0; i < level->entityCount; i++) {
     Entity* entity = &level->entityBuffer[i];
+    if (!entity->active) continue;
 
-    if (!entity->active || entity->id != ENTITY_ID::MUSHROOM) {
-      continue;
+    if (entity->id == ENTITY_ID::MUSHROOM) {
+      if (IsToxic(entity->x, entity->y, level)) {
+        uint16_t oldTile = GetCellID(level, entity->x, entity->y);
+        TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
+
+        printf("Mushroom Over Toxic\n");
+        RemoveCommand remove(entity);
+        command_buffer->timestamp--;
+        Queue(command_buffer, tile);
+        Queue(command_buffer, remove);
+        command_buffer->timestamp++;
+      }
     }
-
-    if (IsToxic(entity->x, entity->y, level)) {
-
-      uint16_t oldTile = GetCellID(level, entity->x, entity->y);
-      TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
-
-      printf("Mushroom Over Toxic\n");
-      RemoveCommand remove(entity);
-      command_buffer->timestamp--;
-      Queue(command_buffer, tile);
-      Queue(command_buffer, remove);
-      command_buffer->timestamp++;
+    else if (entity->id == ENTITY_ID::SLIME) {
+      if (!IsActing(entity) && IsToxic(entity->x, entity->y, level)) {
+        SetActionCommand dissolve(entity, Actions::FALLING);
+        command_buffer->timestamp--;
+        Queue(command_buffer, dissolve);
+        command_buffer->timestamp++;
+      }
     }
   }
 }

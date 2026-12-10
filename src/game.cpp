@@ -298,6 +298,9 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
+      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsToxic(entity->x + xDir, entity->y + yDir, level)){
+        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
+        }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         PlaySFX(SFX_ID::JUMP);
