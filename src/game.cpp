@@ -330,10 +330,10 @@ extern "C" {
         bool shapeChanged = false;
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, &shapeChanged);
 
-        if (shapeChanged && isSliding){
-          CancleQueue(gameplay->commandBuffer, level);
-          return QueueActionResult::MoveFailed;
-        }
+        // if (shapeChanged && isSliding){
+        //   CancleQueue(gameplay->commandBuffer, level);
+        //   return QueueActionResult::MoveFailed;
+        // }
         return QueueActionResult::Move;
       }
       else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
