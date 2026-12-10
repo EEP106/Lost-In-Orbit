@@ -308,6 +308,11 @@
                  "value":false
                 }, 
                 {
+                 "name":"toxic",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
                  "name":"walkable",
                  "type":"bool",
                  "value":false
