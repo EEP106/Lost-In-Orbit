@@ -3,6 +3,8 @@
 #include "levels.h"
 #include "command.h"
 
+enum class SlimeMovable {Undetermined, Movable, Blocked, Pushed};
+
 Entity* GetSlime(Entity** slimeBuffer, int slimeCount, int x, int y, int* slimeIndex = nullptr){
   for (int i = 0; i < slimeCount; i++){
     Entity* slime = slimeBuffer[i];
@@ -88,7 +90,37 @@ bool EntityHasMoveQueued(CommandBuffer* command, Entity* entity){
   return false;
 }
 
-void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* command, int xDir, int yDir){
+bool CheckShapeChanged(Entity** slimeBuffer, SlimeMovable* slimeMovableStates, int slimeCount){
+  for (int i = 0; i < slimeCount; i++){
+    if (slimeMovableStates[i] != SlimeMovable::Blocked) continue;
+    Entity* blockedSlime = slimeBuffer[i];
+
+    for (int j = 0; j < 4; j++){
+      Direction dir = (Direction)j;
+      int xPos, yPos;
+      XYFromDirection(dir, xPos, yPos);
+      xPos += blockedSlime->x;
+      yPos += blockedSlime->y;
+
+      int intoSlimeIndex;
+      Entity* intoSlime = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoSlimeIndex);
+      if (intoSlime == nullptr) continue;
+      if (!intoSlime->active) continue;
+
+      switch (slimeMovableStates[intoSlimeIndex]) {
+        case SlimeMovable::Undetermined:
+        case SlimeMovable::Blocked:
+          break;
+        case SlimeMovable::Movable:
+        case SlimeMovable::Pushed:
+          return true;
+      }
+    }
+  }
+  return false;
+}
+
+void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* command, int xDir, int yDir, bool* shapeChanged){
   int slimeCount = 0;
   for (int i = 0; i < level->entityCount; i++){
     Entity* entity = &level->entityBuffer[i];
@@ -96,7 +128,10 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
       slimeCount++;
     }
   }
-  if (slimeCount == 0) return;
+  if (slimeCount == 0) {    
+    if (shapeChanged != nullptr) *shapeChanged = false;
+    return;
+  }
   
   Entity** slimeBuffer = ALLOC_ARRAY(arena_scratch, Entity*, slimeCount);
   int index = 0;
@@ -108,7 +143,6 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
     }
   }
 
-  enum class SlimeMovable {Undetermined, Movable, Blocked, Pushed};
   SlimeMovable* slimeMovableStates = ALLOC_ARRAY(arena_scratch, SlimeMovable, slimeCount);
   for (int i = 0; i < slimeCount; i++) slimeMovableStates[i] = SlimeMovable::Undetermined;
 
@@ -178,7 +212,10 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
       Entity* intoEntity = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoEntityIndex);
       if (intoEntity == nullptr) continue;
       if (!intoEntity->active) continue;
-      if (slimeMovableStates[intoEntityIndex] != SlimeMovable::Undetermined) continue;
+      if (slimeMovableStates[intoEntityIndex] != SlimeMovable::Undetermined) {
+        if (shapeChanged != nullptr) *shapeChanged = true;
+        continue;
+      }
 
       slimeMovableStates[intoEntityIndex] = SlimeMovable::Movable;
     }
@@ -215,6 +252,12 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
             break;
         }
       }
+    }
+  }
+
+  if (shapeChanged != nullptr){
+    if (!*shapeChanged){
+      *shapeChanged = CheckShapeChanged(slimeBuffer, slimeMovableStates, slimeCount);
     }
   }
 

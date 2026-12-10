@@ -13,6 +13,11 @@
          "id":0,
          "properties":[
                 {
+                 "name":"slippery",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
                  "name":"solid",
                  "type":"bool",
                  "value":false

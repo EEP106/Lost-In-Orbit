@@ -50,6 +50,10 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
   "assets/levels/level_15.tmj",
+  "assets/levels/level_16.tmj",
+  "assets/levels/level_17.tmj",
+  "assets/levels/level_18.tmj",
+  "assets/levels/level_19.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -70,6 +74,10 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_13
   "", // level_14
   "", // level_15
+  "", // level_16
+  "", // level_17
+  "", // level_18
+  "", // level_19
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -279,7 +287,7 @@ extern "C" {
   }
   enum class QueueActionResult {Nothing, Move, MoveFailed};
   
-  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
+  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input, bool isSliding){
     Entity* entity = GetActiveEntity(gameplay);
 
     if (entity == nullptr) return QueueActionResult::Nothing;
@@ -301,7 +309,13 @@ extern "C" {
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         PlaySFX(SFX_ID::JUMP);
-        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
+        bool shapeChanged = false;
+        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, &shapeChanged);
+
+        if (shapeChanged && isSliding){
+          CancleQueue(gameplay->commandBuffer, level);
+          return QueueActionResult::MoveFailed;
+        }
         return QueueActionResult::Move;
       }
       else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
@@ -375,10 +389,10 @@ extern "C" {
     return !anyPartOnNotSlippery;
   }
 
-  void Move(Gameplay* gameplay, Memory::Arena* arena_scratch, Input* input, Position moveInput){    
+  void Move(Gameplay* gameplay, Memory::Arena* arena_scratch, Input* input, Position moveInput, bool isSliding){    
     LevelData* level = GetCurrentLevel(gameplay);
     CommandBuffer* commandBuffer = gameplay->commandBuffer;
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
+    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput, isSliding);
     
     switch (result) {
       case QueueActionResult::Nothing:
@@ -571,19 +585,22 @@ extern "C" {
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
       commandBuffer->timestamp--;
-
+      bool entitiesFalling = false;
       for (int i = 0; i < unsupportedCount; i++){
         Entity* entity = unsupportedEntities[i];
         SetActionCommand setAction(entity, Actions::FALLING);
         Push(commandBuffer, setAction, level);
+        entitiesFalling = true;
       }
       commandBuffer->timestamp++;
+      if (entitiesFalling) return;
+      
       MushroomOverToxic(level, commandBuffer);
 
       bool playerSlipping = GetPlayerSlipping(gameplay, arena_scratch);
       if (playerSlipping){
         commandBuffer->timestamp--; // so the next input is counted with the last one.
-        Move(gameplay, arena_scratch, input, input->currentMoveInput);
+        Move(gameplay, arena_scratch, input, input->currentMoveInput, true);
         return;
       }
       else{
@@ -613,7 +630,7 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    Move(gameplay, arena_scratch, input, moveInput);
+    Move(gameplay, arena_scratch, input, moveInput, false);
   }  
   
   void Update(GameData* data,float dt){

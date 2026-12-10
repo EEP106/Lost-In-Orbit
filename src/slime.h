@@ -5,6 +5,6 @@
 #include "levels.h"
 
 void GetConnectedSlimesTo(Entity* entity, LevelData* level, Memory::Arena* arena_scratch, Entity*** slimesConnected, int& connectedCount);
-void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* command, int xDir, int yDir);
+void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* command, int xDir, int yDir, bool* shapeChanged);
 bool TryShuffle(LevelData* level, CommandBuffer* command, int xDir, int yDir);
 Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scratch, LevelData* level);
