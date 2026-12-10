@@ -241,6 +241,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
       Entity* entity = &level->entityBuffer[i];
       if (!entity->active) continue;
       if (!HasBehaviour(entity, SUPPORTABLE)) continue;
+      if (entity->action == Actions::FALLING) continue;
       
       for (int d = 0; d < 4; d++){
         Direction dir = (Direction)d;

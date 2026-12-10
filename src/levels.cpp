@@ -262,7 +262,7 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
       if (!IsActing(entity) && IsToxic(entity->x, entity->y, level)) {
         SetActionCommand dissolve(entity, Actions::FALLING);
         command_buffer->timestamp--;
-        Queue(command_buffer, dissolve);
+        Push(command_buffer, dissolve, level);
         command_buffer->timestamp++;
       }
     }
