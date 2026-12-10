@@ -53,7 +53,7 @@ void RenderSprite_World(SpriteRenderInfo spriteRenderInfo, SDL_Renderer* rendere
 }
 
 static float FitToTile(const Sprite* sprite){
-  return (float)TILE_SIZE_PX_SCALED / (sprite->pixels_per_tile * UPSCALE_FACTOR);
+  return camera::TileSize() / (sprite->pixels_per_tile * UPSCALE_FACTOR);
 }
 
 void RenderTile(Sprite* tileset, int cell_id, LevelData* level, SDL_Renderer* renderer, const Camera* camera, float x, float y, float scale, float alpha){
@@ -63,8 +63,8 @@ void RenderTile(Sprite* tileset, int cell_id, LevelData* level, SDL_Renderer* re
 
 void RenderSprite_OnTile(SpriteRenderInfo spriteInfo, LevelData* level, SDL_Renderer* renderer, const Camera* camera, float x, float y, float scale, float alpha, bool flipped){
   camera::GridToWorld(&x, &y, level);
-  x += TILE_SIZE_PX_SCALED / 2.0;
-  y += TILE_SIZE_PX_SCALED / 2.0;
+  x += camera::TileSize() / 2.0f;
+  y += camera::TileSize() / 2.0f;
   RenderSprite_World(spriteInfo, renderer, camera, x, y, scale * FitToTile(spriteInfo.sprite), alpha, flipped);
 }
 
