@@ -90,6 +90,8 @@ static const int LEVEL_UPSCALES[] = {
   3, 3, 3, 3, 3,
   //11-15
   3, 3, 3, 3, 3,
+  //16-19
+  3, 3, 3, 3,
   //end and test
   3, 3,
 };
