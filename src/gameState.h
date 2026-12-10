@@ -35,6 +35,7 @@ struct Gameplay {
   bool paused;
   int pause_index;
   int previous_pause_button_index;
+  int pending_level = -1;
 };
 
 struct Transition {
@@ -43,6 +44,7 @@ struct Transition {
     FadeTo,
     FadeFrom
   };
+  bool level_warp = false;
   States state;
   float fade_time_elapsed;
   float fade_time_duration = 1;
