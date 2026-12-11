@@ -389,22 +389,23 @@ extern "C" {
   bool GetPlayerSlipping(Gameplay* gameplay, Memory::Arena* arena_scratch){
     LevelData* level = GetCurrentLevel(gameplay);
     Entity* player = GetActiveEntity(gameplay);
-    if (!IsSlippery(player->x, player->y, level)) return false;
+    return IsSlippery(player->x, player->y, level);
+    // if (!IsSlippery(player->x, player->y, level)) return false;
 
-    Entity** connectedSlimes = nullptr;
-    int connectedCount = 0;
-    GetConnectedSlimesTo(player, level, arena_scratch, &connectedSlimes, connectedCount);
+    // Entity** connectedSlimes = nullptr;
+    // int connectedCount = 0;
+    // GetConnectedSlimesTo(player, level, arena_scratch, &connectedSlimes, connectedCount);
 
-    bool anyPartOnNotSlippery = false;
-    for (int i = 0; i < connectedCount; i++){
-      Entity* slime = connectedSlimes[i];
-      if (IsWalkable(slime->x, slime->y, level) && !IsSlippery(slime->x, slime->y, level)){
-        anyPartOnNotSlippery = true;
-        break;
-      }
-    }
+    // bool anyPartOnNotSlippery = false;
+    // for (int i = 0; i < connectedCount; i++){
+    //   Entity* slime = connectedSlimes[i];
+    //   if (IsWalkable(slime->x, slime->y, level) && !IsSlippery(slime->x, slime->y, level)){
+    //     anyPartOnNotSlippery = true;
+    //     break;
+    //   }
+    // }
 
-    return !anyPartOnNotSlippery;
+    // return !anyPartOnNotSlippery;
   }
 
   void Move(Gameplay* gameplay, Memory::Arena* arena_scratch, Input* input, Position moveInput, bool isSliding){    
