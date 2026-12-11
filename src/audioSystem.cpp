@@ -120,6 +120,9 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
 
 void PlaySong(SONG_ID id){
   g_audioSystem->song_id = id;
+
+  printf("PlaySong(%d)\n", (int)id);
+
   if(g_audioSystem->song != nullptr){
     FMOD_Channel_Stop(g_audioSystem->song_channel);
     FMOD_Sound_Release(g_audioSystem->song);
@@ -237,6 +240,8 @@ void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume) {
 
 void playBackgroundSong() {
 
+  printf("playBackgroundSong called\n");
+
   int randomSong = randomZeroToTwo(rng);
 
   while (previousSong == randomSong) {
@@ -273,6 +278,12 @@ float randomLowPitch() {
 }
 
 void UpdateAudio(AudioSystem* audio){
+  static int counter = 0;
+
+  if(++counter % 300 == 0)
+  {
+    printf("Audio alive\n");
+  }
   if(g_audioSystem == nullptr || g_audioSystem != audio){
     g_audioSystem = audio;
   }
