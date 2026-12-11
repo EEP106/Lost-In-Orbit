@@ -65,7 +65,6 @@ void PressButton(Button *button, GameData *data){
     assert(false);
   case ButtonType::START_GAME:
     ChangeScene(data, SCENE_TYPES::GAME);
-      playBackgroundSong();
     break;
   case ButtonType::RESUME:
   case ButtonType::MAIN_MENU:

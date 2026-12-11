@@ -172,13 +172,14 @@ extern "C" {
       data->transition.fade_time_duration = 1;
       break;          
       case SCENE_TYPES::MAINMENU:
-        //playBackgroundSong();
+        PlaySong(SONG_ID::THEME);
       break;
       case SCENE_TYPES::GAME:{
         data->transition.fade_time_duration = 0.5f;
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
         StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+        playBackgroundSong();
         break;
       }
       case SCENE_TYPES::CREDITS:
@@ -709,13 +710,7 @@ extern "C" {
         gameplay->paused = !gameplay->paused;
         gameplay->pause_index = 0;
       }
-        if (Paused) {
-          Paused = false;
-          muffleSong(Paused);
-        } else {
-          Paused = true;
-          muffleSong(Paused);
-        }
+      muffleSong(gameplay->paused);
       if(gameplay->paused){ UpdatePauseMenu(data); }
       else if(!transition->level_warp){ 
         UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }
