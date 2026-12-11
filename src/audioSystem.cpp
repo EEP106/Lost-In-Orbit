@@ -8,6 +8,8 @@
 #include <cstdlib>
 #include <random>
 #include "leveleditor.h"
+// TODO: Change volume levels so the music & the SFX fit each other perfectly
+
 // TODO: Find out if there is a need for a slime disconnect/connect sound effect
 
 // TODO: Add better SFX when pressing menu buttons (OnHold)
@@ -42,7 +44,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_3,       "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING,          "assets/audio/sfx/TestFalling_6.wav"},
   {SFX_ID::MUSHROOM_SPLASH,  "assets/audio/sfx/SplashSound.wav"},
-  {SFX_ID::SLIME_CONNECT,    "assets/audio/sfx/slimeConnect.wav"}, // Unused
+  {SFX_ID::SLIME_CONNECT,    "assets/audio/sfx/slimeConnect.wav"},    // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
   {SFX_ID::SLIME_SHUFFLE,    "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL,             "assets/audio/sfx/Goal.wav"},
