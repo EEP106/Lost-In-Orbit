@@ -172,14 +172,13 @@ extern "C" {
       data->transition.fade_time_duration = 1;
       break;          
       case SCENE_TYPES::MAINMENU:
-      
+        //playBackgroundSong();
       break;
       case SCENE_TYPES::GAME:{
         data->transition.fade_time_duration = 0.5f;
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
         StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
-        playBackgroundSong();
         break;
       }
       case SCENE_TYPES::CREDITS:
@@ -476,6 +475,7 @@ extern "C" {
       if(goals_reached == level->goalCount && !are_entities_acting
         && gameplay->pending_level < 0
         && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
+        PlaySFX(SFX_ID::GOAL, 0,5);
         gameplay->pending_level = gameplay->currentLevelIndex + 1;
       return;
 }     
@@ -709,6 +709,13 @@ extern "C" {
         gameplay->paused = !gameplay->paused;
         gameplay->pause_index = 0;
       }
+        if (Paused) {
+          Paused = false;
+          muffleSong(Paused);
+        } else {
+          Paused = true;
+          muffleSong(Paused);
+        }
       if(gameplay->paused){ UpdatePauseMenu(data); }
       else if(!transition->level_warp){ 
         UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }
