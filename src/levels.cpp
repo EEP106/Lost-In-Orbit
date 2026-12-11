@@ -253,8 +253,8 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
         printf("Mushroom Over Toxic\n");
         RemoveCommand remove(entity);
         command_buffer->timestamp--;
-        Queue(command_buffer, tile);
-        Queue(command_buffer, remove);
+        Push(command_buffer, tile, level);
+        Push(command_buffer, remove, level);
         command_buffer->timestamp++;
       }
     }
