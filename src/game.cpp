@@ -477,6 +477,7 @@ extern "C" {
     bool playerFell = false;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
+      if (!entity->active) continue;
       if(entity->progress_01 >= 1){
         entity->x_prev = entity->x;
         entity->y_prev = entity->y;

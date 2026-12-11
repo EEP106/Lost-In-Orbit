@@ -228,6 +228,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
 
   for (int i = 0; i < level->entityCount; i++){
     Entity* entity = &level->entityBuffer[i];
+    if (!entity->active) continue;
     bool isWalkable = IsWalkable(entity->x, entity->y, level);
     supportedBuffer[i] = isWalkable;
   }
@@ -252,6 +253,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
         int connectedEntityIndex;
         Entity* connectedEntity = GetEntity(level, xPos, yPos, &connectedEntityIndex);
         if (connectedEntity == nullptr) continue;
+        if (!entity->active) continue;
         if (!HasBehaviour(connectedEntity, SUPPORTABLE)) continue;
         if (supportedBuffer[connectedEntityIndex]){
           supportedBuffer[i] = true;
@@ -267,6 +269,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
 
   for (int i = 0; i < level->entityCount; i++){
     if (!supportedBuffer[i]){
+      if (!level->entityBuffer[i].active) continue;
       entitiesSupported[unsupportedCount] = &level->entityBuffer[i];
       unsupportedCount++;
     }
