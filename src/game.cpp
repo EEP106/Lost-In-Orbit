@@ -55,6 +55,7 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_17.tmj",
   "assets/levels/level_18.tmj",
   "assets/levels/level_19.tmj",
+  "assets/levels/level_20.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -79,6 +80,7 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_17
   "", // level_18
   "", // level_19
+  "", // level_20
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -91,7 +93,7 @@ static const int LEVEL_UPSCALES[] = {
   //11-15
   3, 3, 3, 3, 3,
   //16-19
-  3, 3, 3, 3,
+  3, 3, 2, 2, 2,
   //end and test
   3, 3,
 };
