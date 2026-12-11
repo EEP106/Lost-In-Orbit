@@ -71,6 +71,18 @@ static const char* LEVEL_TEXTS[] = {
   "Test level", // level_Test
 };
 
+static const int LEVEL_UPSCALES[] = {
+  //1-5
+  3, 3, 3, 3, 3,
+  //6-10
+  3, 3, 3, 3, 3,
+  //11-15
+  3, 3, 3, 3, 3,
+  //end and test
+  3, 3,
+};
+static_assert(std::size(LEVEL_UPSCALES) == std::size(LEVEL_PATHS), "LEVEL_UPSCALES must match LEVEL_PATHS");
+
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
@@ -687,9 +699,9 @@ extern "C" {
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 120); // color of the outline (r,g,b,alpha)
     
-    const float size = TILE_SIZE_PX_SCALED;
+    const float size = camera::TileSize();
     const float gap = size * 0; // gap between the tile edge and the square
-    const float border = UPSCALE_FACTOR/2.5f; // border size based on upscale factor so the tickness is allways the same even at different zoom levels
+    const float border = (size / TILE_SIZE_PX_RAW) / 2.5f;
     
     const float inner = size - 2 * gap;   // side length of the square
     
@@ -724,9 +736,9 @@ extern "C" {
       DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
       break;
       case SCENE_TYPES::GAME:{
-
-        
-        
+        int idx = data->scenes.gameplay.currentLevelIndex;
+        int upscale = (idx >= 0 && idx < (int)std::size(LEVEL_UPSCALES)) ? LEVEL_UPSCALES[idx] : UPSCALE_FACTOR;
+        camera::SetTileSize((float)(TILE_SIZE_PX_RAW * upscale));
         Sprite* level_background = GetSprite(SPRITE_ID::Space_Test_Background, data->spriteBuffer);
         int w, h;
         SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
@@ -874,6 +886,7 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
       SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
       camera::SetScreenSize((float)w, (float)h);
       data->scenes.mainMenu.SetScreenSize((float)w, (float)h);
+      camera::SetTileSize(TILE_SIZE_PX_SCALED);
       SDL_SetRenderDrawColor(renderer, 120, 70, 120, 255);
       SDL_RenderClear(renderer);
       bool warped = false;

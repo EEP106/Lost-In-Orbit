@@ -4,18 +4,22 @@
 
 static float g_screen_w = SCREEN_WIDTH;
 static float g_screen_h = SCREEN_HEIGHT;
+static float g_tile_size = TILE_SIZE_PX_SCALED; 
 
 void camera::SetScreenSize(float w, float h){
   g_screen_w = w;
   g_screen_h = h;
 }
 
+void camera::SetTileSize(float px){ g_tile_size = px; }
+float camera::TileSize(){ return g_tile_size; }
+
 static float OriginX(const LevelData* lvl){
-  return floorf(g_screen_w / 2.0f - lvl->w * TILE_SIZE_PX_SCALED / 2.0f);
+  return floorf(g_screen_w / 2.0f - lvl->w * g_tile_size / 2.0f);
 }
 
 static float OriginY(const LevelData* lvl){
-  return floorf(g_screen_h / 2.0f - lvl->h * TILE_SIZE_PX_SCALED / 2.0f);
+  return floorf(g_screen_h / 2.0f - lvl->h * g_tile_size / 2.0f);
 }
 
 bool camera::GetIsPointInsideGrid(float x, float y, const LevelData* lvl){
@@ -26,11 +30,11 @@ bool camera::GetIsPointInsideGrid(float x, float y, const LevelData* lvl){
 }
 
 void camera::GridToWorld(float* x, float* y, const LevelData* lvl){
-  *x = *x * TILE_SIZE_PX_SCALED + OriginX(lvl);
-  *y = *y * TILE_SIZE_PX_SCALED + OriginY(lvl);
+  *x = *x * g_tile_size + OriginX(lvl);
+  *y = *y * g_tile_size + OriginY(lvl);
 }
 
 void camera::WorldToGrid(float x_world, float y_world, int* x, int* y, const LevelData* lvl){
-  *x = (int)floorf((x_world - OriginX(lvl)) / TILE_SIZE_PX_SCALED);
-  *y = (int)floorf((y_world - OriginY(lvl)) / TILE_SIZE_PX_SCALED);
+  *x = (int)floorf((x_world - OriginX(lvl)) / g_tile_size);
+  *y = (int)floorf((y_world - OriginY(lvl)) / g_tile_size);
 }
