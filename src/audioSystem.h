@@ -71,7 +71,7 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
-void PlayMushroomIntoLavaSFX(AudioSystem* audio, float Volume);
+void PlayMushroomIntoLavaSFX(AudioSystem* audio);
 float randomPitch();
 float randomLowPitch();
 void playBackgroundSong();

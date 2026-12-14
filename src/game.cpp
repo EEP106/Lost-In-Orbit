@@ -348,7 +348,7 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
-      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsToxic(entity->x + xDir, entity->y + yDir, level)){
+      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsLava(entity->x + xDir, entity->y + yDir, level)){
         return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
         }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
@@ -559,7 +559,7 @@ extern "C" {
     if (entityHasNoLongerActing){
       input->currentMoveInput = {0, 0};
 
-      MushroomOverToxic(level, commandBuffer);
+      MushroomOverLava(level, commandBuffer);
 
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);

@@ -3,6 +3,7 @@
 #include <vector>
 #include "levels.h"
 #include "arena.h"
+#include "audioSystem.h"
 #include "command.h"
 #include "Parsers/json.hpp"
 #include "common.h"
@@ -246,11 +247,12 @@ void MushroomOverLava(LevelData* level, CommandBuffer* command_buffer) {
     if (!entity->active) continue;
 
     if (entity->id == ENTITY_ID::MUSHROOM) {
-      if (IsToxic(entity->x, entity->y, level)) {
+      if (IsLava(entity->x, entity->y, level)) {
         uint16_t oldTile = GetCellID(level, entity->x, entity->y);
         TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
 
         printf("Mushroom Over Toxic\n");
+        // PlayMushroomIntoLavaSFX(g_audioSystem);
         RemoveCommand remove(entity);
         command_buffer->timestamp--;
         Push(command_buffer, tile, level);
@@ -259,7 +261,7 @@ void MushroomOverLava(LevelData* level, CommandBuffer* command_buffer) {
       }
     }
     else if (entity->id == ENTITY_ID::SLIME) {
-      if (!IsActing(entity) && IsToxic(entity->x, entity->y, level)) {
+      if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
         SetActionCommand dissolve(entity, Actions::FALLING);
         command_buffer->timestamp--;
         Push(command_buffer, dissolve, level);
