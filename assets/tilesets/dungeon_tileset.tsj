@@ -81,12 +81,12 @@
                 {
                  "name":"toxic",
                  "type":"bool",
-                 "value":true
+                 "value":false
                 }, 
                 {
                  "name":"walkable",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }]
         }, 
         {
