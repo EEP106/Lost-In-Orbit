@@ -45,6 +45,7 @@ struct AudioSystem{
 
   float fadeTime;
   float fadeDuration;
+  float musicDefaultVolume;
   FMOD_CHANNEL* musicChannel_1;
   FMOD_CHANNEL* musicChannel_2;
   FMOD_CHANNEL* currentChannel;
@@ -58,6 +59,7 @@ struct AudioSystem{
   SONG_ID song_id;
   FMOD_SOUND* song;
   FMOD_CHANNEL* song_channel;
+
 };
 
 // global promise
@@ -76,6 +78,7 @@ float randomLowPitch();
 void playBackgroundSong();
 void muffleSong(bool paused);
 bool muteSong(bool muted);
+void setDefaultMusicVolume(FMOD_CHANNEL* channel);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

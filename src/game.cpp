@@ -476,7 +476,6 @@ extern "C" {
       if(goals_reached == level->goalCount && !are_entities_acting
         && gameplay->pending_level < 0
         && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
-        PlaySFX(SFX_ID::GOAL, 0,5);
         PlaySFX(SFX_ID::GOAL);
         gameplay->pending_level = gameplay->currentLevelIndex + 1;
       return;

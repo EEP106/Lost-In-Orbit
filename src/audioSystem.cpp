@@ -72,6 +72,8 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
 
   g_audioSystem = audio;
 
+  g_audioSystem->musicDefaultVolume = 1.0f;
+
   audio->initialized = true;
 }
 
@@ -97,7 +99,7 @@ void IsMutedCheckBeforePlaying() {
   if(IsMuted) {
     FMOD_Channel_SetVolume(g_audioSystem->currentChannel,0.0f);
   } else {
-    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0f);
+    setDefaultMusicVolume(g_audioSystem->currentChannel);
   }
 }
 
@@ -309,14 +311,19 @@ void muffleSong(bool paused) {
   if (paused && !IsMuted) {
     FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 0.25);
   } else if (!paused && !IsMuted) {
-    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0);
+    printf("muffleSong called to return default value\n");
+    printf(
+    "Default volume = %f\n",
+    g_audioSystem->musicDefaultVolume
+      );
+    setDefaultMusicVolume(g_audioSystem->currentChannel);
   }
 }
 
 bool muteSong(bool muted) {
   // Checks if the song is currently muted or not.
   if (muted) {
-    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 1.0f);
+    setDefaultMusicVolume(g_audioSystem->currentChannel);
     IsMuted = false;
     return false;
   } else if (!muted) {
@@ -325,6 +332,14 @@ bool muteSong(bool muted) {
     return true;
   }
   return false;
+}
+
+void setDefaultMusicVolume(FMOD_CHANNEL* channel) {
+
+  if (channel == nullptr) {
+    return;
+  }
+  FMOD_Channel_SetVolume(channel, g_audioSystem->musicDefaultVolume);
 }
 
 namespace AssetManagement{
