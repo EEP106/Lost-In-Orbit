@@ -42,14 +42,14 @@
         }, 
         {
          "id":2,
-         "image":"..\/sprites\/Mushroom.png",
+         "image":"..\/sprites\/Lava_Creature.png",
          "imageheight":512,
          "imagewidth":512,
          "properties":[
                 {
                  "name":"entity_name",
                  "type":"string",
-                 "value":"Mushroom"
+                 "value":"Lava_Creature"
                 }]
         }, 
         {

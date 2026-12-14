@@ -227,30 +227,30 @@ bool IsSolid(int x, int y, LevelData* level){
   return false;
 }
 
-bool IsToxic(int x, int y, LevelData* level) {
+bool IsLava(int x, int y, LevelData* level) {
   if(x < 0 || y < 0 || x >= level->w || y >= level->h) return false;
   int i = y * level->w + x;
 
-  if (level->tileset->toxicBuffer[level->cells[i]]) return true;
+  if (level->tileset->lavaBuffer[level->cells[i]]) return true;
 
   if (level->overlay_cells != nullptr && level->overlay_cells[i] != 0) {
-    if (level->tileset->toxicBuffer[level->overlay_cells[i] - 1]) return true;
+    if (level->tileset->lavaBuffer[level->overlay_cells[i] - 1]) return true;
   }
   return false;
 }
 
-void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
+void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
 
   for (int i = 0; i < level->entityCount; i++) {
     Entity* entity = &level->entityBuffer[i];
     if (!entity->active) continue;
 
-    if (entity->id == ENTITY_ID::MUSHROOM) {
-      if (IsToxic(entity->x, entity->y, level)) {
+    if (entity->id == ENTITY_ID::LAVACREATURE) {
+      if (IsLava(entity->x, entity->y, level)) {
         uint16_t oldTile = GetCellID(level, entity->x, entity->y);
         TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
 
-        printf("Mushroom Over Toxic\n");
+        printf("Lava Creature Over Lava\n");
         RemoveCommand remove(entity);
         command_buffer->timestamp--;
         Push(command_buffer, tile, level);
@@ -259,7 +259,7 @@ void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
       }
     }
     else if (entity->id == ENTITY_ID::SLIME) {
-      if (!IsActing(entity) && IsToxic(entity->x, entity->y, level)) {
+      if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
         SetActionCommand dissolve(entity, Actions::FALLING);
         command_buffer->timestamp--;
         Push(command_buffer, dissolve, level);

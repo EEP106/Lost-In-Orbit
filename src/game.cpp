@@ -137,7 +137,7 @@ extern "C" {
     SDL_SetWindowIcon(window, icon);
     SDL_DestroySurface(icon);
   }
-    data->editor_data.editor.object_to_place_id = ENTITY_ID::MUSHROOM;
+    data->editor_data.editor.object_to_place_id = ENTITY_ID::LAVACREATURE;
     *data->ticks_total = 0;
     DEV::Initialize(window, renderer);
     InitializeAudioSystem(&data->audio, data->arena_main);
@@ -334,7 +334,7 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
-      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsToxic(entity->x + xDir, entity->y + yDir, level)){
+      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsLava(entity->x + xDir, entity->y + yDir, level)){
         return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
         }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
@@ -537,7 +537,7 @@ extern "C" {
     if (entityHasNoLongerActing){
       input->currentMoveInput = {0, 0};
 
-      MushroomOverToxic(level, commandBuffer);
+      LavaCreatureOverLava(level, commandBuffer);
       
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);

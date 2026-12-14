@@ -14,7 +14,7 @@ enum Behaviour : uint32_t {
   CAN_ROTATE = 1 << 3,
   // 1 << 4 not taken
   IS_PUSHING = 1 << 5,
-  ONTO_TOXIC = 1 << 6,
+  ONTO_LAVA = 1 << 6,
   SUPPORTABLE = 1 << 7,
 };
 
@@ -64,7 +64,7 @@ inline void XYFromDirection(Direction dir, int& xDir, int& yDir){
 
 enum class ENTITY_ID : uint8_t {
   PLAYER = 0,
-  MUSHROOM = 2,
+  LAVACREATURE = 2,
   TEST_ENTITY = 3,
   SLIME = 4,
 };

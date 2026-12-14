@@ -160,7 +160,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     }
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
 
-    bool melting = entity->id == ENTITY_ID::SLIME && entity->action == Actions::FALLING && IsToxic(entity->x, entity->y, lvl);
+    bool melting = entity->id == ENTITY_ID::SLIME && entity->action == Actions::FALLING && IsLava(entity->x, entity->y, lvl);
     if(melting){
       Sprite* melt = GetSprite(SPRITE_ID::Slime_Melt, data->spriteBuffer);
       int count = GetSpriteCount(melt);
