@@ -19,7 +19,7 @@ struct GoalTileDef{
 static const GoalTileDef GOAL_TILES[] = {
   {0, 1},
   {1, 4},
-  {5, 4},
+  {6, 4},
 };
 
 static bool IsGoalTile(int local_id){
