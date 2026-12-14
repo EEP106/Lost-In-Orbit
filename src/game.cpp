@@ -234,14 +234,12 @@ extern "C" {
     switch(button->type){
       case ButtonType::RESUME:
       data->scenes.gameplay.paused = false;
-        Paused = false;
-        muffleSong(Paused);
+        muffleSong(data->scenes.gameplay.paused);
       break;
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
-        Paused = false;
-        muffleSong(Paused);
+        muffleSong(data->scenes.gameplay.paused);
         PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::QUIT:
@@ -697,7 +695,7 @@ extern "C" {
       break;
       case SCENE_TYPES::MAINMENU:
       UpdateMenu(data);
-        muffleSong(Paused);
+        // muffleSong(Paused); Not sure this is even needed. Will keep here just in case.
         Paused = false;
       break;
       case SCENE_TYPES::GAME:
@@ -709,9 +707,9 @@ extern "C" {
   }
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE) && !transition->level_warp){
         gameplay->paused = !gameplay->paused;
+        muffleSong(gameplay->paused);
         gameplay->pause_index = 0;
       }
-      muffleSong(gameplay->paused);
       if(gameplay->paused){ UpdatePauseMenu(data); }
       else if(!transition->level_warp){ 
         UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }

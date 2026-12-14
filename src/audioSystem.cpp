@@ -34,7 +34,7 @@ std::uniform_int_distribution<int> randomZeroToTwo(0, 2);
 static int randomSFX_3 = 0;
 static int previousSong = randomZeroToTwo(rng);
 static FMOD_BOOL isPlaying = false;
-// Don't actually need this here and can just use g_audioSystem->IsMuted but it still works for now
+// Don't actually need this here and can just use g_audioSystem->IsMuted, but it still works for now
 static bool IsMuted = false;
 
 static const SoundDataEntry all_sound_data[] = {
@@ -72,7 +72,9 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
 
   g_audioSystem = audio;
 
-  g_audioSystem->musicDefaultVolume = 1.0f;
+  // DEFAULT VOLUME FOR MUSIC HERE!!!
+  g_audioSystem->musicDefaultVolume = 0.5f;
+  g_audioSystem->fadeLength = 48000 * 4;
 
   audio->initialized = true;
 }
@@ -175,7 +177,6 @@ void PlaySong(SONG_ID id){
 
     // How long the fade length is (48000 * amount of seconds)
     // VERY IMPORTANT TO USE/DECIDE LATER HOW LONG THE FADE SHOULD BE
-    unsigned long long fadeLength = 48000 * 4;
     unsigned long long dspClock;
 
     if (fromMusicChannel == nullptr) {
@@ -186,10 +187,10 @@ void PlaySong(SONG_ID id){
 
     // Both the fade in and fade out happens at the same time
     FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock,1.0f);
-    FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock + fadeLength,0.0f);
+    FMOD_Channel_AddFadePoint(fromMusicChannel,dspClock + g_audioSystem->fadeLength,0.0f);
 
     FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock,0.0f);
-    FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock + fadeLength,1.0f);
+    FMOD_Channel_AddFadePoint(*toMusicChannel,dspClock + g_audioSystem->fadeLength,1.0f);
 
   } else {
     // This is used for both the Beginning theme song, the slideshow intro and the ending. It cuts of without a fadePoint
@@ -253,6 +254,7 @@ void playBackgroundSong() {
   }
 
   previousSong = randomSong;
+  assert(randomSong > -1 && randomSong < 3 && "randomSong is out of range");
   switch (randomSong) {
     case 0:
       PlaySong(SONG_ID::BACKGROUND_1);
@@ -264,8 +266,6 @@ void playBackgroundSong() {
       PlaySong(SONG_ID::BACKGROUND_3);
       break;
     default:
-      printf("Default song is selected. Needs to be checked and fixed ");
-      PlaySong(SONG_ID::BACKGROUND_1);
       break;
   }
 
@@ -282,12 +282,7 @@ float randomLowPitch() {
 }
 
 void UpdateAudio(AudioSystem* audio){
-  static int counter = 0;
 
-  if(++counter % 300 == 0)
-  {
-    printf("Audio alive\n");
-  }
   if(g_audioSystem == nullptr || g_audioSystem != audio){
     g_audioSystem = audio;
   }
@@ -312,10 +307,6 @@ void muffleSong(bool paused) {
     FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 0.25);
   } else if (!paused && !IsMuted) {
     printf("muffleSong called to return default value\n");
-    printf(
-    "Default volume = %f\n",
-    g_audioSystem->musicDefaultVolume
-      );
     setDefaultMusicVolume(g_audioSystem->currentChannel);
   }
 }

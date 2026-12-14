@@ -43,8 +43,7 @@ struct AudioSystem{
   bool initialized;
   void* fmod_memory;
 
-  float fadeTime;
-  float fadeDuration;
+  unsigned long long fadeLength;
   float musicDefaultVolume;
   FMOD_CHANNEL* musicChannel_1;
   FMOD_CHANNEL* musicChannel_2;
