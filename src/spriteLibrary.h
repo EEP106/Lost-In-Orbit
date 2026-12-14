@@ -31,6 +31,7 @@ enum class SPRITE_ID{
   Button_Start,
   Button_Resume,
   Button_Main_Menu,
+  Button_Level_Select,
   Button_Quit,
   Game_Logo,
   Speed_Up,

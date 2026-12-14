@@ -11,7 +11,8 @@ enum class ButtonType {
   START_GAME,
   QUIT,
   RESUME,
-  MAIN_MENU
+  MAIN_MENU,
+  LEVEL_SELECT
 };
 
 struct Button {
