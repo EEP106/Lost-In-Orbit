@@ -334,6 +334,9 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
+      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsToxic(entity->x + xDir, entity->y + yDir, level)){
+        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
+        }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         PlaySFX(SFX_ID::JUMP);
@@ -533,6 +536,8 @@ extern "C" {
 
     if (entityHasNoLongerActing){
       input->currentMoveInput = {0, 0};
+
+      MushroomOverToxic(level, commandBuffer);
       
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
@@ -545,7 +550,6 @@ extern "C" {
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
-      MushroomOverToxic(level, commandBuffer);
       return; // Since the rest of the script could depend on entities not acting.
     }
     
