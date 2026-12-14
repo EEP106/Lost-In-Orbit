@@ -34,8 +34,8 @@ void SetupButton(Button* button, ButtonType type, Sprite* spriteBuffer, SDL_FRec
   case ButtonType::MAIN_MENU:
     button->sprite = GetSprite(SPRITE_ID::Button_Main_Menu, spriteBuffer);
     break;
-  case ButtonType::LEVEL_SELECT:
-    button->sprite = GetSprite(SPRITE_ID::Button_Level_Select, spriteBuffer);
+  case ButtonType::MAP:
+    button->sprite = GetSprite(SPRITE_ID::Button_Map, spriteBuffer);
   break;
   default:
     button->sprite = GetSprite(SPRITE_ID::Fallback, spriteBuffer);
@@ -70,7 +70,7 @@ void PressButton(Button *button, GameData *data){
     break;
   case ButtonType::RESUME:
   case ButtonType::MAIN_MENU:
-  case ButtonType::LEVEL_SELECT:
+  case ButtonType::MAP:
     ChangeScene(data, SCENE_TYPES::LEVELSELECT);
   break;
   case ButtonType::QUIT:

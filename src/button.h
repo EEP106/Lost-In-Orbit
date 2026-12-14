@@ -12,7 +12,7 @@ enum class ButtonType {
   QUIT,
   RESUME,
   MAIN_MENU,
-  LEVEL_SELECT
+  MAP
 };
 
 struct Button {
