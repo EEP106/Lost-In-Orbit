@@ -48,6 +48,7 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_10.tmj", 
   "assets/levels/level_11.tmj",
   "assets/levels/level_12.tmj",
+  "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
   "assets/levels/level_15.tmj",
   "assets/levels/level_end.tmj",
@@ -55,18 +56,19 @@ static const char* LEVEL_PATHS[] = {
 };
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
-  "", // level_01
+  "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
   "", // level_03
   "", // level_03
-  "", // level_04
+  "Z to undo, R to reset. ", // level_04
   "", // level_05
   "", // level_06
-  "", // level_07
+  "Use the enviroment to move inside the slime", // level_07
   "", // level_08
   "", // level_09
-  "", // level_10
+  "Use the enviroment to shape yourself", // level_10
   "", // level_11
   "", // level_12
+  "", // level_13
   "", // level_14
   "", // level_15
   "THANK YOU FOR PLAYING!", // level_end
@@ -79,7 +81,7 @@ static const int LEVEL_UPSCALES[] = {
   //6-10
   3, 3, 3, 3, 3,
   //11-15
-  3, 3, 3, 3,
+  3, 3, 3, 3, 3,
   //end and test
   3, 3,
 };
@@ -312,9 +314,6 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
-      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsToxic(entity->x + xDir, entity->y + yDir, level)){
-        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
-        }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         PlaySFX(SFX_ID::JUMP);
@@ -514,8 +513,6 @@ extern "C" {
 
     if (entityHasNoLongerActing){
       input->currentMoveInput = {0, 0};
-
-      MushroomOverToxic(level, commandBuffer);
       
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
@@ -528,6 +525,7 @@ extern "C" {
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
+      MushroomOverToxic(level, commandBuffer);
       return; // Since the rest of the script could depend on entities not acting.
     }
     
