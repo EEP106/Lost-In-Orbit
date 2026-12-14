@@ -54,6 +54,14 @@ static const char* LEVEL_PATHS[] = {
   "assets/levels/level_13.tmj",
   "assets/levels/level_14.tmj",
   "assets/levels/level_15.tmj",
+  "assets/levels/Lava_level_01.tmj",
+  "assets/levels/Lava_level_02.tmj",
+  "assets/levels/Lava_level_03.tmj",
+  "assets/levels/Lava_level_04.tmj",
+  "assets/levels/Lava_level_05.tmj",
+  "assets/levels/Lava_level_06.tmj",
+  "assets/levels/Lava_level_07.tmj",
+  "assets/levels/Lava_level_08.tmj",
   "assets/levels/level_end.tmj",
   "assets/levels/level_Test.tmj",
 };
@@ -74,6 +82,14 @@ static const char* LEVEL_TEXTS[] = {
   "", // level_13
   "", // level_14
   "", // level_15
+  "", // lava_level_01
+  "", // lava_level_02
+  "", // lava_level_03
+  "", // lava_level_04
+  "", // lava_level_05
+  "", // lava_level_06
+  "", // lava_level_07
+  "", // lava_level_08
   "THANK YOU FOR PLAYING!", // level_end
   "Test level", // level_Test
 };
@@ -85,6 +101,10 @@ static const int LEVEL_UPSCALES[] = {
   3, 3, 3, 3, 3,
   //11-15
   3, 3, 3, 3, 3,
+  //16-20
+  3, 3, 3, 3, 3,
+  //21-25
+  3, 3, 3,
   //end and test
   3, 3,
 };
@@ -328,6 +348,9 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
+      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsToxic(entity->x + xDir, entity->y + yDir, level)){
+        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
+        }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         // PlaySFX(SFX_ID::JUMP);
@@ -535,7 +558,9 @@ extern "C" {
 
     if (entityHasNoLongerActing){
       input->currentMoveInput = {0, 0};
-      
+
+      MushroomOverToxic(level, commandBuffer);
+
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
@@ -914,6 +939,7 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
       SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
       camera::SetScreenSize((float)w, (float)h);
       data->scenes.mainMenu.SetScreenSize((float)w, (float)h);
+      camera::SetTileSize(TILE_SIZE_PX_SCALED);
       SDL_SetRenderDrawColor(renderer, 120, 70, 120, 255);
       SDL_RenderClear(renderer);
       bool warped = false;
