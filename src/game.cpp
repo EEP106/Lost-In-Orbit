@@ -330,7 +330,7 @@ extern "C" {
       if(moved){
         PlaySFX(SFX_ID::JUMP);
         bool shapeChanged = false;
-        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, &shapeChanged);
+        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, entity);
 
         // if (shapeChanged && isSliding){
         //   CancleQueue(gameplay->commandBuffer, level);
@@ -434,6 +434,66 @@ extern "C" {
         active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
       }
       break;}
+    }
+  }
+
+  void CheckSliding(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, int xDir, int yDir, Entity* player, bool& isSliding){    
+    if (IsSlippery(player->x, player->y, level) && !IsSolid(player->x + xDir, player->y + yDir, level)){
+      MoveCommand move(player, xDir, yDir);
+      Queue(commandBuffer, move);
+    }
+    
+    // TODO: Move player
+    int slimeGroupCount = 0;
+    int* slimeGroupSizes = ALLOC_ARRAY(arena_scratch, int, level->entityCount)
+    Entity*** slimeGroups = ALLOC_ARRAY(arena_scratch, Entity**, level->entityCount);      
+
+    // Create groups
+    for (int i = 0; i < level->entityCount; i++){
+      Entity* entity = &level->entityBuffer[i];
+      if (!entity->active) continue;
+      if (entity->id != ENTITY_ID::SLIME) continue;
+
+      bool isInGroup = false;
+      for (int j = 0; j < slimeGroupCount && !isInGroup; j++){
+        for (int k = 0; k < slimeGroupSizes[j]; k++){
+          if (slimeGroups[j][k] != entity) continue; 
+          isInGroup = true;
+          break;
+        }
+      }
+      if (isInGroup) continue;
+
+      GetConnectedSlimesTo(entity, level, arena_scratch, &slimeGroups[slimeGroupCount], slimeGroupSizes[slimeGroupCount]);
+      slimeGroups[slimeGroupCount][slimeGroupSizes[slimeGroupCount]] = entity;
+      slimeGroupSizes[slimeGroupCount]++;
+      slimeGroupCount++;
+    }
+
+    bool* slimeGroupHasGrip = ALLOC_ARRAY(arena_scratch, bool, slimeGroupCount);
+    for (int i = 0; i < slimeGroupCount; i++) slimeGroupHasGrip[i] = false;
+
+    // Find witch groups have grip
+    for (int i = 0; i < slimeGroupCount && !slimeGroupHasGrip[i]; i++){
+      Entity** slimeGroup = slimeGroups[i];
+      int groupSize = slimeGroupSizes[i];
+      for (int j = 0; j < groupSize; j++){
+        Entity* entity = slimeGroup[j];
+        if (IsSlippery(entity->x, entity->y, level)) continue;
+        slimeGroupHasGrip[i] = true;
+        break;
+      }
+    }
+
+    // Move only the groups that dont have grip
+    int commandBufferIndexPreSlide = commandBuffer->index;
+    for (int i = 0; i < slimeGroupCount && !slimeGroupHasGrip[i]; i++){
+      if (slimeGroupHasGrip[i]) continue;
+      Entity** slimeGroup = slimeGroups[i];
+      int groupSize = slimeGroupSizes[i];
+  
+      MoveSlime(arena_scratch, level, commandBuffer, xDir, yDir, slimeGroup, groupSize);
+      isSliding = true;
     }
   }
 
@@ -618,16 +678,21 @@ extern "C" {
       
       MushroomOverToxic(level, commandBuffer);
 
-      bool playerSlipping = GetPlayerSlipping(gameplay, arena_scratch);
-      if (playerSlipping){
-        commandBuffer->timestamp--; // so the next input is counted with the last one.
-        Move(gameplay, arena_scratch, input, input->currentMoveInput, true);
+      bool isSliding = false;
+      if (input->currentMoveInput.x != 0 ||
+          input->currentMoveInput.y != 0){
+        int xDir = input->currentMoveInput.x;
+        int yDir = input->currentMoveInput.y;
+        CheckSliding(arena_scratch, level, commandBuffer, xDir, yDir, GetActiveEntity(gameplay), isSliding);
+      }
+      if (isSliding){
+        Flush(commandBuffer, level);
         return;
       }
       else{
         input->currentMoveInput = {0, 0};
       }
-      
+            
       return; // Since the rest of the script could depend on entities not acting.
     }
     

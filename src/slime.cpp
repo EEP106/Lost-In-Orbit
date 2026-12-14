@@ -1,3 +1,4 @@
+#include "slime.h"
 #include "arena.h"
 #include "entity.h"
 #include "levels.h"
@@ -90,47 +91,13 @@ bool EntityHasMoveQueued(CommandBuffer* command, Entity* entity){
   return false;
 }
 
-bool CheckShapeChanged(Entity** slimeBuffer, SlimeMovable* slimeMovableStates, int slimeCount){
-  for (int i = 0; i < slimeCount; i++){
-    if (slimeMovableStates[i] != SlimeMovable::Blocked) continue;
-    Entity* blockedSlime = slimeBuffer[i];
-
-    for (int j = 0; j < 4; j++){
-      Direction dir = (Direction)j;
-      int xPos, yPos;
-      XYFromDirection(dir, xPos, yPos);
-      xPos += blockedSlime->x;
-      yPos += blockedSlime->y;
-
-      int intoSlimeIndex;
-      Entity* intoSlime = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoSlimeIndex);
-      if (intoSlime == nullptr) continue;
-      if (!intoSlime->active) continue;
-
-      switch (slimeMovableStates[intoSlimeIndex]) {
-        case SlimeMovable::Undetermined:
-        case SlimeMovable::Blocked:
-          break;
-        case SlimeMovable::Movable:
-        case SlimeMovable::Pushed:
-          return true;
-      }
-    }
-  }
-  return false;
-}
-
-void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* command, int xDir, int yDir, bool* shapeChanged){
+void MoveSlime(Memory::Arena *arena_scratch, LevelData *level, CommandBuffer *command, int xDir, int yDir, Entity* source){
   int slimeCount = 0;
   for (int i = 0; i < level->entityCount; i++){
     Entity* entity = &level->entityBuffer[i];
     if (entity->active && entity->id == ENTITY_ID::SLIME){
       slimeCount++;
     }
-  }
-  if (slimeCount == 0) {    
-    if (shapeChanged != nullptr) *shapeChanged = false;
-    return;
   }
   
   Entity** slimeBuffer = ALLOC_ARRAY(arena_scratch, Entity*, slimeCount);
@@ -143,6 +110,10 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
     }
   }
 
+  MoveSlime(arena_scratch, level, command, xDir, yDir, slimeBuffer, slimeCount, source);
+}
+
+void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* command, int xDir, int yDir, Entity** slimeBuffer, int slimeCount, Entity* source){
   SlimeMovable* slimeMovableStates = ALLOC_ARRAY(arena_scratch, SlimeMovable, slimeCount);
   for (int i = 0; i < slimeCount; i++) slimeMovableStates[i] = SlimeMovable::Undetermined;
 
@@ -195,70 +166,69 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
     }
   }
 
-  // Seed movable from player
-  for (int i = 0; i < level->entityCount; i++){
-    Entity* player = &level->entityBuffer[i];
-    if (!player->active) continue;
-    if (player->id != ENTITY_ID::PLAYER) continue;
-
-    for (int j = 0; j < 4; j++){
-      Direction dir = (Direction)j;
-      int xPos, yPos;
-      XYFromDirection(dir, xPos, yPos);
-      xPos += player->x;
-      yPos += player->y;
-
-      int intoEntityIndex;
-      Entity* intoEntity = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoEntityIndex);
-      if (intoEntity == nullptr) continue;
-      if (!intoEntity->active) continue;
-      auto intoState = slimeMovableStates[intoEntityIndex];
-      if (intoState != SlimeMovable::Undetermined) {
-        if (shapeChanged != nullptr && intoState == SlimeMovable::Blocked) *shapeChanged = true;
-        continue;
-      }
-
-      slimeMovableStates[intoEntityIndex] = SlimeMovable::Movable;
-    }
-  }
-
-  // Propagate movable to adjacent and not blocked.
-  propagating = true;
-  while (propagating){
-    propagating = false;
+  if (source == nullptr){
+    // Make every slime that can move move
     for (int i = 0; i < slimeCount; i++){
       if (slimeMovableStates[i] != SlimeMovable::Undetermined) continue;
-      Entity* slime = slimeBuffer[i];
+      slimeMovableStates[i] = SlimeMovable::Movable;      
+    }
+  }
+  else {
+    // Seed movable from source
+    for (int i = 0; i < level->entityCount; i++){
 
       for (int j = 0; j < 4; j++){
         Direction dir = (Direction)j;
         int xPos, yPos;
         XYFromDirection(dir, xPos, yPos);
-        xPos += slime->x;
-        yPos += slime->y;
+        xPos += source->x;
+        yPos += source->y;
 
         int intoEntityIndex;
         Entity* intoEntity = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoEntityIndex);
         if (intoEntity == nullptr) continue;
         if (!intoEntity->active) continue;
-
-        switch (slimeMovableStates[intoEntityIndex]) {
-          case SlimeMovable::Undetermined:
-          case SlimeMovable::Blocked:
-            break;
-          case SlimeMovable::Movable:
-          case SlimeMovable::Pushed:
-            slimeMovableStates[i] = SlimeMovable::Movable;
-            propagating = true;
-            break;
+        auto intoState = slimeMovableStates[intoEntityIndex];
+        if (intoState != SlimeMovable::Undetermined) {
+          continue;
         }
+
+        slimeMovableStates[intoEntityIndex] = SlimeMovable::Movable;
       }
     }
-  }
 
-  if (shapeChanged != nullptr){
-    if (!*shapeChanged){
-      *shapeChanged = CheckShapeChanged(slimeBuffer, slimeMovableStates, slimeCount);
+    // Propagate movable to adjacent and not blocked.
+    propagating = true;
+    while (propagating){
+      propagating = false;
+      for (int i = 0; i < slimeCount; i++){
+        if (slimeMovableStates[i] != SlimeMovable::Undetermined) continue;
+        Entity* slime = slimeBuffer[i];
+
+        for (int j = 0; j < 4; j++){
+          Direction dir = (Direction)j;
+          int xPos, yPos;
+          XYFromDirection(dir, xPos, yPos);
+          xPos += slime->x;
+          yPos += slime->y;
+
+          int intoEntityIndex;
+          Entity* intoEntity = GetSlime(slimeBuffer, slimeCount, xPos, yPos, &intoEntityIndex);
+          if (intoEntity == nullptr) continue;
+          if (!intoEntity->active) continue;
+
+          switch (slimeMovableStates[intoEntityIndex]) {
+            case SlimeMovable::Undetermined:
+            case SlimeMovable::Blocked:
+              break;
+            case SlimeMovable::Movable:
+            case SlimeMovable::Pushed:
+              slimeMovableStates[i] = SlimeMovable::Movable;
+              propagating = true;
+              break;
+          }
+        }
+      }
     }
   }
 
