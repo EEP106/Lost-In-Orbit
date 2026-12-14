@@ -23,11 +23,11 @@ void main(){
   d.x *= aspect;
   float r = length(d);
 
-  float falloff = 1.0 - smoothstep(0.0, 0.3, r);
-  float angle = progress * progress * 7.0 * falloff; //float is size of warp effect
+  float falloff = 1.0 - smoothstep(0.1, 0.35, r);
+  float angle = progress * progress * 1.5 * falloff; //float is size of warp effect
   float s = sin(angle), co = cos(angle);
   vec2 rd = vec2(co * d.x - s * d.y, s * d.x + co * d.y);
-  rd *= 1.0 + progress * 3.0 * falloff;
+  rd *= 1.0 + progress * 1.0 * falloff;
   rd.x /= aspect;
 
   vec2 uv = c + rd;
@@ -35,7 +35,7 @@ void main(){
 
   // growing portal disc that swallows the screen
   float radius = progress * 0.12; //disc radius
-  float edge = smoothstep(radius - 0.02, radius + 0.02, r); //edge radius
+  float edge = smoothstep(radius - 0.02, radius + 0.01, r); //edge radius
   float ring = smoothstep(radius - 0.04, radius - 0.02, r) * (1.0 - edge);
   vec3 portal_col = vec3(0.176, 0.922, 0.286); //inner disc color
   col = mix(portal_col, col, edge);
