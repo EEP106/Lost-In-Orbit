@@ -17,4 +17,4 @@ void RenderSprite_World(SpriteRenderInfo spriteInfo, SDL_Renderer* renderer, con
 void RenderSprite_OnTile(SpriteRenderInfo spriteInfo, LevelData* level, SDL_Renderer* renderer, const Camera* camera, float x, float y, float scale = 1, float alpha = 1, bool flipped = false);
 void RenderButton(Button* button, bool is_selected, SDL_Renderer* renderer);
 void RenderButton_Dynamic(Button* button, bool is_selected, SDL_Renderer* renderer);
-void RenderText(FontAtlas* atlas, const char* text, SDL_Renderer* renderer, Camera* camera, const float x, const float y, Alignment alignment);
+void RenderText(FontAtlas* atlas, const char* text, SDL_Renderer* renderer, Camera* camera, const float x, const float y, Alignment mode, float scale = 1.0f);
