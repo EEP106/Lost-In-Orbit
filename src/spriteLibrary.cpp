@@ -40,6 +40,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Button_Start, "assets/sprites/button_Start.png", 0, 0, 1, 2},
   {SPRITE_ID::Button_Resume, "assets/sprites/Button_Resume.png", 0, 0, 1, 2},
   {SPRITE_ID::Button_Main_Menu, "assets/sprites/Button_Main_Menu.png", 0, 0, 1, 2},
+  {SPRITE_ID::Button_Map, "assets/sprites/Button_Map.png", 0, 0, 1, 2},
   {SPRITE_ID::Button_Quit, "assets/sprites/Button_Quit.png", 0, 0, 1, 2},
   {SPRITE_ID::Game_Logo, "assets/sprites/Game_Logo.png"},
   {SPRITE_ID::Speed_Up, "assets/sprites/Speed_Up.png"},

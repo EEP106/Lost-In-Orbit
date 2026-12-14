@@ -25,6 +25,7 @@
 #include "warpShader.h"
 #include "movement.h"
 #include "slime.h"
+#include "levelSelectMenu.h"
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
@@ -33,6 +34,7 @@
 static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
+static bool g_keep_level = false;
 static bool Paused = false;
 
 
@@ -67,8 +69,8 @@ static const char* LEVEL_PATHS[] = {
 };
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
-  "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
-  "", // level_03
+  "Arrow keys/WASD to move", // level_01
+  "Press ESC for the full controls", // level_02
   "", // level_03
   "Z to undo, R to reset. ", // level_04
   "", // level_05
@@ -198,10 +200,18 @@ extern "C" {
         data->transition.fade_time_duration = 0.5f;
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
+        if(!g_keep_level){
+          StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+        }
+        g_keep_level = false;
+      break;
         StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
         playBackgroundSong();
         break;
       }
+      case SCENE_TYPES::LEVELSELECT:
+      data->transition.fade_time_duration = 0.3f;
+      break;
       case SCENE_TYPES::CREDITS:
       break;
       case SCENE_TYPES::NONE:
@@ -216,7 +226,7 @@ extern "C" {
     if(event.type != SDL_EVENT_KEY_DOWN){
       return true;
     }
-    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME){
+    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT){
       return false;
     }
     
@@ -225,7 +235,7 @@ extern "C" {
   
   void UpdateTitlescreen(TitleScreen* titlescreen, const float dt){
   }
-  static const int PAUSE_BUTTON_COUNT = 3;
+  static const int PAUSE_BUTTON_COUNT = 4;
   static Button g_pause_buttons[PAUSE_BUTTON_COUNT];
   static bool g_pause_ready = false;
   static float g_pause_w = SCREEN_WIDTH;
@@ -233,7 +243,7 @@ extern "C" {
   
   static void InitPauseButtons(GameData* data){
     if(g_pause_ready) return;
-    const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::QUIT};
+    const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::MAP, ButtonType::QUIT};
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, nullptr, nullptr);
     }
@@ -259,6 +269,10 @@ extern "C" {
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+      break;
+      case ButtonType::MAP:
+      data->scenes.gameplay.paused = false;
+      ChangeScene(data, SCENE_TYPES::LEVELSELECT);
         muffleSong(data->scenes.gameplay.paused);
         PlaySong(SONG_ID::THEME);
       break;
@@ -560,7 +574,7 @@ extern "C" {
       input->currentMoveInput = {0, 0};
 
       LavaCreatureOverLava(level, commandBuffer);
-
+      
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
 
@@ -742,6 +756,21 @@ extern "C" {
       break;
       case SCENE_TYPES::CREDITS:
       break;
+      case SCENE_TYPES::LEVELSELECT:{
+        if(transition->state == Transition::FadeTo) break;
+        int picked = UpdateLevelSelect(&data->input, (int)std::size(LEVEL_PATHS));
+        if(picked == LEVELSELECT_BACK){
+          SCENE_TYPES back = data->scene_previous;
+          g_keep_level = (back == SCENE_TYPES::GAME);
+          ChangeScene(data, back);
+        }
+        else if(picked >= 0){
+          gameplay->currentLevelIndex = picked;
+          gameplay->paused = false;
+          g_keep_level = false;
+          ChangeScene(data, SCENE_TYPES::GAME);
+        }
+        break;}
       case SCENE_TYPES::NONE:
       assert(false);
       break;
@@ -805,9 +834,9 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
       case SCENE_TYPES::TITLESCREEN:
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
-      case SCENE_TYPES::MAINMENU:
+      case SCENE_TYPES::MAINMENU:{
       DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
-      break;
+      break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;
         int upscale = (idx >= 0 && idx < (int)std::size(LEVEL_UPSCALES)) ? LEVEL_UPSCALES[idx] : UPSCALE_FACTOR;
@@ -826,12 +855,12 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         Sprite* background_asset = GetSprite(SPRITE_ID::Background_Asteroid_1, data->spriteBuffer);
         Sprite* background_asset_2 = GetSprite(SPRITE_ID::Background_Asteroid_2, data->spriteBuffer);
         Sprite* speed_up_sprite = GetSprite(SPRITE_ID::Speed_Up, data->spriteBuffer);
-        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*4);
-        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*4);
+        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*2.2);
+        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*2.2);
         float asteroid_speed = 0.007f;
         
         float background_asset_x = -0.15f + fmodf(ticks * asteroid_speed, 1.4f);
-        float background_asset_y = 0.2f;
+        float background_asset_y = 0.3f;
         SHADERS::BeginRipple(renderer, 1, {ticks, 0.01f, 2.0f, 0.6f, 1.0f});
         RenderSprite_World(background_asset, renderer, nullptr, w * background_asset_x, h * background_asset_y, asset_scale_background_asset);
         SHADERS::EndRipple(renderer);
@@ -879,6 +908,9 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         DrawGrid(data, renderer);
       }
       break;}
+      case SCENE_TYPES::LEVELSELECT:
+      DrawLevelSelect(data, renderer, LEVEL_PATHS, (int)std::size(LEVEL_PATHS));
+      break;
       case SCENE_TYPES::CREDITS:
       break;
       case SCENE_TYPES::NONE:
@@ -999,6 +1031,3 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
     }
     
   }
-  
-  
-  

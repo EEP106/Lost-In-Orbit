@@ -14,14 +14,7 @@
 #include <cstdint>
 
 
-enum class SCENE_TYPES : uint8_t{
-  NONE,
-  TITLESCREEN,
-  MAINMENU,
-  GAME,
-  CREDITS,
-};
-
+enum class SCENE_TYPES { NONE, TITLESCREEN, MAINMENU, GAME, CREDITS, LEVELSELECT };
 struct Gameplay {
   CommandBuffer* commandBuffer;
   LevelData* levels;
