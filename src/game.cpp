@@ -25,6 +25,7 @@
 #include "warpShader.h"
 #include "movement.h"
 #include "slime.h"
+#include "levelSelectMenu.h"
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
@@ -33,6 +34,7 @@
 static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
+static bool g_keep_level = false;
 
 // Every level needs it's path here
 static const char* LEVEL_PATHS[] = {
@@ -64,8 +66,8 @@ static const char* LEVEL_PATHS[] = {
 };
 // Every level need a level text or it crashes
 static const char* LEVEL_TEXTS[] = {
-  "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
-  "", // level_03
+  "Arrow keys/WASD to move", // level_01
+  "Press ESC for the full controls", // level_02
   "", // level_03
   "Z to undo, R to reset. ", // level_04
   "", // level_05
@@ -195,9 +197,15 @@ extern "C" {
         data->transition.fade_time_duration = 0.5f;
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
-        StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
-        break;
+        if(!g_keep_level){
+          StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+        }
+        g_keep_level = false;
+      break;
       }
+      case SCENE_TYPES::LEVELSELECT:
+      data->transition.fade_time_duration = 0.3f;
+      break;
       case SCENE_TYPES::CREDITS:
       break;
       case SCENE_TYPES::NONE:
@@ -212,7 +220,7 @@ extern "C" {
     if(event.type != SDL_EVENT_KEY_DOWN){
       return true;
     }
-    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME){
+    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT){
       return false;
     }
     
@@ -221,7 +229,7 @@ extern "C" {
   
   void UpdateTitlescreen(TitleScreen* titlescreen, const float dt){
   }
-  static const int PAUSE_BUTTON_COUNT = 3;
+  static const int PAUSE_BUTTON_COUNT = 4;
   static Button g_pause_buttons[PAUSE_BUTTON_COUNT];
   static bool g_pause_ready = false;
   static float g_pause_w = SCREEN_WIDTH;
@@ -229,7 +237,7 @@ extern "C" {
   
   static void InitPauseButtons(GameData* data){
     if(g_pause_ready) return;
-    const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::QUIT};
+    const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::LEVEL_SELECT, ButtonType::QUIT};
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, nullptr, nullptr);
     }
@@ -253,6 +261,10 @@ extern "C" {
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+      break;
+      case ButtonType::LEVEL_SELECT:
+      data->scenes.gameplay.paused = false;
+      ChangeScene(data, SCENE_TYPES::LEVELSELECT);
       break;
       case ButtonType::QUIT:
       data->running = false;
@@ -714,6 +726,21 @@ extern "C" {
       break;
       case SCENE_TYPES::CREDITS:
       break;
+      case SCENE_TYPES::LEVELSELECT:{
+        if(transition->state == Transition::FadeTo) break;
+        int picked = UpdateLevelSelect(&data->input, (int)std::size(LEVEL_PATHS));
+        if(picked == LEVELSELECT_BACK){
+          SCENE_TYPES back = data->scene_previous;
+          g_keep_level = (back == SCENE_TYPES::GAME);
+          ChangeScene(data, back);
+        }
+        else if(picked >= 0){
+          gameplay->currentLevelIndex = picked;
+          gameplay->paused = false;
+          g_keep_level = false;
+          ChangeScene(data, SCENE_TYPES::GAME);
+        }
+        break;}
       case SCENE_TYPES::NONE:
       assert(false);
       break;
@@ -777,9 +804,9 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
       case SCENE_TYPES::TITLESCREEN:
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
-      case SCENE_TYPES::MAINMENU:
+      case SCENE_TYPES::MAINMENU:{
       DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
-      break;
+      break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;
         int upscale = (idx >= 0 && idx < (int)std::size(LEVEL_UPSCALES)) ? LEVEL_UPSCALES[idx] : UPSCALE_FACTOR;
@@ -851,6 +878,9 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         DrawGrid(data, renderer);
       }
       break;}
+      case SCENE_TYPES::LEVELSELECT:
+      DrawLevelSelect(data, renderer, LEVEL_PATHS, (int)std::size(LEVEL_PATHS));
+      break;
       case SCENE_TYPES::CREDITS:
       break;
       case SCENE_TYPES::NONE:
@@ -971,6 +1001,3 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
     }
     
   }
-  
-  
-  
