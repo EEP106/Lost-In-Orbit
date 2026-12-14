@@ -5,7 +5,7 @@
 
 enum class SPRITE_ID{
   Fallback,
-  Mushroom,
+  Lava_Creature,
   Slime,
   Slime_Right,
   Slime_Left,

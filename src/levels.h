@@ -36,7 +36,7 @@ int GetGoalFrameCount(int tile_id);
 bool IsWalkable(int x, int y, LevelData* level);
 bool IsSolid(int x, int y, LevelData* level);
 bool IsLava(int x, int y, LevelData* level);
-void MushroomOverLava(LevelData* level, CommandBuffer* command_Buffer);
+void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_Buffer);
 void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* level_name);
 void resetCells(LevelData* level);
 void CreateEntities(LevelData* lvl_data, Arena* arena);

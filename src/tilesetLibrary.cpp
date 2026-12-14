@@ -46,12 +46,12 @@ namespace AssetManagement{
     int tile_count = jsonResult["tilecount"].get<int>();
     tileset->walkableBuffer = ALLOC_ARRAY(arena_images, bool, tile_count);
     tileset->solidBuffer = ALLOC_ARRAY(arena_images, bool, tile_count);
-    tileset->toxicBuffer = ALLOC_ARRAY(arena_images, bool, tile_count);
+    tileset->lavaBuffer = ALLOC_ARRAY(arena_images, bool, tile_count);
     
     for (int i = 0; i < tile_count; i++) {
       tileset->walkableBuffer[i] = true;
       tileset->solidBuffer[i] = false;
-      tileset->toxicBuffer[i] = false;
+      tileset->lavaBuffer[i] = false;
     }
     
     auto& tiles = jsonResult["tiles"];
@@ -66,8 +66,8 @@ namespace AssetManagement{
         if(tile_property["name"] == "solid"){
           tileset->solidBuffer[tile_id] = tile_property["value"].get<bool>();
         }
-        if (tile_property["name"] == "toxic") {
-          tileset->toxicBuffer[tile_id] = tile_property["value"].get<bool>();
+        if (tile_property["name"] == "lava") {
+          tileset->lavaBuffer[tile_id] = tile_property["value"].get<bool>();
         }
       }
     }

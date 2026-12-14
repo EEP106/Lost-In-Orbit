@@ -140,7 +140,7 @@ extern "C" {
     SDL_SetWindowIcon(window, icon);
     SDL_DestroySurface(icon);
   }
-    data->editor_data.editor.object_to_place_id = ENTITY_ID::MUSHROOM;
+    data->editor_data.editor.object_to_place_id = ENTITY_ID::LAVACREATURE;
     *data->ticks_total = 0;
     DEV::Initialize(window, renderer);
     InitializeAudioSystem(&data->audio, data->arena_main);
