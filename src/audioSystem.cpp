@@ -8,6 +8,8 @@
 #include <cstdlib>
 #include <random>
 #include "leveleditor.h"
+// TODO: Change the volume values based on what background song is playing so that one is not to loud/quiet
+
 // TODO: Remove the push sound effect / Half the length of it when it is pushed into lava.
 
 // TODO: Change volume levels so the music & the SFX fit each other perfectly
@@ -44,15 +46,16 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_1,       "assets/audio/sfx/footStepSound_1.wav"},
   {SFX_ID::FOOTSTEP_2,       "assets/audio/sfx/footStepSound_2.wav"},
   {SFX_ID::FOOTSTEP_3,       "assets/audio/sfx/footStepSound_3.wav"},
-  {SFX_ID::FALLING,          "assets/audio/sfx/TestFalling_6.wav"},
-  {SFX_ID::MUSHROOM_SPLASH,  "assets/audio/sfx/SplashSound_2.wav"},
+  {SFX_ID::FALLING,          "assets/audio/sfx/TestFalling_6.wav"},   // TODO: Need better sound effect
+  {SFX_ID::MUSHROOM_SPLASH,  "assets/audio/sfx/SplashSound.wav"},     // TODO: Need better sound effect
   {SFX_ID::SLIME_CONNECT,    "assets/audio/sfx/slimeConnect.wav"},    // Unused
   {SFX_ID::SLIME_DISCONNECT, "assets/audio/sfx/slimeDisconnect.wav"}, // Unused
   {SFX_ID::SLIME_SHUFFLE,    "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL,             "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING,         "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE,           "assets/audio/sfx/sizzle.wav"},
+  {SFX_ID::SIZZLE,           "assets/audio/sfx/sizzle_2.wav"},          // TODO: Need better sound effect
   {SFX_ID::PUSH,             "assets/audio/sfx/push.wav"},
+  {SFX_ID::HALF_PUSH,        "assets/audio/sfx/halfPush.wav"},
   {SFX_ID::UI_BUTTON_SELECT, "assets/audio/sfx/UIButtonSwitch.wav"},
   {SFX_ID::UI_BUTTON_PRESSED,"assets/audio/sfx/UIButtonPush.wav"},
   {SFX_ID::SOLID_BLOCK,      "assets/audio/sfx/solidBlock.wav"},
@@ -240,8 +243,9 @@ void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
 void PlayMushroomIntoLavaSFX(AudioSystem* audio) {
   // TODO: Choose if we want to keep both soundeffects or just keep one of them
-  PlaySFX(SFX_ID::MUSHROOM_SPLASH, 1);
+  // PlaySFX(SFX_ID::MUSHROOM_SPLASH, 1);
   PlaySFX(SFX_ID::SIZZLE, 1);
+
 }
 
 

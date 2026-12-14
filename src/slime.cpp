@@ -82,8 +82,13 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
       if (targetEntity == nullptr) break;
       if (!targetEntity->active) break;
       if (targetEntity->id == ENTITY_ID::SLIME || targetEntity->id == ENTITY_ID::PLAYER) break;
+      
       if (targetEntity->id == ENTITY_ID::MUSHROOM && IsWalkable(targetX + xDir,targetY + yDir,level)) {
         PlaySFX(SFX_ID::PUSH);
+        break;
+      }
+      if (targetEntity->id == ENTITY_ID::MUSHROOM && !IsWalkable(targetX + xDir,targetY + yDir,level)) {
+        PlaySFX(SFX_ID::HALF_PUSH);
         break;
       }
     }
