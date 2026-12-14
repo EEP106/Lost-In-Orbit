@@ -59,6 +59,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::UI_BUTTON_SELECT, "assets/audio/sfx/UIButtonSwitch.wav"},
   {SFX_ID::UI_BUTTON_PRESSED,"assets/audio/sfx/UIButtonPush.wav"},
   {SFX_ID::SOLID_BLOCK,      "assets/audio/sfx/solidBlock.wav"},
+  {SFX_ID::ALIEN_AAH,        "assets/audio/sfx/alien_ah_2.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -241,10 +242,12 @@ void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
 }
 
-void PlayMushroomIntoLavaSFX(AudioSystem* audio) {
+void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio) {
   // TODO: Choose if we want to keep both soundeffects or just keep one of them
+  // TODO: Need better ALIEN_AHH sound
   // PlaySFX(SFX_ID::MUSHROOM_SPLASH, 1);
-  PlaySFX(SFX_ID::SIZZLE, 1);
+  PlaySFX(SFX_ID::SIZZLE, 0.25);
+  // PlaySFX(SFX_ID::ALIEN_AAH, 2.0f);
 
 }
 

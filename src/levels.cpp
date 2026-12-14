@@ -252,6 +252,7 @@ void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
         TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
 
         printf("Lava Creature Over Lava\n");
+        PlayLavaCreatureIntoLavaSFX(g_audioSystem);
         RemoveCommand remove(entity);
         command_buffer->timestamp--;
         Push(command_buffer, tile, level);

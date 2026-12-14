@@ -559,7 +559,7 @@ extern "C" {
     if (entityHasNoLongerActing){
       input->currentMoveInput = {0, 0};
 
-      MushroomOverLava(level, commandBuffer);
+      LavaCreatureOverLava(level, commandBuffer);
 
       int unsupportedCount;
       Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
@@ -573,7 +573,7 @@ extern "C" {
         Push(commandBuffer, setAction, level);
       }
       commandBuffer->timestamp++;
-      MushroomOverLava(level, commandBuffer);
+      LavaCreatureOverLava(level, commandBuffer);
       return; // Since the rest of the script could depend on entities not acting.
     }
     

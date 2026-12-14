@@ -23,6 +23,7 @@ enum class SFX_ID{
   UI_BUTTON_SELECT,
   UI_BUTTON_PRESSED,
   SOLID_BLOCK,
+  ALIEN_AAH,
   
   COUNT
 };
@@ -72,7 +73,7 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
 void PlayFootStepSFX(AudioSystem* audio, float volume);
 void PlayFloatingSFX(AudioSystem* audio, float volume);
-void PlayMushroomIntoLavaSFX(AudioSystem* audio);
+void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio);
 float randomPitch();
 float randomLowPitch();
 void playBackgroundSong();
