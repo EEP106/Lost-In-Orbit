@@ -21,6 +21,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Up, "assets/sprites/Slime_Up.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Down, "assets/sprites/Slime_Down.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Melt, "assets/sprites/Slime_Melt.png",256, 256, 5, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},

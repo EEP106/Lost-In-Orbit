@@ -11,6 +11,7 @@ enum class SPRITE_ID{
   Slime_Left,
   Slime_Up,
   Slime_Down,
+  Slime_Melt,
   Dropshadow,
   titlescreen_background,
   Space_Test_Background,
