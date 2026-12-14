@@ -80,6 +80,7 @@ void playBackgroundSong();
 void muffleSong(bool paused);
 bool muteSong(bool muted);
 void setDefaultMusicVolume(FMOD_CHANNEL* channel);
+float getDefaultMusicVolume(SONG_ID song);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

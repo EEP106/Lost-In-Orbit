@@ -53,13 +53,13 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::SLIME_SHUFFLE,    "assets/audio/sfx/Shuffle_3.wav"},
   {SFX_ID::GOAL,             "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING,         "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE,           "assets/audio/sfx/sizzle_2.wav"},          // TODO: Need better sound effect
+  {SFX_ID::SIZZLE,           "assets/audio/sfx/sizzle_2.wav"},         // TODO: Need better sound effect
   {SFX_ID::PUSH,             "assets/audio/sfx/push.wav"},
   {SFX_ID::HALF_PUSH,        "assets/audio/sfx/halfPush.wav"},
   {SFX_ID::UI_BUTTON_SELECT, "assets/audio/sfx/UIButtonSwitch.wav"},
   {SFX_ID::UI_BUTTON_PRESSED,"assets/audio/sfx/UIButtonPush.wav"},
   {SFX_ID::SOLID_BLOCK,      "assets/audio/sfx/solidBlock.wav"},
-  {SFX_ID::ALIEN_AAH,        "assets/audio/sfx/alien_ah_2.wav"},
+  {SFX_ID::ALIEN_AAH,        "assets/audio/sfx/alien_ah_2.wav"},       // TODO: Need better sound effect
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -217,7 +217,7 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
   while (randomStepSFX == randomSFX_3) {
     randomStepSFX = rand() % 3;
   }
-  // TODO: Need better soundeffects for footsteps.
+  // TODO: Need better soundeffects for footsteps. Maybe even remove them comp
   switch (randomStepSFX) {
     case 0:
       PlaySFX(SFX_ID::FOOTSTEP_1, Volume);
@@ -236,15 +236,12 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
 
 void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 
-  // TODO: Perhaps also need a better soundeffect
-
   PlaySFX(SFX_ID::FLOATING, Volume, randomPitch());
 
 }
 
 void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio) {
   // TODO: Choose if we want to keep both soundeffects or just keep one of them
-  // TODO: Need better ALIEN_AHH sound
   // PlaySFX(SFX_ID::MUSHROOM_SPLASH, 1);
   PlaySFX(SFX_ID::SIZZLE, 0.25);
   // PlaySFX(SFX_ID::ALIEN_AAH, 2.0f);
@@ -313,7 +310,7 @@ void UpdateAudio(AudioSystem* audio){
 
 void muffleSong(bool paused) {
   if (paused && !IsMuted) {
-    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, 0.25);
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel, getDefaultMusicVolume(g_audioSystem->song_id) / 4);
   } else if (!paused && !IsMuted) {
     printf("muffleSong called to return default value\n");
     setDefaultMusicVolume(g_audioSystem->currentChannel);
@@ -334,12 +331,32 @@ bool muteSong(bool muted) {
   return false;
 }
 
+float getDefaultMusicVolume(SONG_ID song) {
+  switch (song) {
+    case SONG_ID::THEME: {
+      return 1.0f;
+    }
+    case SONG_ID::BACKGROUND_1: {
+      return 1.0f;
+    }
+    case SONG_ID::BACKGROUND_2: {
+      return 0.5;
+    }
+    case SONG_ID::BACKGROUND_3: {
+      return 0.2f;
+    }
+    default:
+      break;
+  }
+  return false;
+}
+
 void setDefaultMusicVolume(FMOD_CHANNEL* channel) {
 
   if (channel == nullptr) {
     return;
   }
-  FMOD_Channel_SetVolume(channel, g_audioSystem->musicDefaultVolume);
+  FMOD_Channel_SetVolume(channel, getDefaultMusicVolume(g_audioSystem->song_id));
 }
 
 namespace AssetManagement{
