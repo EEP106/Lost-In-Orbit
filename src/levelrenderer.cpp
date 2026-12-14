@@ -159,6 +159,16 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     }
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
 
+    bool melting = entity->id == ENTITY_ID::SLIME && entity->action == Actions::FALLING && IsToxic(entity->x, entity->y, lvl);
+    if(melting){
+      Sprite* melt = GetSprite(SPRITE_ID::Slime_Melt, data->spriteBuffer);
+      int count = GetSpriteCount(melt);
+      int frame = std::min((int)(entity->progress_01 * count), count - 1);
+      sprite = {frame, melt};
+      scale = 1.0f;   // no shrink/fade, the animation does the work
+      alpha = 1.0f;
+    }
+
     float shake_x = 0;
     if(entity->shake_duration > 0){
       shake_x = sinf(entity->shake_duration * 80.0f) * SHAKE_STRENGTH;

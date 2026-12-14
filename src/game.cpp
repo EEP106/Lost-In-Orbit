@@ -780,6 +780,25 @@ extern "C" {
     }
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
   }
+
+static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
+  static const char* text = "ESC: Pause   Z: Undo   R: Reset   SPACE: Speed Up";
+  FontAtlas* font = &data->font_Game;
+
+  float text_w = 0;
+  for(const char* c = text; *c != STOP_CHAR; c++){
+    text_w += font->glyphs[*c].atlasPosition.w;
+  }
+  const float glyph_h = font->glyphs['H'].atlasPosition.h;
+
+  const float margin = w * 0.01f;  
+  float scale = (w * 0.96f) / text_w;  // float is % of screen thats filled
+  scale = std::min(scale, (h * 0.04f) / glyph_h); // float is % of screen height the text scale can be
+
+  float x = margin;
+  float y = h - h * 0.01f - glyph_h * scale; // float is % of screen height the text is position upwards from bottom of screen
+  RenderText(font, text, renderer, nullptr, x, y, Alignment::Left, scale);
+}
   
   void DrawScene(GameData* data, SCENE_TYPES scene, SDL_Renderer* renderer){
     switch(scene){
@@ -838,41 +857,35 @@ extern "C" {
         if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
           RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
         }
-        if (show_controls == true){
-          RenderText(&data->font_Game, "C: Hide controls", renderer, nullptr, 20, h * 0.60f, Alignment::Left);
-          RenderText(&data->font_Game, "Arrow keys/WASD: Movement", renderer, nullptr, 20, h * 0.65f, Alignment::Left);
-          RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.70f, Alignment::Left);
-          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.75f, Alignment::Left);
-          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
-          RenderText(&data->font_Game, "Shift + Z: Redo", renderer, nullptr, 20, h * 0.85f, Alignment::Left);
-          RenderText(&data->font_Game, "SPACE: Speed Up", renderer, nullptr, 20, h * 0.90f, Alignment::Left);
-          RenderText(&data->font_Game, "TAB: Show grid", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
-        }
-        else{
-          RenderText(&data->font_Game, "C: Show controls", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
-        }      
-      }
-        
-        if(data->scenes.gameplay.paused){
-          DrawPauseMenu(data, renderer, (float)w, (float)h);
-          /*RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
-          RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
-          RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
-          RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
-          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);*/
-        }
 
-        if(show_grid && !data->scenes.gameplay.paused){
-          DrawGrid(data, renderer);
-        }
-        break;}
-        case SCENE_TYPES::CREDITS:
-        break;
-        case SCENE_TYPES::NONE:
-        assert(false);
-        break;
       }
+
+      if (!data->scenes.gameplay.paused){
+        DrawControls(data, renderer, w, h);
+      }
+      
+        
+      if(data->scenes.gameplay.paused){
+         DrawPauseMenu(data, renderer, (float)w, (float)h);
+          RenderText(&data->font_Game, "Arrow keys/WASD: Movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
+          RenderText(&data->font_Game, "Shift + Z: Redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
+          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
+          RenderText(&data->font_Game, "Space: Speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
+          RenderText(&data->font_Game, "TAB: Show grid", renderer, nullptr, 50, h * 0.30f, Alignment::Left);
+      }
+
+      if(show_grid && !data->scenes.gameplay.paused){
+        DrawGrid(data, renderer);
+      }
+      break;}
+      case SCENE_TYPES::CREDITS:
+      break;
+      case SCENE_TYPES::NONE:
+      assert(false);
+      break;
     }
+  }
     
     static SDL_Texture* g_scene_tex = nullptr;
 static int g_scene_w = 0, g_scene_h = 0;

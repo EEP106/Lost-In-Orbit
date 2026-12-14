@@ -15,12 +15,12 @@ const char* FALLBACK_PATH = "assets/sprites/fallback.png";
 
 static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Fallback, FALLBACK_PATH,8,8},
-  {SPRITE_ID::Mushroom, "assets/sprites/fallback.png"},
   {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
   {SPRITE_ID::Slime_Right, "assets/sprites/Slime_Right.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Up, "assets/sprites/Slime_Up.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Down, "assets/sprites/Slime_Down.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Slime_Melt, "assets/sprites/Slime_Melt.png",256, 256, 5, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},
@@ -44,12 +44,12 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Game_Logo, "assets/sprites/Game_Logo.png"},
   {SPRITE_ID::Speed_Up, "assets/sprites/Speed_Up.png"},
   {SPRITE_ID::Alien_Sprite, "assets/sprites/Test_Entity.png",256,956},
-  {SPRITE_ID::Alien_Idle_Right, "assets/sprites/Alien_Idle_Right.png",256,588,2,1,2},
-  {SPRITE_ID::Alien_Idle_Left, "assets/sprites/Alien_Idle_Left.png",256,588,2,1,2},
-  {SPRITE_ID::Alien_Idle_Up, "assets/sprites/Alien_Idle_Up.png",256,588,2,1,2},
-  {SPRITE_ID::Alien_Idle_Down, "assets/sprites/Alien_Idle_Down.png",256,588,2,1,2},
-  {SPRITE_ID::Alien_Walk_Right, "assets/sprites/Alien_Walk_Right.png", 768, 588, 6, 1, 8, NOT_SET, NOT_SET, 512},
-  {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 768, 588, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Alien_Idle_Right, "assets/sprites/Alien_Idle_Right.png",256,592,2,1,2},
+  {SPRITE_ID::Alien_Idle_Left, "assets/sprites/Alien_Idle_Left.png",256,592,2,1,2},
+  {SPRITE_ID::Alien_Idle_Up, "assets/sprites/Alien_Idle_Up.png",256,592,2,1,2},
+  {SPRITE_ID::Alien_Idle_Down, "assets/sprites/Alien_Idle_Down.png",256,592,2,1,2},
+  {SPRITE_ID::Alien_Walk_Right, "assets/sprites/Alien_Walk_Right.png", 768, 592, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 768, 592, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Alien_Walk_Up, "assets/sprites/Alien_Walk_Up.png", 256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 900, 4, 1, 2},
@@ -57,7 +57,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
   {SPRITE_ID::Background_Asteroid_2, "assets/sprites/Background_Asteroid_2.png"},
-  {SPRITE_ID::Mushroom, "assets/sprites/Mushroom.png"},
+  {SPRITE_ID::Mushroom, "assets/sprites/Mushroom.png",256,256,4,1,2},
 };
 
 static SpriteRenderInfo WalkFrame(Entity* entity, Sprite* sprite, float cycles = 1.0f){
@@ -150,7 +150,7 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
 
     } 
     case ENTITY_ID::MUSHROOM:
-    return GetSprite(SPRITE_ID::Mushroom, spritebuffer);
+    return IdleFrame(GetSprite(SPRITE_ID::Mushroom, spritebuffer), ticks_total);
     case ENTITY_ID::TEST_ENTITY:
     return GetSprite(SPRITE_ID::test_entity, spritebuffer);
     
