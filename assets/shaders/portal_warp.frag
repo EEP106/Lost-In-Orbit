@@ -37,7 +37,7 @@ void main(){
   float radius = progress * 0.12; //disc radius
   float edge = smoothstep(radius - 0.02, radius + 0.01, r); //edge radius
   float ring = smoothstep(radius - 0.04, radius - 0.02, r) * (1.0 - edge);
-  vec3 portal_col = vec3(0.176, 0.922, 0.286); //inner disc color
+  vec3 portal_col = vec3(0.310, 0.545, 0.863); //inner disc color
   col = mix(portal_col, col, edge);
   col += ring * portal_col * 0.2;
 

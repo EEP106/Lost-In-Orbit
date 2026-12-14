@@ -169,9 +169,9 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     bool is_slime = entity->id == ENTITY_ID::SLIME;
     RenderSprite_OnTile(sprite, lvl, renderer, &data->camera, x_animated + shake_x, y_animated, scale, alpha, false);
 
-    if(entity->id == ENTITY_ID::PLAYER){      
-      SpriteRenderInfo selection_marker = SlimeIdleFrame(data);
-      RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, y_animated, scale, alpha);
-    } 
+    //if(entity->id == ENTITY_ID::PLAYER){      
+      //SpriteRenderInfo selection_marker = SlimeIdleFrame(data);
+      //RenderSprite_OnTile(selection_marker, lvl, renderer, &data->camera, x_animated, y_animated, scale, alpha);
+    //} 
   }        
 }

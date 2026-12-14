@@ -28,8 +28,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::selection_marker, "assets/sprites/selection_marker.png",9,9},
   {.id = SPRITE_ID::dungeon_tileset, .path = "assets/sprites/Lost_In_Orbit_Tileset.png", .pivot_x = 0, .pivot_y = 0, .cell_width = 512, .cell_height = 512},
   {SPRITE_ID::Goal, "assets/sprites/Goal.png"},
-  {SPRITE_ID::Goal_Portal, "assets/sprites/Portal.png", 256, 732, 4, 1, 4}, // last int is framerate
-  {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 732, 4, 1, 4}, // last int is framerate
+  {SPRITE_ID::Goal_Portal, "assets/sprites/Portal.png", 256, 340, 5, 1, 4}, // last int is framerate
+  {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 340, 5, 1, 4}, 
   {SPRITE_ID::Menu_Horizon, "assets/sprites/mainmenu_background.png"},
   {SPRITE_ID::Menu_Asteroid_Back, "assets/sprites/Menu_Asteroid_Back.png"},
   {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/Menu_Asteroid_Front.png"},
@@ -44,14 +44,14 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Game_Logo, "assets/sprites/Game_Logo.png"},
   {SPRITE_ID::Speed_Up, "assets/sprites/Speed_Up.png"},
   {SPRITE_ID::Alien_Sprite, "assets/sprites/Test_Entity.png",256,956},
-  {SPRITE_ID::Alien_Idle_Right, "assets/sprites/Alien_Idle_Right.png",256,956,2,1,2},
-  {SPRITE_ID::Alien_Idle_Left, "assets/sprites/Alien_Idle_Left.png",256,956,2,1,2},
-  {SPRITE_ID::Alien_Idle_Up, "assets/sprites/Alien_Idle_Up.png",256,956,2,1,2},
-  {SPRITE_ID::Alien_Idle_Down, "assets/sprites/Alien_Idle_Down.png",256,956,2,1,2},
-  {SPRITE_ID::Alien_Walk_Right, "assets/sprites/Alien_Walk_Right.png", 256, 956, 4, 1, 2},
-  {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 256, 956, 4, 1, 2},
-  {SPRITE_ID::Alien_Walk_Up, "assets/sprites/Alien_Walk_Up.png", 256, 956, 4, 1, 2},
-  {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 956, 4, 1, 2},
+  {SPRITE_ID::Alien_Idle_Right, "assets/sprites/Alien_Idle_Right.png",256,588,2,1,2},
+  {SPRITE_ID::Alien_Idle_Left, "assets/sprites/Alien_Idle_Left.png",256,588,2,1,2},
+  {SPRITE_ID::Alien_Idle_Up, "assets/sprites/Alien_Idle_Up.png",256,588,2,1,2},
+  {SPRITE_ID::Alien_Idle_Down, "assets/sprites/Alien_Idle_Down.png",256,588,2,1,2},
+  {SPRITE_ID::Alien_Walk_Right, "assets/sprites/Alien_Walk_Right.png", 768, 588, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Alien_Walk_Left, "assets/sprites/Alien_Walk_Left.png", 768, 588, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Alien_Walk_Up, "assets/sprites/Alien_Walk_Up.png", 256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
+  {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 900, 4, 1, 2},
   {SPRITE_ID::Alien_Falling, "assets/sprites/Alien_Falling.png", 256, 956},
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
@@ -83,56 +83,71 @@ static SPRITE_ID SlimeMoveSprite(int dir){
     default: return SPRITE_ID::Slime_Down;
   }
 }
+
+static SPRITE_ID AlienMoveSprite(int dir){
+  switch(dir){
+    case 1:  return SPRITE_ID::Alien_Walk_Right;
+    case 2:  return SPRITE_ID::Alien_Walk_Left;
+    case 3:  return SPRITE_ID::Alien_Walk_Up;
+    default: return SPRITE_ID::Alien_Walk_Down;
+  }
+}
+
+static SPRITE_ID AlienIdleSprite(Direction facing){
+  switch(facing){
+    case Direction::RIGHT: return SPRITE_ID::Alien_Idle_Right;
+    case Direction::LEFT: return SPRITE_ID::Alien_Idle_Left;
+    case Direction::DOWN: return SPRITE_ID::Alien_Idle_Up;
+    case Direction::UP:
+    default: return SPRITE_ID::Alien_Idle_Down;
+  }
+}
+
 SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
   switch (entity->id) {
     case ENTITY_ID::PLAYER:{
       
-      if(floating){
-        Sprite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
-        return IdleFrame(float_sprite, ticks_total);
-      }
+      //if(floating){
+        //prite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
+        //return IdleFrame(float_sprite, ticks_total);
+     //}
       
       if (entity->action == Actions::FALLING){
-        return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
+        //return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
+        return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), ticks_total);
       }
       
-      Sprite* sprite = nullptr;
-      int frame = 0;
-      switch (entity->facing_current) {
-        case Direction::RIGHT:
-        if(entity->action == Actions::MOVING){
-          sprite = GetSprite(SPRITE_ID::Alien_Walk_Right, spritebuffer);
-          return WalkFrame(entity, sprite);
-        }
-        sprite = GetSprite(SPRITE_ID::Alien_Idle_Right, spritebuffer);
-        return IdleFrame(sprite, ticks_total);
-        
-        case Direction::LEFT:
-        if(entity->action == Actions::MOVING){
-          sprite = GetSprite(SPRITE_ID::Alien_Walk_Left, spritebuffer);
-          return WalkFrame(entity, sprite);
-        }
-        sprite = GetSprite(SPRITE_ID::Alien_Idle_Left, spritebuffer);
-        return IdleFrame(sprite, ticks_total);
-        
-        case Direction::DOWN: //Up and down is flipped
-        if(entity->action == Actions::MOVING){
-          sprite = GetSprite(SPRITE_ID::Alien_Walk_Up, spritebuffer);
-          return WalkFrame(entity, sprite);
-        }
-        sprite = GetSprite(SPRITE_ID::Alien_Idle_Up, spritebuffer);
-        return IdleFrame(sprite, ticks_total);
-        
-        case Direction::UP:
-        if(entity->action == Actions::MOVING){
-          sprite = GetSprite(SPRITE_ID::Alien_Walk_Down, spritebuffer);
-          return WalkFrame(entity, sprite);
-        }
-        sprite = GetSprite(SPRITE_ID::Alien_Idle_Down, spritebuffer);
-        return IdleFrame(sprite, ticks_total);
+      bool moving = entity->action == Actions::MOVING;
+      int dir = 0;
+      if(moving){
+        if(entity->x > entity->x_prev)      dir = 1;
+        else if(entity->x < entity->x_prev) dir = 2;
+        else if(entity->y < entity->y_prev) dir = 3;
+        else if(entity->y > entity->y_prev) dir = 4;
+        entity->slime_last_move = *ticks_total;
       }
       
-      return GetSprite(SPRITE_ID::Alien_Sprite, spritebuffer);
+      if(dir != 0 && (entity->slime_anim_state == 0 || dir != entity->slime_anim_dir)){
+        entity->slime_anim_state = 1;
+        entity->slime_anim_dir = dir;
+        entity->slime_anim_start = *ticks_total;
+      }
+      
+      if(entity->slime_anim_state == 1){
+        Sprite* s = GetSprite(AlienMoveSprite(entity->slime_anim_dir), spritebuffer);
+        uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
+        uint64_t elapsed = *ticks_total - entity->slime_anim_start;
+        if(elapsed < duration){
+          return {(int)(elapsed * s->framerate / FPS), s};
+        }
+        entity->slime_anim_state = 2;
+      }
+      
+      if(entity->slime_anim_state == 2 && !moving && *ticks_total - entity->slime_last_move > FPS / 4){
+        entity->slime_anim_state = 0;
+      }
+      return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), ticks_total);
+
     } 
     case ENTITY_ID::MUSHROOM:
     return GetSprite(SPRITE_ID::Mushroom, spritebuffer);
