@@ -8,9 +8,9 @@
 #include <cstdlib>
 #include <random>
 #include "leveleditor.h"
-// TODO: Make it so the LavaCreature sighs after it has been put in lava (Every once in a while / Random pitch)
-
-// TODO: Change the volume values based on what background song is playing so that one is not to loud/quiet
+// TODO: Put in a wobble sound whenever the slime shakes, but only when the "animation" starts.
+// Will fix this late. Have to do it a few frames in the animation so the wobble sound effect doesn't
+// get spammed
 
 // TODO: Merge this branch into Main
 

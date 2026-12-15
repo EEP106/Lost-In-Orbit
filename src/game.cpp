@@ -173,7 +173,9 @@ extern "C" {
       data->transition.fade_time_duration = 1;
       break;          
       case SCENE_TYPES::MAINMENU:
-        PlaySong(SONG_ID::THEME);
+        if (g_audioSystem->song_id != SONG_ID::THEME) {
+          PlaySong(SONG_ID::THEME);
+        }
       break;
       case SCENE_TYPES::GAME:{
         data->transition.fade_time_duration = 0.5f;
@@ -247,12 +249,12 @@ extern "C" {
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+        muffleSong(data->scenes.gameplay.paused);
+        PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::MAP:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::LEVELSELECT);
-        muffleSong(data->scenes.gameplay.paused);
-        PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::QUIT:
       data->running = false;
@@ -757,6 +759,7 @@ extern "C" {
           SCENE_TYPES back = data->scene_previous;
           g_keep_level = (back == SCENE_TYPES::GAME);
           ChangeScene(data, back);
+          muffleSong(data->scenes.gameplay.paused);
         }
         else if(picked >= 0){
           gameplay->currentLevelIndex = picked;
