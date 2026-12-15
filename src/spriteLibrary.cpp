@@ -15,12 +15,14 @@ const char* FALLBACK_PATH = "assets/sprites/fallback.png";
 
 static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Fallback, FALLBACK_PATH,8,8},
+  //  SLIME
   {SPRITE_ID::Slime, "assets/sprites/Slime.png",256,256,2,1,2},
   {SPRITE_ID::Slime_Right, "assets/sprites/Slime_Right.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Left, "assets/sprites/Slime_Left.png",768, 256, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Up, "assets/sprites/Slime_Up.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Down, "assets/sprites/Slime_Down.png",256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Slime_Melt, "assets/sprites/Slime_Melt.png",256, 256, 5, 1, 8, NOT_SET, NOT_SET, 512},
+
   {SPRITE_ID::Dropshadow, "assets/sprites/dropshadow.png", 256, 128},
   {SPRITE_ID::black_1x1, "assets/sprites/1x1_black.png",0,0},
   {SPRITE_ID::titlescreen_background, "assets/sprites/titlescreen.png"},
@@ -30,16 +32,25 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Goal, "assets/sprites/Goal.png"},
   {SPRITE_ID::Goal_Portal, "assets/sprites/Portal.png", 256, 340, 5, 1, 4}, // last int is framerate
   {SPRITE_ID::Goal_Portal_Flipped, "assets/sprites/Portal_Flipped.png", 256, 340, 5, 1, 4}, 
+
+  //  MENU
   {SPRITE_ID::Menu_Horizon, "assets/sprites/mainmenu_background.png"},
   {SPRITE_ID::Menu_Asteroid_Back, "assets/sprites/Menu_Asteroid_Back.png"},
   {SPRITE_ID::Menu_Asteroid_Front, "assets/sprites/Menu_Asteroid_Front.png"},
   {SPRITE_ID::Menu_Middle, "assets/sprites/mainmenu_middle.png"},
   {SPRITE_ID::Menu_Front, "assets/sprites/mainmenu_front.png"},
+
+  // MAP
   {SPRITE_ID::Map_Background, "assets/sprites/Map_Background.png"},
   {SPRITE_ID::Planet_Slime, "assets/sprites/Planet_Slime.png"},
   {SPRITE_ID::Planet_Ice, "assets/sprites/Planet_Ice.png"},
   {SPRITE_ID::Planet_Lava, "assets/sprites/Planet_Lava.png"},
   {SPRITE_ID::Planet_Ice_And_Lava, "assets/sprites/Planet_Ice_And_Lava.png"},
+  {SPRITE_ID::Level_Slime, "assets/sprites/Level_Slime.png"},
+  {SPRITE_ID::Level_Ice, "assets/sprites/Level_Ice.png"},
+  {SPRITE_ID::Level_Lava, "assets/sprites/Level_Lava.png"},
+  {SPRITE_ID::Level_Ice_And_Lava, "assets/sprites/Level_Ice_And_Lava.png"},
+
   {SPRITE_ID::Button_Basic, "assets/sprites/basic_button.png",0,0,3,3},
   {SPRITE_ID::Button_Fancy, "assets/sprites/button_fancy.png", 0, 0, 1, 2},
   {SPRITE_ID::Button_Start, "assets/sprites/button_Start.png", 0, 0, 1, 2},
@@ -49,6 +60,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Button_Quit, "assets/sprites/Button_Quit.png", 0, 0, 1, 2},
   {SPRITE_ID::Game_Logo, "assets/sprites/Game_Logo.png"},
   {SPRITE_ID::Speed_Up, "assets/sprites/Speed_Up.png"},
+
+  //  CHARACTER
   {SPRITE_ID::Alien_Sprite, "assets/sprites/Test_Entity.png",256,956},
   {SPRITE_ID::Alien_Idle_Right, "assets/sprites/Alien_Idle_Right.png",256,592,2,1,2},
   {SPRITE_ID::Alien_Idle_Left, "assets/sprites/Alien_Idle_Left.png",256,592,2,1,2},
@@ -60,6 +73,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Alien_Walk_Down, "assets/sprites/Alien_Walk_Down.png", 256, 768, 6, 1, 8, NOT_SET, NOT_SET, 512},
   {SPRITE_ID::Alien_Float_Down, "assets/sprites/Alien_Float_Down.png", 256, 900, 4, 1, 2},
   {SPRITE_ID::Alien_Falling, "assets/sprites/Alien_Falling.png", 256, 956},
+
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
   {SPRITE_ID::Background_Asteroid_2, "assets/sprites/Background_Asteroid_2.png"},

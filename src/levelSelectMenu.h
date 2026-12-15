@@ -3,7 +3,17 @@
 struct GameData;
 struct SDL_Renderer;
 
+enum class LevelGroup { Normal, Lava, Ice, LavaIce, Hidden };
+
+struct LevelInfo {
+  const char* path;
+  const char* text;
+  int upscale;
+  LevelGroup group;
+};
+
 constexpr int LEVELSELECT_BACK = -2;
 
-int  UpdateLevelSelect(Input* input, int count);
-void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const char* const* paths, int count);
+void ResetLevelSelect();
+int  UpdateLevelSelect(Input* input, const LevelInfo* levels, int count);
+void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int count);
