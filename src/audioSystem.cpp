@@ -8,11 +8,11 @@
 #include <cstdlib>
 #include <random>
 #include "leveleditor.h"
+// TODO: Make it so the LavaCreature sighs after it has been put in lava (Every once in a while / Random pitch)
+
 // TODO: Change the volume values based on what background song is playing so that one is not to loud/quiet
 
-// TODO: Merge this branch into Main, but before hand mute the entire game in one place.
-
-// TODO: Remove the push sound effect / Half the length of it when it is pushed into lava.
+// TODO: Merge this branch into Main
 
 // TODO: Change volume levels so the music & the SFX fit each other perfectly
 
@@ -24,9 +24,6 @@
 
 /* TODO: Check if there is a need for a fade point whenever the Theme song -
 *      - SlideShow song is switched out from/to the background track
-*/
-/* TODO: Decide where the playBackground(); should be called so that the song plays even after you -
-*      - switched to the next level.
 */
 
 // global
@@ -44,24 +41,25 @@ static FMOD_BOOL isPlaying = false;
 static bool IsMuted = false;
 
 static const SoundDataEntry all_sound_data[] = {
-  {SFX_ID::FALLBACK,            "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::FOOTSTEP_1,          "assets/audio/sfx/footStepSound_1.wav"},
-  {SFX_ID::FOOTSTEP_2,          "assets/audio/sfx/footStepSound_2.wav"},
-  {SFX_ID::FOOTSTEP_3,          "assets/audio/sfx/footStepSound_3.wav"},
-  {SFX_ID::FALLING,             "assets/audio/sfx/TestFalling_6.wav"},      // TODO: Need better sound effect
-  {SFX_ID::MUSHROOM_SPLASH,     "assets/audio/sfx/SplashSound.wav"},        // TODO: Need better sound effect
-  {SFX_ID::SLIME_CONNECT,       "assets/audio/sfx/slimeConnect.wav"},       // Unused
-  {SFX_ID::SLIME_DISCONNECT,    "assets/audio/sfx/slimeDisconnect.wav"},    // Unused
-  {SFX_ID::SLIME_SHUFFLE,       "assets/audio/sfx/Shuffle_3.wav"},
-  {SFX_ID::GOAL,                "assets/audio/sfx/Goal.wav"},
-  {SFX_ID::FLOATING,            "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE_SLIME_MELTING,"assets/audio/sfx/sizzleSlimeMelting.wav"}, // TODO: Need better sound effect
-  {SFX_ID::PUSH,                "assets/audio/sfx/push.wav"},
-  {SFX_ID::HALF_PUSH,           "assets/audio/sfx/halfPush.wav"},
-  {SFX_ID::UI_BUTTON_SELECT,    "assets/audio/sfx/UIButtonSwitch.wav"},
-  {SFX_ID::UI_BUTTON_PRESSED,   "assets/audio/sfx/UIButtonPush.wav"},
-  {SFX_ID::SOLID_BLOCK,         "assets/audio/sfx/solidBlock.wav"},
-  {SFX_ID::ALIEN_AAH,           "assets/audio/sfx/alien_ah_2.wav"},         // TODO: Need better sound effect
+  {SFX_ID::FALLBACK,              "assets/audio/sfx/fallback.wav"},
+  {SFX_ID::FOOTSTEP_1,            "assets/audio/sfx/footStepSound_1.wav"},
+  {SFX_ID::FOOTSTEP_2,            "assets/audio/sfx/footStepSound_2.wav"},
+  {SFX_ID::FOOTSTEP_3,            "assets/audio/sfx/footStepSound_3.wav"},
+  {SFX_ID::FALLING,               "assets/audio/sfx/TestFalling_6.wav"},      // TODO: Need better sound effect
+  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},        // TODO: Need better sound effect
+  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused
+  {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect.wav"},    // Unused
+  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/Shuffle_3.wav"},
+  {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
+  {SFX_ID::FLOATING,              "assets/audio/sfx/floating.wav"},
+  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzleSlimeMelting.wav"},
+  {SFX_ID::PUSH,                  "assets/audio/sfx/push.wav"},
+  {SFX_ID::HALF_PUSH,             "assets/audio/sfx/halfPush.wav"},
+  {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},
+  {SFX_ID::UI_BUTTON_PRESSED,     "assets/audio/sfx/UIButtonPush.wav"},
+  {SFX_ID::SOLID_BLOCK,           "assets/audio/sfx/solidBlock.wav"},
+  {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah_5.wav"},
+  {SFX_ID::LAVA_CREATURE_IN_LAVA, "assets/audio/sfx/LavaCreatureInLava_1.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -124,7 +122,7 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
   FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
   if(sfx == nullptr){
     assert(id != SFX_ID::FALLBACK);
-    PlaySFX(SFX_ID::FALLBACK);
+    PlaySFX(SFX_ID::FALLBACK, 0.5f);
     printf("No sound found! Missing SFX ID = %d\n", (int)id);
   }
   int channel_index = GetAvailableChannelIndex(g_audioSystem);
@@ -250,11 +248,7 @@ void PlayFloatingSFX(AudioSystem* audio, float Volume) {
 }
 
 void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio) {
-  // TODO: Choose if we want to keep both soundeffects or just keep one of them
-  // PlaySFX(SFX_ID::MUSHROOM_SPLASH, 1);
-  PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.25);
-  // PlaySFX(SFX_ID::ALIEN_AAH, 2.0f);
-
+  PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA);
 }
 
 
@@ -339,6 +333,7 @@ bool muteSong(bool muted) {
   return false;
 }
 
+// Some music tracks was to loud, So I use these 2 functions to lower the volume of some tracks by default.
 float getDefaultMusicVolume(SONG_ID song) {
   switch (song) {
     case SONG_ID::THEME: {
@@ -368,7 +363,6 @@ void setDefaultMusicVolume(FMOD_CHANNEL* channel) {
 }
 
 void enableAllSoundEffects() {
-  // Checks is
   if (g_audioSystem->enableSoundEffects == true) {
     g_audioSystem->enableSoundEffects = false;
   } else {
