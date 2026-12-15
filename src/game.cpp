@@ -37,77 +37,45 @@ static bool show_controls = true;
 static bool g_keep_level = false;
 
 // Every level needs it's path here
-static const char* LEVEL_PATHS[] = {
-  "assets/levels/level_01.tmj",
-  "assets/levels/level_02.tmj",
-  "assets/levels/level_03.tmj",
-  "assets/levels/level_04.tmj",
-  "assets/levels/level_05.tmj",
-  "assets/levels/level_06.tmj",
-  "assets/levels/level_07.tmj",
-  "assets/levels/level_08.tmj",
-  "assets/levels/level_09.tmj",
-  "assets/levels/level_10.tmj", 
-  "assets/levels/level_11.tmj",
-  "assets/levels/level_12.tmj",
-  "assets/levels/level_13.tmj",
-  "assets/levels/level_14.tmj",
-  "assets/levels/level_15.tmj",
-  "assets/levels/Lava_level_01.tmj",
-  "assets/levels/Lava_level_02.tmj",
-  "assets/levels/Lava_level_03.tmj",
-  "assets/levels/Lava_level_04.tmj",
-  "assets/levels/Lava_level_05.tmj",
-  "assets/levels/Lava_level_06.tmj",
-  "assets/levels/Lava_level_07.tmj",
-  "assets/levels/Lava_level_08.tmj",
-  "assets/levels/level_end.tmj",
-  "assets/levels/level_Test.tmj",
-};
-// Every level need a level text or it crashes
-static const char* LEVEL_TEXTS[] = {
-  "Arrow keys/WASD to move", // level_01
-  "Press ESC for the full controls", // level_02
-  "", // level_03
-  "Z to undo, R to reset. ", // level_04
-  "", // level_05
-  "", // level_06
-  "Use the enviroment to move inside the slime", // level_07
-  "", // level_08
-  "", // level_09
-  "Use the enviroment to shape yourself", // level_10
-  "", // level_11
-  "", // level_12
-  "", // level_13
-  "", // level_14
-  "", // level_15
-  "", // lava_level_01
-  "", // lava_level_02
-  "", // lava_level_03
-  "", // lava_level_04
-  "", // lava_level_05
-  "", // lava_level_06
-  "", // lava_level_07
-  "", // lava_level_08
-  "THANK YOU FOR PLAYING!", // level_end
-  "Test level", // level_Test
-};
+static const LevelInfo LEVELS[] = {
+  // Normal
+  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move",                     3, LevelGroup::Normal},
+  {"assets/levels/level_02.tmj", "Press ESC for the full controls",             3, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ",                     3, LevelGroup::Normal},
+  {"assets/levels/level_05.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_06.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 3, LevelGroup::Normal},
+  {"assets/levels/level_08.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_09.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",        3, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_12.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_13.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_14.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_15.tmj", "",                                            3, LevelGroup::Normal},
 
-static const int LEVEL_UPSCALES[] = {
-  //1-5
-  3, 3, 3, 3, 3,
-  //6-10
-  3, 3, 3, 3, 3,
-  //11-15
-  3, 3, 3, 3, 3,
-  //16-20
-  3, 3, 3, 3, 3,
-  //21-25
-  3, 3, 3,
-  //end and test
-  3, 3,
+  // Lava
+  {"assets/levels/Lava_level_01.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_02.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_03.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_04.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_05.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_06.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_07.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_08.tmj", "", 3, LevelGroup::Lava},
+
+  // Ice
+  // {"assets/levels/Ice_level_01.tmj", "", 3, LevelGroup::Ice},
+
+  // Lava + Ice
+  // {"assets/levels/LavaIce_level_01.tmj", "", 3, LevelGroup::LavaIce},
+
+  // Hiden
+  {"assets/levels/level_end.tmj",  "THANK YOU FOR PLAYING!", 3, LevelGroup::Hidden},
+  {"assets/levels/level_Test.tmj", "Test level",             3, LevelGroup::Hidden},
 };
-static_assert(std::size(LEVEL_UPSCALES) == std::size(LEVEL_PATHS), "LEVEL_UPSCALES must match LEVEL_PATHS");
+static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
 extern "C" {
   
@@ -115,10 +83,11 @@ extern "C" {
     gameplay->pending_level = -1;
     gameplay->paused = false;
     gameplay->pause_index = 0;
-    static_assert(std::size(LEVEL_PATHS) == std::size(LEVEL_TEXTS), "LEVEL_PATHS and LEVEL_TEXTS must have the same number of entries");
+
     gameplay->loadedLevelCount = 0;
     
-  for(const char* path : LEVEL_PATHS){
+  for(const LevelInfo& info : LEVELS){
+    const char* path = info.path;
     if(!std::filesystem::exists(path)){
       fprintf(stderr, "CRASH: level file not found: %s\n", path);
       fflush(stderr);
@@ -204,7 +173,8 @@ extern "C" {
       break;
       }
       case SCENE_TYPES::LEVELSELECT:
-      data->transition.fade_time_duration = 0.3f;
+        data->transition.fade_time_duration = 0.3f;
+      ResetLevelSelect();
       break;
       case SCENE_TYPES::CREDITS:
       break;
@@ -663,7 +633,7 @@ extern "C" {
     }
     if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
       if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME, false);
-      gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
+      gameplay->currentLevelIndex = LEVEL_COUNT - 1;
       StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
     }
     if(editorData->edit_level){
@@ -728,7 +698,7 @@ extern "C" {
       break;
       case SCENE_TYPES::LEVELSELECT:{
         if(transition->state == Transition::FadeTo) break;
-        int picked = UpdateLevelSelect(&data->input, (int)std::size(LEVEL_PATHS));
+        int picked = UpdateLevelSelect(&data->input, LEVELS, LEVEL_COUNT);
         if(picked == LEVELSELECT_BACK){
           SCENE_TYPES back = data->scene_previous;
           g_keep_level = (back == SCENE_TYPES::GAME);
@@ -809,7 +779,7 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
       break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;
-        int upscale = (idx >= 0 && idx < (int)std::size(LEVEL_UPSCALES)) ? LEVEL_UPSCALES[idx] : UPSCALE_FACTOR;
+        int upscale = (idx >= 0 && idx < LEVEL_COUNT) ? LEVELS[idx].upscale : UPSCALE_FACTOR;
         camera::SetTileSize((float)(TILE_SIZE_PX_RAW * upscale));
         Sprite* level_background = GetSprite(SPRITE_ID::Space_Test_Background, data->spriteBuffer);
         int w, h;
@@ -845,7 +815,6 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         RenderEntities(data, renderer);
         
         int level_index = data->scenes.gameplay.currentLevelIndex;
-        int text_count = (int)(sizeof(LEVEL_TEXTS) / sizeof(LEVEL_TEXTS[0]));
 
         if (!data->scenes.gameplay.paused){
           if (speed_up == true)
@@ -853,8 +822,8 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
             RenderSprite_World(speed_up_sprite, renderer, nullptr, w * 0.95f, h * 0.92f, asset_scale_background_asset/5);
           }
           
-        if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
-          RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
+        if(level_index >= 0 && level_index < LEVEL_COUNT && !IsStringEmpty(LEVELS[level_index].text)){
+          RenderText(&data->font_Game, LEVELS[level_index].text, renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);       
         }
 
       }
@@ -879,7 +848,7 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
       }
       break;}
       case SCENE_TYPES::LEVELSELECT:
-      DrawLevelSelect(data, renderer, LEVEL_PATHS, (int)std::size(LEVEL_PATHS));
+      DrawLevelSelect(data, renderer, LEVELS, LEVEL_COUNT);
       break;
       case SCENE_TYPES::CREDITS:
       break;
