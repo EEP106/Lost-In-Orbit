@@ -20,21 +20,14 @@ static const SPRITE_ID PLANET_SPRITES[GROUP_COUNT] = {
 };
 static const char* GROUP_NAMES[GROUP_COUNT] = {"Normal", "Lava", "Ice", "Lava + Ice"};
 
-struct Circle { float x, y, r; };
-
 static View mapView = View::Planets;
 static int selectedPlanet = 0;
 static int selectedLevel = 0;
 static SDL_FRect levelTextRect[MAX_LEVELS];
-static Circle planetRect[GROUP_COUNT];
+static SDL_FRect planetRect[GROUP_COUNT];
 
 static bool Inside(const SDL_FRect& r, float x, float y){
   return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
-}
-
-static bool InsideCircle(const Circle& c, float x, float y){
-  float dx = x - c.x, dy = y - c.y;
-  return dx * dx + dy * dy < c.r * c.r;
 }
 
 static float TextWidth(FontAtlas* font, const char* text){
@@ -47,7 +40,6 @@ static void Tint(FontAtlas* font, bool highlighted){
   SDL_SetTextureColorMod(font->atlasTexture, 255, highlighted ? 220 : 255, highlighted ? 0 : 255);
 }
 
-// Fills out[] with the global level indices that belong to the group, in table order. Returns how many.
 static int Collect(const LevelInfo* levels, int count, int group, int* out){
   int n = 0;
   for(int i = 0; i < count && n < MAX_LEVELS; i++){
@@ -66,7 +58,7 @@ static void OpenGroup(int group){
 void ResetLevelSelect(){
   mapView = View::Planets;
   std::fill(std::begin(levelTextRect), std::end(levelTextRect), SDL_FRect{});
-  std::fill(std::begin(planetRect), std::end(planetRect), Circle{});
+  std::fill(std::begin(planetRect), std::end(planetRect), SDL_FRect{});
 }
 
 int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count){
@@ -77,7 +69,7 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count){
     if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedPlanet = (selectedPlanet + 1) % GROUP_COUNT;
 
     for(int i = 0; i < GROUP_COUNT; i++){
-      if(!InsideCircle(planetRect[i], input->mouse_x, input->mouse_y)) continue;
+      if(!Inside(planetRect[i], input->mouse_x, input->mouse_y)) continue;
       if(input->mouse_magnitude > 0.1f) selectedPlanet = i;
       if(MousePressed(input, MouseButtons::LEFT)){ OpenGroup(i); return -1; }
     }
@@ -130,6 +122,7 @@ static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
     float cx = w * p.x;
     float cy = h * p.y;
     float diameter = h * p.size;
+    //scale size of planet when selected
     float d = diameter * (selected ? 1.05f : 1.0f);
 
     Sprite* planet = GetSprite(PLANET_SPRITES[i], data->spriteBuffer);
@@ -140,7 +133,7 @@ static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
     RenderSprite_World(planet, renderer, nullptr, cx, cy, d / (cell_w * UPSCALE_FACTOR));
     SDL_SetTextureColorMod(planet->texture, 255, 255, 255);
 
-    planetRect[i] = {cx, cy, diameter / 2.0f};   // click area, uses the un-enlarged size so it doesn't flicker
+    planetRect[i] = {cx - diameter / 2.0f, cy - diameter / 2.0f, diameter, diameter};
   }
 }
 
@@ -187,5 +180,5 @@ void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
   RenderSprite_World(menu_background, renderer, nullptr, w / 2.0f, h / 2.0f, menuScale);
 
   if(mapView == View::Planets) DrawPlanets(data, renderer, w, h);
-  else                        DrawList(data, renderer, levels, count, w, h);
+  else DrawList(data, renderer, levels, count, w, h);
 }
