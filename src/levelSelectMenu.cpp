@@ -36,10 +36,6 @@ static float TextWidth(FontAtlas* font, const char* text){
   return w;
 }
 
-static void Tint(FontAtlas* font, bool highlighted){
-  SDL_SetTextureColorMod(font->atlasTexture, 255, highlighted ? 220 : 255, highlighted ? 0 : 255);
-}
-
 static int Collect(const LevelInfo* levels, int count, int group, int* out){
   int n = 0;
   for(int i = 0; i < count && n < MAX_LEVELS; i++){
@@ -137,6 +133,11 @@ static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
   }
 }
 
+// same order as LevelGroup / PLANET_SPRITES
+static const SPRITE_ID LEVEL_SPRITES[GROUP_COUNT] = {
+  SPRITE_ID::Level_Slime, SPRITE_ID::Level_Lava, SPRITE_ID::Level_Ice, SPRITE_ID::Level_Ice_And_Lava,
+};
+
 static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int count, int w, int h){
   FontAtlas* font = &data->font_Game;
   const float glyph_h = font->glyphs['H'].atlasPosition.h;
@@ -153,22 +154,31 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
     return;
   }
 
+  Sprite* sprite = GetSprite(LEVEL_SPRITES[selectedPlanet], data->spriteBuffer);
+  float sprite_w = (float)sprite->width / std::max(1, sprite->sprite_count_x);
+
   int rows = (n + COLS - 1) / COLS;
-  float line_h = (h * 0.80f) / rows;
-  float textScale = std::min(1.0f, line_h / (glyph_h * 1.1f));
-  float col_w = (w * 0.90f) / COLS;
+  float cell_w = (w * 0.90f) / COLS;
+  float cell_h = (h * 0.80f) / rows;
+  float size = std::min(cell_w, cell_h) * 0.9f;
+  float textScale = size * 0.4f / glyph_h;
 
   for(int i = 0; i < n; i++){
-    char label[32];
-    snprintf(label, sizeof(label), "Level %d", i + 1);
-    float x = w * 0.05f + (i / rows) * col_w;
-    float y = h * 0.14f + (i % rows) * line_h;
-    levelTextRect[i] = {x, y, TextWidth(font, label) * textScale, glyph_h * textScale};
+    float cx = w * 0.05f + (i / rows) * cell_w + cell_w / 2.0f;
+    float cy = h * 0.14f + (i % rows) * cell_h + cell_h / 2.0f;
+    bool selected = (i == selectedLevel);
 
-    Tint(font, i == selectedLevel);
-    RenderText(font, label, renderer, nullptr, x, y, Alignment::Left, textScale);
+    SDL_Color c = selected ? PLANET_SELECTED_TINT : PLANET_NORMAL_TINT;
+    SDL_SetTextureColorMod(sprite->texture, c.r, c.g, c.b);
+    RenderSprite_World(sprite, renderer, nullptr, cx, cy, size / (sprite_w * UPSCALE_FACTOR));
+    SDL_SetTextureColorMod(sprite->texture, 255, 255, 255);
+
+    char label[16];
+    snprintf(label, sizeof(label), "%d", i + 1);
+    RenderText(font, label, renderer, nullptr, cx, cy - glyph_h * textScale / 2.0f, Alignment::Centered, textScale);
+
+    levelTextRect[i] = {cx - size / 2.0f, cy - size / 2.0f, size, size};
   }
-  Tint(font, false);
 }
 
 void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int count){
