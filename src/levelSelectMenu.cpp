@@ -102,7 +102,7 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count){
 struct PlanetLayout { float x, y, size; };
 static const PlanetLayout PLANET_LAYOUT[GROUP_COUNT] = {
   //x % of screen width, y percent of screen height, size percent of sceen height
-  {0.15f, 0.5f, 0.4f},   // Normal
+  {0.15f, 0.5f, 0.5f},   // Normal
   {0.5, 0.3, 0.6f},   // Lava
   {0.5, 0.7, 0.6f},   // Ice
   {0.85f, 0.5f, 0.4f},   // Lava + Ice
