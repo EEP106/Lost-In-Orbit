@@ -30,8 +30,8 @@
 AudioSystem* g_audioSystem;
 
 // Better random generator according to CLion
-std::random_device rd;
-std::mt19937 rng(rd());
+static std::random_device rd;
+static std::mt19937 rng(rd());
 std::uniform_int_distribution<int> randomZeroToTwo(0, 2);
 
 static int randomSFX_3 = 0;

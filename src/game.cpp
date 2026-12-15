@@ -29,6 +29,11 @@
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
+#include <random>
+
+static std::random_device rd;
+static std::mt19937 rng(rd());
+std::uniform_real_distribution<float> distribution(20.0f, 60.0f);
 
 // bool to control whether walkable outlines are shown
 static bool show_grid = false;
@@ -36,6 +41,7 @@ static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
 static bool Paused = false;
+static float randomAlienNoiseTime = distribution(rng);
 
 
 
@@ -170,6 +176,9 @@ extern "C" {
     resetCells(GetCurrentLevel(gameplay));
     CreateEntities(&gameplay->levels[gameplay->currentLevelIndex], arena_entities);
     gameplay->activePlayerIndex = 0;
+    gameplay->lavaCreatureIntoLava = false;
+    gameplay->lavaCreatureIntoLavaSoundTimer = 0;
+    gameplay->lavaCreatureIntoLavaNextSound = 0;
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
@@ -659,8 +668,8 @@ extern "C" {
       }
       break;}
     }
-  }  
-  
+    gameplay->lavaCreatureIntoLava = HasTile(3,level);
+  }
   void Update(GameData* data,float dt){
     TitleScreen* titlescreen = &data->scenes.titlescreen;
     Gameplay* gameplay = &data->scenes.gameplay;
@@ -701,6 +710,21 @@ extern "C" {
     }
     if (KeyPressed(&data->input, SDL_SCANCODE_N)) {
       enableAllSoundEffects();
+    }
+    if (gameplay->lavaCreatureIntoLava) {
+      printf("The creature is currently in lava\n");
+      gameplay->lavaCreatureIntoLavaSoundTimer += dt;
+      if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+      if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
+        PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
+        printf("Alien shows it content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
+        gameplay->lavaCreatureIntoLavaSoundTimer = 0;
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+    } else {
+      printf("The creature is currently NOT in lava\n");
     }
     
     if(transition->state != Transition::Inactive){

@@ -29,6 +29,10 @@ struct Gameplay {
   int pause_index;
   int previous_pause_button_index;
   int pending_level = -1;
+
+  bool lavaCreatureIntoLava;
+  float lavaCreatureIntoLavaSoundTimer;
+  float lavaCreatureIntoLavaNextSound;
 };
 
 struct Transition {

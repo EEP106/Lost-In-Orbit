@@ -43,6 +43,7 @@ void CreateEntities(LevelData* lvl_data, Arena* arena);
 Entity* GetNextAvailableEntity(Entity* entityBuffer, int bufferSize);
 void AddEntity(ENTITY_ID entity_id, int x, int y, LevelData* level);
 void RemoveEntity(int x, int y, LevelData* level);
+bool HasTile(uint16_t tileID, LevelData* level);
 uint16_t GetCellID(LevelData* level ,int x, int y);
 Entity* GetEntity(LevelData* level, int x, int y, int* entityIndex = nullptr);
 Entity* GetEntity(Entity** entities, int length, int x, int y, int* entityIndex = nullptr);

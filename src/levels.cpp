@@ -271,6 +271,17 @@ void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
     }
   }
 }
+bool HasTile(uint16_t tileID, LevelData* level) {
+  int cellCount = level->w * level->h;
+
+  for (int i = 0; i < cellCount; i++) {
+    if (level->cells[i] == tileID)
+    {
+      return true;
+    }
+  }
+  return false;
+}
 
 uint16_t GetCellID(LevelData* level, int x, int y){
   return level->cells[y * level->w + x];
