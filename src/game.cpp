@@ -150,6 +150,7 @@ extern "C" {
     AssetManagement::LoadAllSprites(data->spriteBuffer, renderer);
     data->imGui_context = ImGui::GetCurrentContext();
     AssetManagement::LoadFont(renderer, "assets/fonts/ByteBounce.ttf", &data->font, 48);
+    AssetManagement::LoadFont(renderer, "assets/fonts/TestFont-Regular.ttf", &data->font_Old, 68);
     AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Game, 48);
     AssetManagement::LoadAllTilesets(data->tilesetBuffer, data->arena_images);
     

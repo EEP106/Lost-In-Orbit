@@ -82,6 +82,7 @@ struct GameData {
   uint64_t* ticks_total;
   FontAtlas font;
   FontAtlas font_Game;
+  FontAtlas font_Old;
   
   bool running;
   Memory::Arena* arena_main;
