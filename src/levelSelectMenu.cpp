@@ -63,15 +63,15 @@ void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const char* const* 
   FontAtlas* font = &data->font_Game;
   const float glyph_h = font->glyphs['H'].atlasPosition.h;
 
-  SDL_SetRenderDrawColor(renderer, 12, 12, 30, 255);
-  SDL_FRect full = {0, 0, (float)w, (float)h};
-  SDL_RenderFillRect(renderer, &full);
+  Sprite* menu_background = GetSprite(SPRITE_ID::Map_Background, data->spriteBuffer);
+  float menuScale = std::max((float)w / menu_background->width, (float)h / menu_background->height) / UPSCALE_FACTOR;
+  RenderSprite_World(menu_background, renderer, nullptr, w / 2.0f, h / 2.0f, menuScale);
 
-  RenderText(font, "Select level (ESC to go back)", renderer, nullptr, w / 2.0f, h * 0.04f, Alignment::Centered);
+  RenderText(font, "Select level (ESC to go back)", renderer, nullptr, w / 2.0f, h, Alignment::Centered);
 
   int rows = (count + COLS - 1) / COLS;
   float line_h = (h * 0.80f) / rows;
-  float scale = std::min(1.0f, line_h / (glyph_h * 1.1f));
+  float textScale = std::min(1.0f, line_h / (glyph_h * 1.1f));
   float col_w = (w * 0.90f) / COLS;
 
   for(int i = 0; i < count; i++){
@@ -79,10 +79,10 @@ void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const char* const* 
     Label(paths[i], label, sizeof(label));
     float x = w * 0.05f + (i / rows) * col_w;
     float y = h * 0.14f + (i % rows) * line_h;
-    g_rects[i] = {x, y, TextWidth(font, label) * scale, glyph_h * scale};
+    g_rects[i] = {x, y, TextWidth(font, label) * textScale, glyph_h * textScale};
 
     Tint(font, i == g_sel);
-    RenderText(font, label, renderer, nullptr, x, y, Alignment::Left, scale);
+    RenderText(font, label, renderer, nullptr, x, y, Alignment::Left, textScale);
   }
   Tint(font, false);
 }
