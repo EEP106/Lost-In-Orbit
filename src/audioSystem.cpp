@@ -41,7 +41,7 @@ static int randomSFX_3 = 0;
 static int previousSong = randomZeroToTwo(rng);
 static FMOD_BOOL isPlaying = false;
 // Don't actually need this here and can just use g_audioSystem->IsMuted, but it still works for now
-static bool IsMuted = true;
+static bool IsMuted = false;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,         "assets/audio/sfx/fallback.wav"},
@@ -83,6 +83,7 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
   // DEFAULT VOLUME FOR MUSIC HERE!!!
   g_audioSystem->musicDefaultVolume = 0.4f;
   g_audioSystem->fadeLength = 48000 * 4;
+  g_audioSystem->enableSoundEffects = true;
 
   audio->initialized = true;
 }
