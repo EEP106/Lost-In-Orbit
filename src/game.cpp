@@ -202,12 +202,10 @@ extern "C" {
         assert(gameplay->initialized);
         if(!g_keep_level){
           StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+          playBackgroundSong();
         }
         g_keep_level = false;
       break;
-        StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
-        playBackgroundSong();
-        break;
       }
       case SCENE_TYPES::LEVELSELECT:
       data->transition.fade_time_duration = 0.3f;

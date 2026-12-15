@@ -10,6 +10,8 @@
 #include "leveleditor.h"
 // TODO: Change the volume values based on what background song is playing so that one is not to loud/quiet
 
+// TODO: Merge this branch into Main, but before hand mute the entire game in one place.
+
 // TODO: Remove the push sound effect / Half the length of it when it is pushed into lava.
 
 // TODO: Change volume levels so the music & the SFX fit each other perfectly
@@ -312,7 +314,6 @@ void muffleSong(bool paused) {
   if (paused && !IsMuted) {
     FMOD_Channel_SetVolume(g_audioSystem->currentChannel, getDefaultMusicVolume(g_audioSystem->song_id) / 4);
   } else if (!paused && !IsMuted) {
-    printf("muffleSong called to return default value\n");
     setDefaultMusicVolume(g_audioSystem->currentChannel);
   }
 }
