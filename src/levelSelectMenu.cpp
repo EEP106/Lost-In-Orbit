@@ -100,11 +100,11 @@ static const PlanetLayout PLANET_LAYOUT[GROUP_COUNT] = {
   //x % of screen width, y percent of screen height, size percent of sceen height
   {0.15f, 0.5f, 0.5f},   // Normal
   {0.5, 0.3, 0.6f},   // Lava
-  {0.5, 0.7, 0.6f},   // Ice
+  {0.5, 0.74, 0.5f},   // Ice
   {0.85f, 0.5f, 0.4f},   // Lava + Ice
 };
 
-static constexpr SDL_Color PLANET_NORMAL_TINT   = {180, 180, 180, 255};
+static constexpr SDL_Color PLANET_NORMAL_TINT   = {200, 200, 200, 255};
 static constexpr SDL_Color PLANET_SELECTED_TINT = {255, 255, 255, 255};
 
 static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
