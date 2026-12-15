@@ -6,14 +6,25 @@
 #include "gameState.h"
 #include "rendering.h"
 #include <algorithm>
-#include <cstring>
+#include <cstdio>
 
 static constexpr int COLS = 3;
 static constexpr int MAX_LEVELS = 128;
+static constexpr int GROUP_COUNT = (int)LevelGroup::Hidden;
 
-static int g_sel = 0;
-static SDL_FRect g_rects[MAX_LEVELS];
-static SDL_FRect g_button = {};
+enum class View { Planets, List };
+
+// must match LevelGroup enum in levelselectmenu.h
+static const SPRITE_ID PLANET_SPRITES[GROUP_COUNT] = {
+  SPRITE_ID::Planet_Slime, SPRITE_ID::Planet_Lava, SPRITE_ID::Planet_Ice, SPRITE_ID::Planet_Ice_And_Lava,
+};
+static const char* GROUP_NAMES[GROUP_COUNT] = {"Normal", "Lava", "Ice", "Lava + Ice"};
+
+static View mapView = View::Planets;
+static int selectedPlanet = 0;
+static int selectedLevel = 0;
+static SDL_FRect levelTextRect[MAX_LEVELS];
+static SDL_FRect planetRect[GROUP_COUNT];
 
 static bool Inside(const SDL_FRect& r, float x, float y){
   return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -25,64 +36,159 @@ static float TextWidth(FontAtlas* font, const char* text){
   return w;
 }
 
-static void Label(const char* path, char* out, int size){
-  const char* name = strrchr(path, '/');
-  name = name ? name + 1 : path;
+static int Collect(const LevelInfo* levels, int count, int group, int* out){
   int n = 0;
-  while(name[n] && name[n] != '.' && n < size - 1){ out[n] = name[n]; n++; }
-  out[n] = '\0';
-}
-
-static void Tint(FontAtlas* font, bool highlighted){
-  SDL_SetTextureColorMod(font->atlasTexture, 255, highlighted ? 220 : 255, highlighted ? 0 : 255);
-}
-
-int UpdateLevelSelect(Input* input, int count){
-  count = std::min(count, MAX_LEVELS);
-  if(KeyPressed(input, SDL_SCANCODE_ESCAPE)) return LEVELSELECT_BACK;
-
-  int rows = (count + COLS - 1) / COLS;
-  if(KeyPressed(input, SDL_SCANCODE_UP))    g_sel = (g_sel - 1 + count) % count;
-  if(KeyPressed(input, SDL_SCANCODE_DOWN))  g_sel = (g_sel + 1) % count;
-  if(KeyPressed(input, SDL_SCANCODE_LEFT))  g_sel = std::max(g_sel - rows, 0);
-  if(KeyPressed(input, SDL_SCANCODE_RIGHT)) g_sel = std::min(g_sel + rows, count - 1);
-
-  for(int i = 0; i < count; i++){
-    if(!Inside(g_rects[i], input->mouse_x, input->mouse_y)) continue;
-    if(input->mouse_magnitude > 0.1f) g_sel = i;
-    if(MousePressed(input, MouseButtons::LEFT)) return i;
+  for(int i = 0; i < count && n < MAX_LEVELS; i++){
+    if((int)levels[i].group == group) out[n++] = i;
   }
-  if(KeyPressed(input, SDL_SCANCODE_RETURN)) return g_sel;
+  return n;
+}
+
+static void OpenGroup(int group){
+  selectedPlanet = group;
+  selectedLevel = 0;
+  mapView = View::List;
+  std::fill(std::begin(levelTextRect), std::end(levelTextRect), SDL_FRect{});
+}
+
+void ResetLevelSelect(){
+  mapView = View::Planets;
+  std::fill(std::begin(levelTextRect), std::end(levelTextRect), SDL_FRect{});
+  std::fill(std::begin(planetRect), std::end(planetRect), SDL_FRect{});
+}
+
+int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count){
+  if(mapView == View::Planets){
+    if(KeyPressed(input, SDL_SCANCODE_ESCAPE)) return LEVELSELECT_BACK;
+
+    if(KeyPressed(input, SDL_SCANCODE_LEFT))  selectedPlanet = (selectedPlanet - 1 + GROUP_COUNT) % GROUP_COUNT;
+    if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedPlanet = (selectedPlanet + 1) % GROUP_COUNT;
+
+    for(int i = 0; i < GROUP_COUNT; i++){
+      if(!Inside(planetRect[i], input->mouse_x, input->mouse_y)) continue;
+      if(input->mouse_magnitude > 0.1f) selectedPlanet = i;
+      if(MousePressed(input, MouseButtons::LEFT)){ OpenGroup(i); return -1; }
+    }
+    if(KeyPressed(input, SDL_SCANCODE_RETURN)) OpenGroup(selectedPlanet);
+    return -1;
+  }
+
+  if(KeyPressed(input, SDL_SCANCODE_ESCAPE)){ mapView = View::Planets; return -1; }
+
+  int idx[MAX_LEVELS];
+  int n = Collect(levels, count, selectedPlanet, idx);
+  if(n == 0) return -1;
+  selectedLevel = std::min(selectedLevel, n - 1);
+
+  int rows = (n + COLS - 1) / COLS;
+  if(KeyPressed(input, SDL_SCANCODE_UP))    selectedLevel = (selectedLevel - 1 + n) % n;
+  if(KeyPressed(input, SDL_SCANCODE_DOWN))  selectedLevel = (selectedLevel + 1) % n;
+  if(KeyPressed(input, SDL_SCANCODE_LEFT))  selectedLevel = std::max(selectedLevel - rows, 0);
+  if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedLevel = std::min(selectedLevel + rows, n - 1);
+
+  for(int i = 0; i < n; i++){
+    if(!Inside(levelTextRect[i], input->mouse_x, input->mouse_y)) continue;
+    if(input->mouse_magnitude > 0.1f) selectedLevel = i;
+    if(MousePressed(input, MouseButtons::LEFT)) return idx[i];
+  }
+  if(KeyPressed(input, SDL_SCANCODE_RETURN)) return idx[selectedLevel];
   return -1;
 }
 
-void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const char* const* paths, int count){
-  count = std::min(count, MAX_LEVELS);
-  int w, h;
-  SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
+struct PlanetLayout { float x, y, size; };
+static const PlanetLayout PLANET_LAYOUT[GROUP_COUNT] = {
+  //x % of screen width, y percent of screen height, size percent of sceen height
+  {0.15f, 0.5f, 0.5f},   // Normal
+  {0.5, 0.3, 0.6f},   // Lava
+  {0.5, 0.7, 0.6f},   // Ice
+  {0.85f, 0.5f, 0.4f},   // Lava + Ice
+};
+
+static constexpr SDL_Color PLANET_NORMAL_TINT   = {180, 180, 180, 255};
+static constexpr SDL_Color PLANET_SELECTED_TINT = {255, 255, 255, 255};
+
+static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
+  FontAtlas* font = &data->font_Game;
+  RenderText(font, "Select a planet (ESC to go back)", renderer, nullptr, w / 2.0f, h * 0.04f, Alignment::Centered);
+
+  for(int i = 0; i < GROUP_COUNT; i++){
+    const PlanetLayout& p = PLANET_LAYOUT[i];
+    bool selected = (i == selectedPlanet);
+
+    float cx = w * p.x;
+    float cy = h * p.y;
+    float diameter = h * p.size;
+    //scale size of planet when selected
+    float d = diameter * (selected ? 1.05f : 1.0f);
+
+    Sprite* planet = GetSprite(PLANET_SPRITES[i], data->spriteBuffer);
+    float cell_w = (float)planet->width / std::max(1, planet->sprite_count_x);
+
+    SDL_Color c = selected ? PLANET_SELECTED_TINT : PLANET_NORMAL_TINT;
+    SDL_SetTextureColorMod(planet->texture, c.r, c.g, c.b);
+    RenderSprite_World(planet, renderer, nullptr, cx, cy, d / (cell_w * UPSCALE_FACTOR));
+    SDL_SetTextureColorMod(planet->texture, 255, 255, 255);
+
+    planetRect[i] = {cx - diameter / 2.0f, cy - diameter / 2.0f, diameter, diameter};
+  }
+}
+
+// same order as LevelGroup / PLANET_SPRITES
+static const SPRITE_ID LEVEL_SPRITES[GROUP_COUNT] = {
+  SPRITE_ID::Level_Slime, SPRITE_ID::Level_Lava, SPRITE_ID::Level_Ice, SPRITE_ID::Level_Ice_And_Lava,
+};
+
+static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int count, int w, int h){
   FontAtlas* font = &data->font_Game;
   const float glyph_h = font->glyphs['H'].atlasPosition.h;
+
+  int idx[MAX_LEVELS];
+  int n = Collect(levels, count, selectedPlanet, idx);
+
+  char title[64];
+  snprintf(title, sizeof(title), "%s levels (ESC to go back)", GROUP_NAMES[selectedPlanet]);
+  RenderText(font, title, renderer, nullptr, w / 2.0f, h * 0.04f, Alignment::Centered);
+
+  if(n == 0){
+    RenderText(font, "No levels", renderer, nullptr, w / 2.0f, h * 0.45f, Alignment::Centered);
+    return;
+  }
+
+  Sprite* sprite = GetSprite(LEVEL_SPRITES[selectedPlanet], data->spriteBuffer);
+  float sprite_w = (float)sprite->width / std::max(1, sprite->sprite_count_x);
+
+  int rows = (n + COLS - 1) / COLS;
+  float cell_w = (w * 0.90f) / COLS;
+  float cell_h = (h * 0.80f) / rows;
+  float size = std::min(cell_w, cell_h) * 0.9f;
+  float textScale = size * 0.4f / glyph_h;
+
+  for(int i = 0; i < n; i++){
+    float cx = w * 0.05f + (i / rows) * cell_w + cell_w / 2.0f;
+    float cy = h * 0.14f + (i % rows) * cell_h + cell_h / 2.0f;
+    bool selected = (i == selectedLevel);
+
+    SDL_Color c = selected ? PLANET_SELECTED_TINT : PLANET_NORMAL_TINT;
+    SDL_SetTextureColorMod(sprite->texture, c.r, c.g, c.b);
+    RenderSprite_World(sprite, renderer, nullptr, cx, cy, size / (sprite_w * UPSCALE_FACTOR));
+    SDL_SetTextureColorMod(sprite->texture, 255, 255, 255);
+
+    char label[16];
+    snprintf(label, sizeof(label), "%d", i + 1);
+    RenderText(font, label, renderer, nullptr, cx, cy - glyph_h * textScale / 2.0f, Alignment::Centered, textScale);
+
+    levelTextRect[i] = {cx - size / 2.0f, cy - size / 2.0f, size, size};
+  }
+}
+
+void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int count){
+  int w, h;
+  SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
 
   Sprite* menu_background = GetSprite(SPRITE_ID::Map_Background, data->spriteBuffer);
   float menuScale = std::max((float)w / menu_background->width, (float)h / menu_background->height) / UPSCALE_FACTOR;
   RenderSprite_World(menu_background, renderer, nullptr, w / 2.0f, h / 2.0f, menuScale);
 
-  RenderText(font, "Select level (ESC to go back)", renderer, nullptr, w / 2.0f, h, Alignment::Centered);
-
-  int rows = (count + COLS - 1) / COLS;
-  float line_h = (h * 0.80f) / rows;
-  float textScale = std::min(1.0f, line_h / (glyph_h * 1.1f));
-  float col_w = (w * 0.90f) / COLS;
-
-  for(int i = 0; i < count; i++){
-    char label[32];
-    Label(paths[i], label, sizeof(label));
-    float x = w * 0.05f + (i / rows) * col_w;
-    float y = h * 0.14f + (i % rows) * line_h;
-    g_rects[i] = {x, y, TextWidth(font, label) * textScale, glyph_h * textScale};
-
-    Tint(font, i == g_sel);
-    RenderText(font, label, renderer, nullptr, x, y, Alignment::Left, textScale);
-  }
-  Tint(font, false);
+  if(mapView == View::Planets) DrawPlanets(data, renderer, w, h);
+  else DrawList(data, renderer, levels, count, w, h);
 }
