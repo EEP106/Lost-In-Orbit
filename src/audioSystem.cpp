@@ -41,7 +41,7 @@ static int randomSFX_3 = 0;
 static int previousSong = randomZeroToTwo(rng);
 static FMOD_BOOL isPlaying = false;
 // Don't actually need this here and can just use g_audioSystem->IsMuted, but it still works for now
-static bool IsMuted = false;
+static bool IsMuted = true;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,         "assets/audio/sfx/fallback.wav"},
@@ -114,6 +114,11 @@ void IsMutedCheckBeforePlaying() {
 }
 
 void PlaySFX(SFX_ID id, float volume, float pitch){
+
+  if (g_audioSystem->enableSoundEffects == false) {
+    return;
+  }
+
   assert(id != SFX_ID::COUNT);
   FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
   if(sfx == nullptr){
@@ -133,6 +138,7 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
 }
 
 void PlaySong(SONG_ID id){
+
   g_audioSystem->song_id = id;
 
   printf("PlaySong(%d)\n", (int)id);
@@ -358,6 +364,15 @@ void setDefaultMusicVolume(FMOD_CHANNEL* channel) {
     return;
   }
   FMOD_Channel_SetVolume(channel, getDefaultMusicVolume(g_audioSystem->song_id));
+}
+
+void enableAllSoundEffects() {
+  // Checks is
+  if (g_audioSystem->enableSoundEffects == true) {
+    g_audioSystem->enableSoundEffects = false;
+  } else {
+    g_audioSystem->enableSoundEffects = true;
+  }
 }
 
 namespace AssetManagement{

@@ -61,6 +61,8 @@ struct AudioSystem{
   FMOD_SOUND* song;
   FMOD_CHANNEL* song_channel;
 
+  bool enableSoundEffects;
+
 };
 
 // global promise
@@ -81,6 +83,7 @@ void muffleSong(bool paused);
 bool muteSong(bool muted);
 void setDefaultMusicVolume(FMOD_CHANNEL* channel);
 float getDefaultMusicVolume(SONG_ID song);
+void enableAllSoundEffects();
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

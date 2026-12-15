@@ -698,6 +698,9 @@ extern "C" {
       ChangeScene(data, SCENE_TYPES::TITLESCREEN);
       return;
     }
+    if (KeyPressed(&data->input, SDL_SCANCODE_N)) {
+      enableAllSoundEffects();
+    }
     
     if(transition->state != Transition::Inactive){
       transition->fade_time_elapsed += dt;
