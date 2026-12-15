@@ -682,7 +682,6 @@ extern "C" {
       enableAllSoundEffects();
     }
     if (gameplay->lavaCreatureIntoLava) {
-      printf("The creature is currently in lava\n");
       gameplay->lavaCreatureIntoLavaSoundTimer += dt;
       if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
         gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
@@ -694,7 +693,6 @@ extern "C" {
         gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
       }
     } else {
-      printf("The creature is currently NOT in lava\n");
     }
     
     if(transition->state != Transition::Inactive){
