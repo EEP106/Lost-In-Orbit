@@ -47,15 +47,15 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_3,            "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING,               "assets/audio/sfx/TestFalling_6.wav"},      // TODO: Need better sound effect
   {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},        // TODO: Need better sound effect
-  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused
-  {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect.wav"},    // Unused
-  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/Shuffle_3.wav"},
+  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused TODO: Need better sound effect
+  {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},// Unused
+  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/Shuffle_3.wav"},          // Sounds good but need some more work
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING,              "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzleSlimeMelting.wav"},
+  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzleSlimeMelting.wav"}, // Might need some adjusting
   {SFX_ID::PUSH,                  "assets/audio/sfx/push.wav"},
   {SFX_ID::HALF_PUSH,             "assets/audio/sfx/halfPush.wav"},
-  {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},
+  {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},     // TODO: Need better sound effect
   {SFX_ID::UI_BUTTON_PRESSED,     "assets/audio/sfx/UIButtonPush.wav"},
   {SFX_ID::SOLID_BLOCK,           "assets/audio/sfx/solidBlock.wav"},
   {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah_5.wav"},
@@ -79,8 +79,12 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
   g_audioSystem = audio;
 
   // DEFAULT VOLUME FOR MUSIC HERE!!!
-  g_audioSystem->musicDefaultVolume = 0.4f;
+  // g_audioSystem->musicDefaultVolume = 0.4f; (Unused)
+
+  // How long the fade length is (48000 * amount of seconds)
+  // VERY IMPORTANT TO USE/DECIDE LATER HOW LONG THE FADE SHOULD BE
   g_audioSystem->fadeLength = 48000 * 4;
+
   g_audioSystem->enableSoundEffects = true;
 
   audio->initialized = true;
@@ -162,6 +166,7 @@ void PlaySong(SONG_ID id){
       song_name = "assets/audio/music/background_3.ogg";
       break;
     case SONG_ID::NONE:
+      FMOD_Channel_Stop(g_audioSystem->song_channel);
       break;
     default:
       song_name = "assets/audio/music/homm2Song.ogg";
@@ -188,8 +193,6 @@ void PlaySong(SONG_ID id){
     IsMutedCheckBeforePlaying();
     g_audioSystem->nextChannel = !g_audioSystem->nextChannel;
 
-    // How long the fade length is (48000 * amount of seconds)
-    // VERY IMPORTANT TO USE/DECIDE LATER HOW LONG THE FADE SHOULD BE
     unsigned long long dspClock;
 
     if (fromMusicChannel == nullptr) {
@@ -343,14 +346,15 @@ float getDefaultMusicVolume(SONG_ID song) {
       return 1.0f;
     }
     case SONG_ID::BACKGROUND_2: {
-      return 0.5;
+      return 0.35;
     }
     case SONG_ID::BACKGROUND_3: {
-      return 0.2f;
+      return 0.35;
     }
     default:
       break;
   }
+  assert(false && "getDefaultMusicVolume called and returned false");
   return false;
 }
 

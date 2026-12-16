@@ -74,7 +74,7 @@ void MoveSlime(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* co
 
       if (IsSolid(targetX, targetY, level)){
         slimeMovableStates[i] = SlimeMovable::Blocked;
-        // PlaySFX(SFX_ID::SLIME_DISCONNECT); TODO: Needs a better sound effect
+        // PlaySFX(SFX_ID::SLIME_DISCONNECT); // TODO: Decide if there should be a soundeffect for this
         break;
       }
 
