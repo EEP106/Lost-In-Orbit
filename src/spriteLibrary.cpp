@@ -77,7 +77,12 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::test_entity, "assets/sprites/fallback.png"},
   {SPRITE_ID::Background_Asteroid_1, "assets/sprites/Background_Asteroid_1.png"},
   {SPRITE_ID::Background_Asteroid_2, "assets/sprites/Background_Asteroid_2.png"},
-  {SPRITE_ID::Lava_Creature, "assets/sprites/Lava_Creature.png",256,256,4,1,2},
+
+  //  LAVA CREATURE
+  {SPRITE_ID::Lava_Creature_Idle, "assets/sprites/Lava_Creature_Idle.png",256,256,4,1,2},
+  {SPRITE_ID::Lava_Creature_Pushing, "assets/sprites/Lava_Creature_Pushing.png",256,256},
+  {SPRITE_ID::Lava_Creature_Down, "assets/sprites/Lava_Creature_Down.png",256,256,6,1,8},
+  {SPRITE_ID::Lava_Creature_Melting, "assets/sprites/Lava_Creature_Melting.png",256,256,7,1,8},
 };
 
 static SpriteRenderInfo WalkFrame(Entity* entity, Sprite* sprite, float cycles = 1.0f){
@@ -103,6 +108,14 @@ static SPRITE_ID SlimeMoveSprite(int dir){
     default: return SPRITE_ID::Slime_Down;
   }
 }
+/*static SPRITE_ID CreatureMoveSprite(int dir){
+  switch(dir){
+    case 1:  return SPRITE_ID::Lava_Creature_Idle;
+    case 2:  return SPRITE_ID::Lava_Creature_Idle;
+    case 3:  return SPRITE_ID::Lava_Creature_Idle;
+    default: return SPRITE_ID::Lava_Creature_Down;
+  }
+}*/
 
 static SPRITE_ID AlienMoveSprite(int dir){
   switch(dir){
@@ -131,7 +144,6 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
         //prite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
         //return IdleFrame(float_sprite, ticks_total);
      //}
-      
       if (entity->action == Actions::FALLING){
         //return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
         return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), ticks_total);
@@ -144,36 +156,45 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
         else if(entity->x < entity->x_prev) dir = 2;
         else if(entity->y < entity->y_prev) dir = 3;
         else if(entity->y > entity->y_prev) dir = 4;
-        entity->slime_last_move = *ticks_total;
+        entity->entity_last_move = *ticks_total;
       }
       
-      if(dir != 0 && (entity->slime_anim_state == 0 || dir != entity->slime_anim_dir)){
-        entity->slime_anim_state = 1;
-        entity->slime_anim_dir = dir;
-        entity->slime_anim_start = *ticks_total;
+      if(dir != 0 && (entity->entity_anim_state == 0 || dir != entity->entity_anim_dir)){
+        entity->entity_anim_state = 1;
+        entity->entity_anim_dir = dir;
+        entity->entity_anim_start = *ticks_total;
       }
       
-      if(entity->slime_anim_state == 1){
-        Sprite* s = GetSprite(AlienMoveSprite(entity->slime_anim_dir), spritebuffer);
+      if(entity->entity_anim_state == 1){
+        Sprite* s = GetSprite(AlienMoveSprite(entity->entity_anim_dir), spritebuffer);
         uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
-        uint64_t elapsed = *ticks_total - entity->slime_anim_start;
+        uint64_t elapsed = *ticks_total - entity->entity_anim_start;
         if(elapsed < duration){
           return {(int)(elapsed * s->framerate / FPS), s};
         }
-        entity->slime_anim_state = 2;
+        entity->entity_anim_state = 2;
       }
       
-      if(entity->slime_anim_state == 2 && !moving && *ticks_total - entity->slime_last_move > FPS / 4){
-        entity->slime_anim_state = 0;
+      if(entity->entity_anim_state == 2 && !moving && *ticks_total - entity->entity_last_move > FPS / 4){
+        entity->entity_anim_state = 0;
       }
       return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), ticks_total);
 
     } 
-    case ENTITY_ID::LAVACREATURE:
-    return IdleFrame(GetSprite(SPRITE_ID::Lava_Creature, spritebuffer), ticks_total);
-    case ENTITY_ID::TEST_ENTITY:
+    case ENTITY_ID::LAVACREATURE:{
+    if(entity->action == Actions::MOVING){
+        entity->entity_last_move = *ticks_total;
+      }
+      bool pushed = entity->action == Actions::MOVING || (entity->entity_last_move != 0 && *ticks_total - entity->entity_last_move < FPS / 10);
+
+      if(pushed){
+        return {0, GetSprite(SPRITE_ID::Lava_Creature_Pushing, spritebuffer)};   // single frame
+      }
+      return IdleFrame(GetSprite(SPRITE_ID::Lava_Creature_Idle, spritebuffer), ticks_total);
+    }
+    case ENTITY_ID::TEST_ENTITY:{
     return GetSprite(SPRITE_ID::test_entity, spritebuffer);
-    
+    }
     case ENTITY_ID::SLIME:{
       bool moving = entity->action == Actions::MOVING;
       int dir = 0;
@@ -182,27 +203,27 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
         else if(entity->x < entity->x_prev) dir = 2;
         else if(entity->y < entity->y_prev) dir = 3;
         else if(entity->y > entity->y_prev) dir = 4;
-        entity->slime_last_move = *ticks_total;
+        entity->entity_last_move = *ticks_total;
       }
       
-      if(dir != 0 && (entity->slime_anim_state == 0 || dir != entity->slime_anim_dir)){
-        entity->slime_anim_state = 1;
-        entity->slime_anim_dir = dir;
-        entity->slime_anim_start = *ticks_total;
+      if(dir != 0 && (entity->entity_anim_state == 0 || dir != entity->entity_anim_dir)){
+        entity->entity_anim_state = 1;
+        entity->entity_anim_dir = dir;
+        entity->entity_anim_start = *ticks_total;
       }
       
-      if(entity->slime_anim_state == 1){
-        Sprite* s = GetSprite(SlimeMoveSprite(entity->slime_anim_dir), spritebuffer);
+      if(entity->entity_anim_state == 1){
+        Sprite* s = GetSprite(SlimeMoveSprite(entity->entity_anim_dir), spritebuffer);
         uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
-        uint64_t elapsed = *ticks_total - entity->slime_anim_start;
+        uint64_t elapsed = *ticks_total - entity->entity_anim_start;
         if(elapsed < duration){
           return {(int)(elapsed * s->framerate / FPS), s};
         }
-        entity->slime_anim_state = 2;
+        entity->entity_anim_state = 2;
       }
       
-      if(entity->slime_anim_state == 2 && !moving && *ticks_total - entity->slime_last_move > FPS / 4){
-        entity->slime_anim_state = 0;
+      if(entity->entity_anim_state == 2 && !moving && *ticks_total - entity->entity_last_move > FPS / 4){
+        entity->entity_anim_state = 0;
       }
       return IdleFrame(GetSprite(SPRITE_ID::Slime, spritebuffer), ticks_total);
     }
@@ -225,7 +246,7 @@ Sprite* GetSpriteFromID(ENTITY_ID id, Sprite* spriteBuffer){
   
   switch (id) {
     case ENTITY_ID::LAVACREATURE:
-    sprite_to_return = &spriteBuffer[(int)SPRITE_ID::Lava_Creature];
+    sprite_to_return = &spriteBuffer[(int)SPRITE_ID::Lava_Creature_Idle];
     break;
     case ENTITY_ID::TEST_ENTITY:
     sprite_to_return = &spriteBuffer[(int)SPRITE_ID::test_entity];

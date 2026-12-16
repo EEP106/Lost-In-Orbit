@@ -116,8 +116,8 @@ extern "C" {
     AssetManagement::LoadAllSprites(data->spriteBuffer, renderer);
     data->imGui_context = ImGui::GetCurrentContext();
     AssetManagement::LoadFont(renderer, "assets/fonts/ByteBounce.ttf", &data->font, 48);
-    AssetManagement::LoadFont(renderer, "assets/fonts/TestFont-Regular.ttf", &data->font_Old, 68);
-    AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Game, 48);
+    AssetManagement::LoadFont(renderer, "assets/fonts/Lost_in_orbit_final_version.ttf", &data->font_Game, 58);
+    AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Old, 48);
     AssetManagement::LoadAllTilesets(data->tilesetBuffer, data->arena_images);
     
     SDL_Texture* blackfade = GetSprite(SPRITE_ID::black_1x1, data->spriteBuffer)->texture;
@@ -492,10 +492,13 @@ extern "C" {
         if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
           RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         }
-        if(entity->action == Actions::FALLING){
+          if(entity->action == Actions::FALLING){
           if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
-          RemoveCommand remove(entity);
           commandBuffer->timestamp--;
+          if (entity->id == ENTITY_ID::LAVACREATURE){
+            LavaCreatureFinishMelting(entity, level, commandBuffer);
+          }
+          RemoveCommand remove(entity);
           Queue(commandBuffer, remove);
           commandBuffer->timestamp++;
         }
@@ -589,8 +592,8 @@ extern "C" {
         Flush(commandBuffer, level);
         for(int i = 0; i < level->entityCount; i++){
           ENTITY_ID id = level->entityBuffer[i].id;
-          if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER){
-            level->entityBuffer[i].slime_anim_state = 0;  // interrupt/restart the move animation on every new move
+          if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
+            level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
           }
         }
       input->currentMoveInput = moveInput;

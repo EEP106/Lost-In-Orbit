@@ -1,6 +1,7 @@
 #include "Parsers/json.hpp"
 #include "tilesetLibrary.h"
 #include "arena.h"
+#include "common.h"
 #include <cassert>
 #include "fstream"
 
@@ -11,6 +12,24 @@ static const TilesetDataEntry all_tilesets_data[]{
   {TILESETS::Dungeon, "assets/tilesets/dungeon_tileset.tsj"}
 };
 
+struct AnimatedTile{
+  int first_id;
+  int frames;
+  int framerate;
+};
+
+static const AnimatedTile LAVA_CREATURE_IN_LAVA[] = {
+  {31, 4, 2}, // Tiled ID, frame count, framerate
+};
+
+int AnimatedTileFrame(int tile_id, uint64_t ticks_total){
+  for(const AnimatedTile& a : LAVA_CREATURE_IN_LAVA){
+    if(a.first_id == tile_id){
+      return tile_id + (int)((ticks_total * a.framerate) / FPS % a.frames);
+    }
+  }
+  return tile_id;
+}
 
 uint16_t Get_Tileset_ID_Offset_From_Tilemap(int id_limit, const json& tmj_result){
   int highest_tilemap_start_id = 0;

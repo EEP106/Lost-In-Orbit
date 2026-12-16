@@ -43,7 +43,7 @@
         {
          "height":512,
          "id":2,
-         "image":"..\/sprites\/Lava_Creature.png",
+         "image":"..\/sprites\/Lava_Creature_Idle.png",
          "imageheight":512,
          "imagewidth":2048,
          "properties":[
