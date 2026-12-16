@@ -5,7 +5,6 @@
 
 enum class SPRITE_ID{
   Fallback,
-  Lava_Creature,
   Slime,
   Slime_Right,
   Slime_Left,
@@ -57,7 +56,11 @@ enum class SPRITE_ID{
   Alien_Falling,
   test_entity,
   Background_Asteroid_1,
-  Background_Asteroid_2
+  Background_Asteroid_2,
+  Lava_Creature_Idle,
+  Lava_Creature_Pushing,
+  Lava_Creature_Down,
+  Lava_Creature_Melting
 };
 
 const int NOT_SET = -1;
