@@ -643,7 +643,12 @@ extern "C" {
       }
       break;}
     }
-    gameplay->lavaCreatureIntoLava = HasTile(3,level);
+    gameplay->lavaCreatureIntoLava =
+       HasTile(3,level)
+    || HasTile(31,level)
+    || HasTile(32,level)
+    || HasTile(33,level)
+    || HasTile(34,level);
   }
   void Update(GameData* data,float dt){
     TitleScreen* titlescreen = &data->scenes.titlescreen;
@@ -686,6 +691,7 @@ extern "C" {
     if (KeyPressed(&data->input, SDL_SCANCODE_N)) {
       enableAllSoundEffects();
     }
+    // This whole code block under me seems to be broke. Need to check up on it later when I have the time
     if (gameplay->lavaCreatureIntoLava) {
       gameplay->lavaCreatureIntoLavaSoundTimer += dt;
       if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
@@ -693,7 +699,7 @@ extern "C" {
       }
       if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
         PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
-        printf("Alien shows it content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
+        printf("Alien shows it's content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
         gameplay->lavaCreatureIntoLavaSoundTimer = 0;
         gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
       }

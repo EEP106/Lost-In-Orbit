@@ -243,6 +243,7 @@ bool IsLava(int x, int y, LevelData* level) {
 void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* command_buffer) {
   if (!IsLava(entity->x, entity->y, level)) return;
   uint16_t oldTile = GetCellID(level, entity->x, entity->y);
+  printf("Lava Creature Over Lava\n");
   TileChangeCommand tile(entity->x, entity->y, oldTile, 31); // int is ID of the tile
   Queue(command_buffer, tile);
 }
@@ -255,7 +256,8 @@ void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
 
       if (entity->id == ENTITY_ID::LAVACREATURE || entity->id == ENTITY_ID::SLIME) {
       if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
-        PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
+        if (entity->id == ENTITY_ID::SLIME) PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
+        if (entity->id == ENTITY_ID::LAVACREATURE) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA);
         SetActionCommand dissolve(entity, Actions::FALLING);
         command_buffer->timestamp--;
         Push(command_buffer, dissolve, level);
