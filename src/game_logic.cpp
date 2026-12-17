@@ -1,4 +1,5 @@
 #include "game_logic.h"
+#include <algorithm>
 #include "arena.h"
 #include "command.h"
 #include "entity.h"
@@ -76,26 +77,6 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     simulatedEntitiesCount--;
   }
   
-  // Push objects
-  bool changed = true;
-  while (changed){
-    changed = false;
-    for (int i = 0; i < simulatedEntitiesCount; i++){
-      SimulatedEntity* entity = &simulatedEntities[i];
-      if (!entity->isMoving) continue;
-
-      int xTarget = entity->x + xDir; 
-      int yTarget = entity->y + yDir; 
-      
-      SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xTarget, yTarget);
-      if (intoEntity == nullptr) continue;
-      if (intoEntity->isMoving) continue;
-
-      intoEntity->isMoving = true;
-      changed = true;
-    }
-  }
-  
   // Check for solid in front of entity
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity* entity = &simulatedEntities[i];
@@ -104,12 +85,11 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
     if (IsSolid(xTarget, yTarget, level)){
       entity->isBlocked = true;
-      entity->isMoving = false;
     }
   }
 
   // Propegate blocked through stacks of entities
-  changed = true;
+  bool changed = true;
   while (changed){
     changed = false;
     for (int i = 0; i < simulatedEntitiesCount; i++){
@@ -124,9 +104,44 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
       if (!intoEntity->isBlocked) continue;
 
       entity->isBlocked = true;
-      entity->isMoving = false;
       changed = true;
     }
+  }
+
+  // Both pushing objects and STICKY pulling each other need to be in one operation because otherwise they may only partially push eachother.
+  changed = true;
+  while (changed){
+    changed = false;
+    for (int i = 0; i < simulatedEntitiesCount; i++){
+      SimulatedEntity* entity = &simulatedEntities[i];
+      if (!entity->isMoving) continue;
+      if (entity->isBlocked) continue;
+
+      for (int d = 0; d < 4; d++){
+        int xPos, yPos;
+        XYFromDirection((Direction)d, xPos, yPos);
+        // Since x/yPos have not been offset by the entity position yet they work as directions so we can compare like this.
+        bool isPushing = (xDir == xPos && yDir == yPos);
+        xPos += entity->x;
+        yPos += entity->y;
+
+        if (!(entity->behaviour & STICKY) && !isPushing) continue;
+        
+        SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xPos, yPos);
+        if (intoEntity == nullptr) continue;
+        if (intoEntity->isBlocked) continue;
+        if (intoEntity->isMoving) continue;
+        if (!(intoEntity->behaviour & STICKY) && !isPushing) continue;
+
+        intoEntity->isMoving = true;
+        changed = true;
+      }
+    }
+  }
+
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    SimulatedEntity* entity = &simulatedEntities[i];
+    if (entity->isBlocked) entity->isMoving = false;
   }
 
   // Sort the entities by the direction they should be moving in so commands work properly. 
@@ -212,14 +227,14 @@ void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir)
   for (int i = 0; i < level->entityCount; i++) {
     Entity* entity = &level->entityBuffer[i];
     if (!entity->active) continue;
-    simulatedEntities[i] = SimulatedEntity(entity);
-    simulatedEntitiesCount++;
+    simulatedEntities[simulatedEntitiesCount] = SimulatedEntity(entity);
 
     if (entity == playerEntity){
-      player = &simulatedEntities[i];      
+      player = &simulatedEntities[simulatedEntitiesCount];      
     }
+    simulatedEntitiesCount++;
   }
-  assert(player != nullptr);
+  if (player == nullptr) return;
 
   // Rotate the player
   Direction moveDirection = DirectionFromXY(xDir, yDir);
@@ -236,10 +251,13 @@ void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir)
   // HACK: this is only to allow me to test the logic.
   // TODO: Instead of flushing the entire logic we should step through it one step at a time.
   for (int i = 0; i < actions.index; i++){
+    AnyCommand& command = actions.commands[i];
+    command.command.timestamp = commandBuffer->timestamp;
     Queue(commandBuffer, actions.commands[i]);
   }
 
   if (actions.index > 0){
+    commandBuffer->timestamp++;
     Flush(commandBuffer, level);
   }
 }

@@ -14,12 +14,12 @@ struct ActionBuffer{
 
   ActionBuffer(Memory::Arena* arena_scratch){
     commands = ALLOC_ARRAY(arena_scratch, AnyCommand, ACTION_BUFFER_CAPACITY);
-    commandSteps = ALLOC_ARRAY(arena_scratch, int, ACTION_BUFFER_CAPACITY)
+    commandSteps = ALLOC_ARRAY(arena_scratch, int, ACTION_BUFFER_CAPACITY);
   };
 
   void Append(AnyCommand command){
     assert(command.command.type != CMD_TYPE::NONE);
-    assert(steps < ACTION_BUFFER_CAPACITY);
+    assert(index < ACTION_BUFFER_CAPACITY);
     commands[index] = command;
     commandSteps[index] = steps;
     index++;
