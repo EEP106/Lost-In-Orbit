@@ -12,6 +12,7 @@
 #include "entity.h"
 #include "fontLibrary.h"
 #include "gameState.h"
+#include "game_logic.h"
 #include "imgui/imgui.h"
 #include "input.h"
 #include "leveleditor.h"
@@ -716,7 +717,7 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    Move(gameplay, arena_scratch, input, moveInput, false);
+    TakeInput(arena_scratch, gameplay, moveInput.x, moveInput.y);
   }  
   
   void Update(GameData* data,float dt){

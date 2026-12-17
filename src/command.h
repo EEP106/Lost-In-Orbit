@@ -110,6 +110,14 @@ struct MoveCommand : Command {
     this->yDir = yDir;
     type = CMD_TYPE::MOVE;
   }
+
+  MoveCommand(int xPos, int yPos, int xDir, int yDir){
+    this->xPos = xPos;
+    this->yPos = yPos;
+    this->xDir = xDir;
+    this->yDir = yDir;
+    type = CMD_TYPE::MOVE;
+  }
 };
 
 struct SetActionCommand : Command {
