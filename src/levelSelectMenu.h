@@ -15,5 +15,5 @@ struct LevelInfo {
 constexpr int LEVELSELECT_BACK = -2;
 
 void ResetLevelSelect();
-int  UpdateLevelSelect(Input* input, const LevelInfo* levels, int count);
+int  UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bool* completed);
 void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int count);

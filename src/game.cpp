@@ -29,6 +29,8 @@
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
+#include <string>
 
 // bool to control whether walkable outlines are shown
 static bool show_grid = false;
@@ -77,6 +79,39 @@ static const LevelInfo LEVELS[] = {
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
+static const char* SAVE_PATH = "savegame.txt";
+
+static void SaveProgress(Gameplay* gameplay){
+  std::ofstream out(SAVE_PATH, std::ios::trunc);
+  if(!out) return;
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    if(gameplay->levelCompleted[i]) out << LEVELS[i].path << '\n';
+  }
+}
+
+static void LoadProgress(Gameplay* gameplay){
+  std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  std::ifstream in(SAVE_PATH);
+  std::string line;
+  while(std::getline(in, line)){
+    for(int i = 0; i < LEVEL_COUNT; i++){
+      if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
+    }
+  }
+}
+
+void ResetProgress(Gameplay* gameplay){
+  std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  SaveProgress(gameplay);
+}
+
+void CompleteAllLevels(Gameplay* gameplay){
+  std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    gameplay->levelCompleted[i] = true;
+  }
+  SaveProgress(gameplay);
+}
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
@@ -98,7 +133,7 @@ extern "C" {
     *level = {};
     CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
 }
-    
+    LoadProgress(gameplay);
     gameplay->initialized = true;
   }
   
@@ -456,6 +491,13 @@ extern "C" {
           goals_reached++;
         }
       }
+      if(goals_reached == level->goalCount && !are_entities_acting){
+        int done = gameplay->currentLevelIndex;
+        if(!gameplay->levelCompleted[done]){
+          gameplay->levelCompleted[done] = true;
+          SaveProgress(gameplay);
+        }
+      }
       if(goals_reached == level->goalCount && !are_entities_acting
         && gameplay->pending_level < 0
         && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
@@ -702,7 +744,7 @@ extern "C" {
       break;
       case SCENE_TYPES::LEVELSELECT:{
         if(transition->state == Transition::FadeTo) break;
-        int picked = UpdateLevelSelect(&data->input, LEVELS, LEVEL_COUNT);
+        int picked = UpdateLevelSelect(&data->input, LEVELS, LEVEL_COUNT, gameplay->levelCompleted);
         if(picked == LEVELSELECT_BACK){
           SCENE_TYPES back = data->scene_previous;
           g_keep_level = (back == SCENE_TYPES::GAME);

@@ -44,6 +44,13 @@ static int Collect(const LevelInfo* levels, int count, int group, int* out){
   return n;
 }
 
+static bool IsUnlocked(const LevelInfo* levels, const bool* completed, int global_index){
+  for(int i = global_index - 1; i >= 0; i--){
+    if(levels[i].group == levels[global_index].group) return completed[i];
+  }
+  return true;
+}
+
 static void OpenGroup(int group){
   selectedPlanet = group;
   selectedLevel = 0;
@@ -57,9 +64,9 @@ void ResetLevelSelect(){
   std::fill(std::begin(planetRect), std::end(planetRect), SDL_FRect{});
 }
 
-int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count){
+int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bool* completed){
   if(mapView == View::Planets){
-    if(KeyPressed(input, SDL_SCANCODE_ESCAPE)) return LEVELSELECT_BACK;
+     if(KeyPressed(input, SDL_SCANCODE_ESCAPE)) return LEVELSELECT_BACK;
 
     if(KeyPressed(input, SDL_SCANCODE_LEFT))  selectedPlanet = (selectedPlanet - 1 + GROUP_COUNT) % GROUP_COUNT;
     if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedPlanet = (selectedPlanet + 1) % GROUP_COUNT;
@@ -81,17 +88,27 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count){
   selectedLevel = std::min(selectedLevel, n - 1);
 
   int rows = (n + COLS - 1) / COLS;
-  if(KeyPressed(input, SDL_SCANCODE_UP))    selectedLevel = (selectedLevel - 1 + n) % n;
-  if(KeyPressed(input, SDL_SCANCODE_DOWN))  selectedLevel = (selectedLevel + 1) % n;
-  if(KeyPressed(input, SDL_SCANCODE_LEFT))  selectedLevel = std::max(selectedLevel - rows, 0);
-  if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedLevel = std::min(selectedLevel + rows, n - 1);
+  auto moveSelection = [&](int step, bool wrap){
+    int target = selectedLevel;
+    for(int tries = 0; tries < n; tries++){
+      target += step;
+      if(wrap) target = (target + n) % n;
+      else if(target < 0 || target >= n) return;
+      if(IsUnlocked(levels, completed, idx[target])){ selectedLevel = target; return; }
+    }
+  };
+
+  if(KeyPressed(input, SDL_SCANCODE_UP))    moveSelection(-1, true);
+  if(KeyPressed(input, SDL_SCANCODE_DOWN))  moveSelection(1, true);
+  if(KeyPressed(input, SDL_SCANCODE_LEFT))  moveSelection(-rows, false);
+  if(KeyPressed(input, SDL_SCANCODE_RIGHT)) moveSelection(rows, false);
 
   for(int i = 0; i < n; i++){
     if(!Inside(levelTextRect[i], input->mouse_x, input->mouse_y)) continue;
-    if(input->mouse_magnitude > 0.1f) selectedLevel = i;
-    if(MousePressed(input, MouseButtons::LEFT)) return idx[i];
+    if(input->mouse_magnitude > 0.1f && IsUnlocked(levels, completed, idx[i])) selectedLevel = i;
+    if(MousePressed(input, MouseButtons::LEFT) && IsUnlocked(levels, completed, idx[i])) return idx[i];
   }
-  if(KeyPressed(input, SDL_SCANCODE_RETURN)) return idx[selectedLevel];
+  if(KeyPressed(input, SDL_SCANCODE_RETURN) && IsUnlocked(levels, completed, idx[selectedLevel])) return idx[selectedLevel];
   return -1;
 }
 
@@ -157,27 +174,53 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
   Sprite* sprite = GetSprite(LEVEL_SPRITES[selectedPlanet], data->spriteBuffer);
   float sprite_w = (float)sprite->width / std::max(1, sprite->sprite_count_x);
 
+  static const SPRITE_ID COMPLETED_MARK_SPRITE = SPRITE_ID::Level_Completed;
+  static const SPRITE_ID LOCKED_MARK_SPRITE = SPRITE_ID::Level_Locked;
+  const bool* completed = data->scenes.gameplay.levelCompleted;
+  Sprite* completedMark = GetSprite(COMPLETED_MARK_SPRITE, data->spriteBuffer);
+  Sprite* lockedMark = GetSprite(LOCKED_MARK_SPRITE, data->spriteBuffer);
+  float mark_w = (float)completedMark->width / std::max(1, completedMark->sprite_count_x);
+
   int rows = (n + COLS - 1) / COLS;
   float cell_w = (w * 0.90f) / COLS;
   float cell_h = (h * 0.80f) / rows;
-  float size = std::min(cell_w, cell_h) * 0.9f;
-  float textScale = size * 0.4f / glyph_h;
+  float levelPLanetSize = std::min(cell_w, cell_h) * 0.9f;
+  float textScale = levelPLanetSize * 0.4f / glyph_h;
 
   for(int i = 0; i < n; i++){
     float cx = w * 0.05f + (i / rows) * cell_w + cell_w / 2.0f;
     float cy = h * 0.14f + (i % rows) * cell_h + cell_h / 2.0f;
     bool selected = (i == selectedLevel);
 
+    int global = idx[i];
+    bool unlocked = IsUnlocked(levels, completed, global);
+
     SDL_Color c = selected ? PLANET_SELECTED_TINT : PLANET_NORMAL_TINT;
+    if(!unlocked) c = {110, 110, 110, 255};   // color of locked levels
     SDL_SetTextureColorMod(sprite->texture, c.r, c.g, c.b);
-    RenderSprite_World(sprite, renderer, nullptr, cx, cy, size / (sprite_w * UPSCALE_FACTOR));
+    RenderSprite_World(sprite, renderer, nullptr, cx, cy, levelPLanetSize / (sprite_w * UPSCALE_FACTOR));
     SDL_SetTextureColorMod(sprite->texture, 255, 255, 255);
 
     char label[16];
     snprintf(label, sizeof(label), "%d", i + 1);
     RenderText(font, label, renderer, nullptr, cx, cy - glyph_h * textScale / 2.0f, Alignment::Centered, textScale);
 
-    levelTextRect[i] = {cx - size / 2.0f, cy - size / 2.0f, size, size};
+    levelTextRect[i] = {cx - levelPLanetSize / 2.0f, cy - levelPLanetSize / 2.0f, levelPLanetSize, levelPLanetSize};
+
+    if(completed[global]){
+      float mark_size = levelPLanetSize * 0.35f;
+      float mx = cx + levelPLanetSize * 0.4f; // x pos reletive to level planet
+      float my = cy - levelPLanetSize * 0.4f;
+      RenderSprite_World(completedMark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
+    }
+    if (!unlocked)
+    {
+      float mark_size = levelPLanetSize * 0.35f;
+      float mx = cx + levelPLanetSize * 0.4f;
+      float my = cy - levelPLanetSize * 0.4f;
+      RenderSprite_World(lockedMark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
+    }
+    
   }
 }
 

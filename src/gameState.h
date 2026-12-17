@@ -15,6 +15,8 @@
 
 
 enum class SCENE_TYPES { NONE, TITLESCREEN, MAINMENU, GAME, CREDITS, LEVELSELECT };
+static constexpr int MAX_SAVED_LEVELS = 128;
+
 struct Gameplay {
   CommandBuffer* commandBuffer;
   LevelData* levels;
@@ -28,6 +30,7 @@ struct Gameplay {
   bool paused;
   int pause_index;
   int pending_level = -1;
+  bool levelCompleted[MAX_SAVED_LEVELS];
 };
 
 struct Transition {
