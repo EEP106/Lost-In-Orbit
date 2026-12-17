@@ -70,7 +70,12 @@ void PressButton(Button *button, GameData *data){
   case ButtonType::NONE:
     assert(false);
   case ButtonType::START_GAME:
+  if (completed_tutorial == true){
     ChangeScene(data, SCENE_TYPES::LEVELSELECT);
+  }
+  else{
+    ChangeScene(data, SCENE_TYPES::GAME);
+  }
     break;
   case ButtonType::RESUME:
   case ButtonType::MAIN_MENU:
