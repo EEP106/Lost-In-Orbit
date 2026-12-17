@@ -40,6 +40,7 @@ bool CanMove(LevelData* level, Entity* entity, int xDir, int yDir, int& pushingC
 
   return true;
 }
+
 SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int x, int y){
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity* entity = &simulatedEntities[i];
@@ -51,6 +52,26 @@ SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEnti
 }
 
 void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelData* level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir){
+  // Push objects
+  bool changed = true;
+  while (changed){
+    changed = false;
+    for (int i = 0; i < level->entityCount; i++){
+      SimulatedEntity* entity = &simulatedEntities[i];
+      if (!entity->isMoving) continue;
+
+      int xTarget = entity->x + xDir; 
+      int yTarget = entity->y + yDir; 
+      
+      SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xTarget, yTarget);
+      if (intoEntity == nullptr) continue;
+      if (intoEntity->isMoving) continue;
+
+      intoEntity->isMoving = true;
+      changed = true;
+    }
+  }
+  
   // Check for solid in front of entity
   for (int i = 0; i < level->entityCount; i++){
     SimulatedEntity* entity = &simulatedEntities[i];
@@ -64,11 +85,13 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   }
 
   // Propegate blocked through stacks of entities
-  bool changed = true;
+  changed = true;
   while (changed){
     changed = false;
     for (int i = 0; i < level->entityCount; i++){
       SimulatedEntity* entity = &simulatedEntities[i];
+      if (entity->isBlocked) continue;
+
       int xTarget = entity->x + xDir; 
       int yTarget = entity->y + yDir; 
 
@@ -77,13 +100,23 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
       if (!intoEntity->isBlocked) continue;
 
       entity->isBlocked = true;
+      entity->isMoving = false;
       changed = true;
     }
   }
+
+  // Sort the entities by the direction they should be moving in so commands work properly. 
+  SimulatedEntity** sortedEntities = ALLOC_ARRAY(arena_scratch, SimulatedEntity*, simulatedEntitiesCount);
+  for (int i = 0; i < simulatedEntitiesCount; i++) sortedEntities[i] = &simulatedEntities[i];
+
+  auto sortEntititesByDirection = [xDir, yDir] (SimulatedEntity* a, SimulatedEntity* b) {
+    return (a->x * xDir + a->y * yDir) > (b->x * xDir + b->y * yDir);
+  };
+  std::sort(sortedEntities, sortedEntities + simulatedEntitiesCount, sortEntititesByDirection);
   
   // Move entities
   for (int i = 0; i < level->entityCount; i++){
-    SimulatedEntity& entity = simulatedEntities[i];
+    SimulatedEntity& entity = *(sortedEntities[i]);
     if (!entity.isMoving) continue;
     MoveCommand move(entity.x, entity.y, xDir, yDir);
     actions.Append(move);
@@ -91,11 +124,11 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     entity.y += yDir;
   }
 
-  // Moving and sticky spread their movement to other sticky.
+  // TODO: Moving and sticky spread their movement to other sticky.
 
-  // Somewhere check what entities should stop moving and them spread their movement to entitites that should move because of them 
+  // TODO: Moving and canSlide keep moving after movements and cause another step in ProccesMovement(). 
 
-  // Moving and canSlide keep moving after movements and 
+  // TODO: Unsupported entities fall
 }
 
 void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir){
