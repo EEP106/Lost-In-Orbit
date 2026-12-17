@@ -17,7 +17,7 @@
 
 // TODO: Merge this branch into Main
 
-// TODO: Change volume levels so the music & the SFX fit each other perfectly
+// TODO: Change volume levels so the music & the SFX fit each other perfectly // Almost perfect
 
 // TODO: Find out if there is a need for a slime disconnect/connect sound effect
 
@@ -50,9 +50,9 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_3,            "assets/audio/sfx/footStepSound_3.wav"},
   {SFX_ID::FALLING,               "assets/audio/sfx/TestFalling_6.wav"},      // TODO: Need better sound effect
   {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},        // TODO: Need better sound effect
-  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused TODO: Need better sound effect
+  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused
   {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},// Unused
-  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},          // Sounds good but need some more work
+  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING,              "assets/audio/sfx/floating.wav"},
   {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzleSlimeMelting.wav"}, // Might need some adjusting
@@ -63,6 +63,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::SOLID_BLOCK,           "assets/audio/sfx/solidBlock.wav"},
   {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah_5.wav"},
   {SFX_ID::LAVA_CREATURE_IN_LAVA, "assets/audio/sfx/LavaCreatureInLava_1.wav"},
+  {SFX_ID::WOBBLE,                "assets/audio/sfx/Wobble_1.wav"},
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -243,6 +244,9 @@ void PlayFootStepSFX(AudioSystem* audio, float Volume) {
       break;
   }
   PlayFloatingSFX(audio, 0.15);
+  // PlaySFX(SFX_ID::WOBBLE, 0.5); Bad place to put it. Needs to start when the animation of the wobbles-
+  // -has gone on for a few frames. So in other words. Standing still for a few frames makes the sound-
+  // -effect play
   randomSFX_3 = randomStepSFX;
 }
 
