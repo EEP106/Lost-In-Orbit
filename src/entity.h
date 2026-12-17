@@ -15,7 +15,7 @@ enum Behaviour : uint32_t {
   // 1 << 4 not taken
   IS_PUSHING = 1 << 5,
   ONTO_TOXIC = 1 << 6,
-  SUPPORTABLE = 1 << 7,
+  STICKY = 1 << 7,
 };
 
 enum class Actions {

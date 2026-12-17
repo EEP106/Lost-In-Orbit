@@ -128,7 +128,8 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
   // TODO: Moving and canSlide keep moving after movements and cause another step in ProccesMovement(). 
 
-  // TODO: Unsupported entities fall
+  // TODO: Entites over space should fall,
+  // Behaviour::STICKY makes an entity supported as long as a connected entity with Behaviour::STICKY is on ground. 
 }
 
 void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir){
@@ -170,6 +171,9 @@ void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir)
   player->isMoving = true;
   ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
 
+  // HACK: this is only to allow me to test the logic.
+  // TODO: The ActionsBuffer needs to be passed to the main game so it can can now what happened during the tick.
+  // TODO: Rework animations so they work off of the ActionsBuffer.
   for (int i = 0; i < actions.index; i++){
     Queue(commandBuffer, actions.commands[i]);
   }
