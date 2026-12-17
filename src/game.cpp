@@ -96,12 +96,19 @@ static void LoadProgress(Gameplay* gameplay){
   while(std::getline(in, line)){
     for(int i = 0; i < LEVEL_COUNT; i++){
       if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
+
+      if(gameplay->levelCompleted[4] == true){
+        completed_tutorial = true;
+      }
+      else
+      completed_tutorial = false;
     }
   }
 }
 
 void ResetProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  completed_tutorial = false;
   SaveProgress(gameplay);
 }
 
@@ -110,6 +117,7 @@ void CompleteAllLevels(Gameplay* gameplay){
   for(int i = 0; i < LEVEL_COUNT; i++){
     gameplay->levelCompleted[i] = true;
   }
+  completed_tutorial = true;
   SaveProgress(gameplay);
 }
 extern "C" {
