@@ -7,7 +7,7 @@
 
 struct SimulatedEntity{
   int x, y;
-  int id;
+  ENTITY_ID id;
   bool isMoving = false;
   bool isBlocked = false;
   Behaviour behaviour;
@@ -15,6 +15,7 @@ struct SimulatedEntity{
   SimulatedEntity(Entity* entity){
     x = entity->x;
     y = entity->y;
+    id = entity->id;
     behaviour = entity->behaviour;
   }
 };
