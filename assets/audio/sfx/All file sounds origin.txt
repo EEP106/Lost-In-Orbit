@@ -7,8 +7,14 @@ Jump sound : https://pixabay.com/sound-effects/film-special-effects-jump-sound-5
 SplashSound: https://pixabay.com/sound-effects/big-rock-splash-5-467472/
 sizzle : https://pixabay.com/sound-effects/film-special-effects-8-bit-sizzle-102668/
 sizzle_2: https://pixabay.com/sound-effects/film-special-effects-lava-death-103785/ (Cut out 1.4 seconds at start)
+¨
 slimeConnect : https://pixabay.com/sound-effects/nature-slime-water-7-381258/
-slimeDisconnect : https://pixabay.com/sound-effects/nature-slime-water-7-381258/
+
+slimeConnect_2 : https://pixabay.com/sound-effects/film-special-effects-slime-squish-5-218569/
+slimeDisconnect_2 : https://pixabay.com/sound-effects/film-special-effects-goopy-slime-2-219775/
+
+slimeDisconnect_3 : https://pixabay.com/sound-effects/film-special-effects-slime-splatter-5-220265/
+
 clickStart : https://pixabay.com/sound-effects/film-special-effects-game-start-6104/
 Goal : https://pixabay.com/sound-effects/film-special-effects-scifi-anime-whoosh-24-201456/
 floating : https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/

@@ -12,6 +12,9 @@
 // Will fix this late. Have to do it a few frames in the animation so the wobble sound effect doesn't
 // get spammed
 
+// TODO: Add a "sliding on ice" sound effect that last the entire duration of the slide
+// TODO: Also have to implement it so that it stops when reaching the destination
+
 // TODO: Merge this branch into Main
 
 // TODO: Change volume levels so the music & the SFX fit each other perfectly
@@ -49,7 +52,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},        // TODO: Need better sound effect
   {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused TODO: Need better sound effect
   {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},// Unused
-  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/Shuffle_3.wav"},          // Sounds good but need some more work
+  {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},          // Sounds good but need some more work
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING,              "assets/audio/sfx/floating.wav"},
   {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzleSlimeMelting.wav"}, // Might need some adjusting
