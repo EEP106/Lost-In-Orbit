@@ -613,29 +613,9 @@ extern "C" {
         if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
           RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         }
-        if(entity->action == Actions::FALLING){
-          if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
-          RemoveCommand remove(entity);
-          commandBuffer->timestamp--;
-          Queue(commandBuffer, remove);
-          commandBuffer->timestamp++;
-        }
         entity->action = Actions::NONE;
         entityHasNoLongerActing = true;
       }
-    }
-
-    // Flush any actions queued in the precceding block.
-    if (commandBuffer->queueHead > commandBuffer->index){
-      Flush(commandBuffer, level);
-      if (playerFell){
-        Undo(commandBuffer, level);
-        input->currentMoveInput = {0, 0};
-        input->queuedMoveInput = {0, 0};
-        commandBuffer->head = commandBuffer->index;
-        commandBuffer->queueHead = commandBuffer->index;
-      }
-      return; // Since the rest of the script could depend on entities not acting.
     }
 
     int player_count = 0;
@@ -661,42 +641,7 @@ extern "C" {
     if (index <= 0){
       gameplay->activePlayerIndex = -1; // Flag for no players present
     }
-    
-    if (entityHasNoLongerActing){      
-      int unsupportedCount;
-      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
-
-      commandBuffer->timestamp--;
-      bool entitiesFalling = false;
-      for (int i = 0; i < unsupportedCount; i++){
-        Entity* entity = unsupportedEntities[i];
-        SetActionCommand setAction(entity, Actions::FALLING);
-        Push(commandBuffer, setAction, level);
-        entitiesFalling = true;
-      }
-      commandBuffer->timestamp++;
-      if (entitiesFalling) return;
-      
-      MushroomOverToxic(level, commandBuffer);
-
-      bool isSliding = false;
-      if (input->currentMoveInput.x != 0 ||
-          input->currentMoveInput.y != 0){
-        int xDir = input->currentMoveInput.x;
-        int yDir = input->currentMoveInput.y;
-        CheckSliding(arena_scratch, level, commandBuffer, xDir, yDir, GetActiveEntity(gameplay), isSliding);
-      }
-      if (isSliding){
-        Flush(commandBuffer, level);
-        return;
-      }
-      else{
-        input->currentMoveInput = {0, 0};
-      }
-            
-      return; // Since the rest of the script could depend on entities not acting.
-    }
-    
+        
     if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
       SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
       Push(commandBuffer, swap, GetCurrentLevel(gameplay));

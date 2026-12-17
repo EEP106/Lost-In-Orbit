@@ -314,7 +314,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
       
       Entity* entity = &level->entityBuffer[i];
       if (!entity->active) continue;
-      if (!HasBehaviour(entity, STICKy)) continue;
+      if (!HasBehaviour(entity, STICKY)) continue;
       
       for (int d = 0; d < 4; d++){
         Direction dir = (Direction)d;
@@ -326,7 +326,7 @@ Entity** GetUnsupportedEntities(int& unsupportedCount, Memory::Arena* arena_scra
         int connectedEntityIndex;
         Entity* connectedEntity = GetEntity(level, xPos, yPos, &connectedEntityIndex);
         if (connectedEntity == nullptr) continue;
-        if (!HasBehaviour(connectedEntity, STICKy)) continue;
+        if (!HasBehaviour(connectedEntity, STICKY)) continue;
         if (supportedBuffer[connectedEntityIndex]){
           supportedBuffer[i] = true;
           changed = true;

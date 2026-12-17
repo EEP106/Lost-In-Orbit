@@ -35,7 +35,7 @@ void SnapEntityToEndOfAction(Entity* entity){
       assert(false);
       break;
       case ENTITY_ID::PLAYER:
-      SetBehaviour(entity, (Behaviour)(CAN_ROTATE | CAN_MOVE | IS_PLAYER | RESPOND_TO_INPUT | STICKy));
+      SetBehaviour(entity, (Behaviour)(CAN_ROTATE | CAN_MOVE | IS_PLAYER | RESPOND_TO_INPUT | STICKY));
       //AddBehaviour(entity, Behaviour::JUMPS);
       entity->strength = 999;
       break;  
@@ -46,7 +46,7 @@ void SnapEntityToEndOfAction(Entity* entity){
       SetBehaviour(entity, (Behaviour)CAN_MOVE);
       break;
       case ENTITY_ID::SLIME:
-      SetBehaviour(entity, (Behaviour)(CAN_MOVE | STICKy));
+      SetBehaviour(entity, (Behaviour)(CAN_MOVE | STICKY));
         break;
     }
   }

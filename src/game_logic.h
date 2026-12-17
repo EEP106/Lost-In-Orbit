@@ -1,6 +1,8 @@
 #pragma once
 #include "arena.h"
+#include "command.h"
 #include "gameState.h"
+#include <cassert>
 
 const int ACTION_BUFFER_CAPACITY = 1024;
 
@@ -16,6 +18,7 @@ struct ActionBuffer{
   };
 
   void Append(AnyCommand command){
+    assert(command.command.type != CMD_TYPE::NONE);
     assert(steps < ACTION_BUFFER_CAPACITY);
     commands[index] = command;
     commandSteps[index] = steps;
@@ -23,7 +26,7 @@ struct ActionBuffer{
   }
 
   AnyCommand* GetStep(int step, int& stepLength){
-    AnyCommand* firstCommandOfStep;
+    AnyCommand* firstCommandOfStep = nullptr;
     stepLength = 0;
 
     for(int i = 0; i < index; i++){

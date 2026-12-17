@@ -41,10 +41,11 @@ bool CanMove(LevelData* level, Entity* entity, int xDir, int yDir, int& pushingC
   return true;
 }
 
-SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int x, int y){
+SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int x, int y, int* entityIndex = nullptr){
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity* entity = &simulatedEntities[i];
     if (entity->x != x || entity->y != y) continue;
+    if (entityIndex != nullptr) *entityIndex = i;
     return entity;
   }
 
@@ -52,11 +53,34 @@ SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEnti
 }
 
 void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelData* level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir){
+  // Look for entities that fell and remove them.
+  int lastStepLength;
+  AnyCommand *lastStepCommands = actions.GetStep(actions.steps - 1, lastStepLength);
+
+  for (int i = 0; i < lastStepLength; i++){
+    AnyCommand command = lastStepCommands[i];
+    if (command.command.type != CMD_TYPE::SET_ACTION) continue;
+    SetActionCommand setAction = command.set_action;
+    
+    if (setAction.from != Actions::NONE) continue;
+    if (setAction.to != Actions::FALLING) continue;
+
+    int entityIndex;
+    SimulatedEntity* entity = GetEntity(simulatedEntities, simulatedEntitiesCount, setAction.xPos, setAction.yPos, &entityIndex);
+    assert(entity != nullptr);
+
+    RemoveCommand remove(entity->x, entity->y, entity->behaviour, entity->id);
+    actions.Append(remove);
+
+    simulatedEntities[entityIndex] = simulatedEntities[simulatedEntitiesCount - 1];
+    simulatedEntitiesCount--;
+  }
+  
   // Push objects
   bool changed = true;
   while (changed){
     changed = false;
-    for (int i = 0; i < level->entityCount; i++){
+    for (int i = 0; i < simulatedEntitiesCount; i++){
       SimulatedEntity* entity = &simulatedEntities[i];
       if (!entity->isMoving) continue;
 
@@ -73,7 +97,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   }
   
   // Check for solid in front of entity
-  for (int i = 0; i < level->entityCount; i++){
+  for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity* entity = &simulatedEntities[i];
     int xTarget = entity->x + xDir; 
     int yTarget = entity->y + yDir; 
@@ -88,7 +112,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   changed = true;
   while (changed){
     changed = false;
-    for (int i = 0; i < level->entityCount; i++){
+    for (int i = 0; i < simulatedEntitiesCount; i++){
       SimulatedEntity* entity = &simulatedEntities[i];
       if (entity->isBlocked) continue;
 
@@ -115,7 +139,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   std::sort(sortedEntities, sortedEntities + simulatedEntitiesCount, sortEntititesByDirection);
   
   // Move entities
-  for (int i = 0; i < level->entityCount; i++){
+  for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity& entity = *(sortedEntities[i]);
     if (!entity.isMoving) continue;
     MoveCommand move(entity.x, entity.y, xDir, yDir);
@@ -124,12 +148,50 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     entity.y += yDir;
   }
 
+  // Make entities fall if not over ground
+  bool again = false;
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    SimulatedEntity& entity = *(sortedEntities[i]);
+    if (IsWalkable(entity.x, entity.y, level)) continue;
+    if ((entity.behaviour & STICKY) != 0){
+      // TODO: Implement support determination for sticky structures.
+    }
+
+    // HACK: setting from NONE because we dont expect to be moving when undoing.
+    SetActionCommand fall(entity.x, entity.y, Actions::NONE, Actions::FALLING);
+    actions.Append(fall);
+    again = true;
+  }
+
+  // Stop entities that are not on slippery.
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    SimulatedEntity& entity = *(sortedEntities[i]);
+    if (!entity.isMoving) continue;
+    if (IsSlippery(entity.x, entity.y, level)) continue;
+
+    entity.isMoving = false;
+  }
+
+  // Check if moving entitites are on slippery and call again if so.
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    SimulatedEntity& entity = *(sortedEntities[i]);
+    if (!entity.isMoving) continue;
+    if (!IsSlippery(entity.x, entity.y, level)) continue;
+    if ((entity.behaviour & STICKY) != 0){
+      // TODO: Implement grip determination for sticky structures.
+    }
+
+    again = true;
+  }
+
   // TODO: Moving and sticky spread their movement to other sticky.
 
-  // TODO: Moving and canSlide keep moving after movements and cause another step in ProccesMovement(). 
+  // TODO: Entity over lava gets burnt but if LavaCreature fills in the lava.
 
-  // TODO: Entites over space should fall,
-  // Behaviour::STICKY makes an entity supported as long as a connected entity with Behaviour::STICKY is on ground. 
+  if (again){
+    actions.steps++;
+    ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
+  }
 }
 
 void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir){
@@ -172,8 +234,7 @@ void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir)
   ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
 
   // HACK: this is only to allow me to test the logic.
-  // TODO: The ActionsBuffer needs to be passed to the main game so it can can now what happened during the tick.
-  // TODO: Rework animations so they work off of the ActionsBuffer.
+  // TODO: Instead of flushing the entire logic we should step through it one step at a time.
   for (int i = 0; i < actions.index; i++){
     Queue(commandBuffer, actions.commands[i]);
   }

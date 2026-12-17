@@ -48,6 +48,14 @@ struct RemoveCommand : Command{
     storedID = entity->id;
     type = CMD_TYPE::REMOVE;
   }
+
+  RemoveCommand(int xPos, int yPos, Behaviour behaviour, ENTITY_ID id){
+    this->xPos = xPos;
+    this->yPos = yPos;
+    storedBehaviour = behaviour;
+    storedID = id;
+    type = CMD_TYPE::REMOVE;
+  }
 };
 
 struct AddCommand : Command{
@@ -131,6 +139,14 @@ struct SetActionCommand : Command {
     this->yPos = entity->y;
     this->from = entity->action;
     this->to = action;
+    type = CMD_TYPE::SET_ACTION;
+  }
+
+  SetActionCommand(int xPos, int yPos, Actions from, Actions to){
+    this->xPos = xPos;
+    this->yPos = yPos;
+    this->from= from;
+    this->to = to;
     type = CMD_TYPE::SET_ACTION;
   }
 };
