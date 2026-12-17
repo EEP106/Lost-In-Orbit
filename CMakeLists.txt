@@ -54,6 +54,17 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     ${SHARED_LIB_NAME}
 )
 
+# FMPEG
+set(FFMPEG_DIR ${CMAKE_SOURCE_DIR}/external/ffmpeg)
+
+target_include_directories(lost_in_orbit PRIVATE ${FFMPEG_DIR}/include)
+target_link_directories(lost_in_orbit PRIVATE ${FFMPEG_DIR}/lib)
+target_link_libraries(lost_in_orbit PRIVATE avcodec avformat avutil swscale swresample)
+
+file(GLOB FFMPEG_DLLS ${FFMPEG_DIR}/bin/*.dll)
+add_custom_command(TARGET lost_in_orbit POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FFMPEG_DLLS} $<TARGET_FILE_DIR:lost_in_orbit>)
+
 # GAME DLL
 add_library(${DLL_NAME} SHARED ${DLL_EXCLUSIVE} ${IMGUI})
 target_include_directories(${DLL_NAME} PRIVATE include src_external)
@@ -62,6 +73,11 @@ target_link_libraries(${DLL_NAME} PRIVATE
     ${LIB_FILES}
     ${SHARED_LIB_NAME}
 )
+
+# FFMPEG (game dll)
+target_include_directories(${DLL_NAME} PRIVATE ${FFMPEG_DIR}/include)
+target_link_directories(${DLL_NAME} PRIVATE ${FFMPEG_DIR}/lib)
+target_link_libraries(${DLL_NAME} PRIVATE avcodec avformat avutil swscale swresample)
 
 # Copy DLLs
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

@@ -31,6 +31,13 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <iostream>
+
+extern "C" {
+#include <libavformat/avformat.h>
+#include <libavcodec/avcodec.h>
+}
+
 
 // bool to control whether walkable outlines are shown
 static bool show_grid = false;
@@ -146,6 +153,11 @@ extern "C" {
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
+        const AVCodec* encoder = avcodec_find_encoder(AV_CODEC_ID_H264);
+    const AVCodec* decoder = avcodec_find_decoder(AV_CODEC_ID_H264);
+    std::cout << "avcodec " << avcodec_version() << "\n";
+    std::cout << "H264 decoder: " << (decoder ? decoder->long_name : "not found") << "\n";
+    std::cout << "H264 encoder: " << (encoder ? encoder->long_name : "not found (build has no libx264)") << "\n";
   SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
   if (icon) {
     SDL_SetWindowIcon(window, icon);
