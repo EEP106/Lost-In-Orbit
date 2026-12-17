@@ -50,6 +50,8 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Level_Ice, "assets/sprites/Level_Ice.png"},
   {SPRITE_ID::Level_Lava, "assets/sprites/Level_Lava.png"},
   {SPRITE_ID::Level_Ice_And_Lava, "assets/sprites/Level_Ice_And_Lava.png"},
+  {SPRITE_ID::Level_Completed, "assets/sprites/Level_Completed.png"},
+  {SPRITE_ID::Level_Locked, "assets/sprites/Level_Locked.png"},
 
   {SPRITE_ID::Button_Basic, "assets/sprites/basic_button.png",0,0,3,3},
   {SPRITE_ID::Button_Fancy, "assets/sprites/button_fancy.png", 0, 0, 1, 2},
@@ -58,6 +60,7 @@ static const SpriteDataEntry all_sprite_data[] = {
   {SPRITE_ID::Button_Main_Menu, "assets/sprites/Button_Main_Menu.png", 0, 0, 1, 2},
   {SPRITE_ID::Button_Map, "assets/sprites/Button_Map.png", 0, 0, 1, 2},
   {SPRITE_ID::Button_Quit, "assets/sprites/Button_Quit.png", 0, 0, 1, 2},
+  {SPRITE_ID::Button_Reset_Progress, "assets/sprites/Button_Reset_Progress.png", 0, 0, 1, 2},
   {SPRITE_ID::Game_Logo, "assets/sprites/Game_Logo.png"},
   {SPRITE_ID::Speed_Up, "assets/sprites/Speed_Up.png"},
 
