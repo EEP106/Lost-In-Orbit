@@ -909,7 +909,7 @@ extern "C" {
   }
 
 static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
-  static const char* text = "ESC: Pause   Z: Undo   R: Reset   SPACE: Speed Up";
+  static const char* text = "ESC: Pause   Z: Undo   R: Reset";
   FontAtlas* font = &data->font_Game;
 
   float text_w = 0;
