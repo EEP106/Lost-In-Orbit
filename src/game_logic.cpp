@@ -166,6 +166,8 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     entity.y += yDir;
   }
 
+  // TODO: Entity over lava gets burnt but if LavaCreature fills in the lava.
+
   bool* isSupported = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
 
   // Seed isSupported
@@ -261,8 +263,6 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
     again = true;
   }
-
-  // TODO: Entity over lava gets burnt but if LavaCreature fills in the lava.
 
   if (again){
     actions.steps++;
