@@ -1,13 +1,14 @@
 #include "audioSystem.h"
 #include "FMOD/fmod.h"
 #include "FMOD/fmod_common.h"
+#include <FMOD/fmod_errors.h>
 #include "arena.h"
 #include "common.h"
+#include "leveleditor.h"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-#include "leveleditor.h"
 // TODO: Put in a wobble sound whenever the slime shakes, but only when the "animation" starts.
 // Will fix this late. Have to do it a few frames in the animation so the wobble sound effect doesn't
 // get spammed
@@ -64,6 +65,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah_5.wav"},
   {SFX_ID::LAVA_CREATURE_IN_LAVA, "assets/audio/sfx/LavaCreatureInLava_1.wav"},
   {SFX_ID::WOBBLE,                "assets/audio/sfx/Wobble_1.wav"},
+  {SFX_ID::ICE_SLIDE,             "assets/audio/sfx/Ice_Slides.wav"},         // Unused
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -387,7 +389,8 @@ namespace AssetManagement{
       FMOD_RESULT sound_created_ok = FMOD_System_CreateSound(audioSystem->sound_system, sound_data.path, FMOD_DEFAULT, nullptr, &audioSystem->soundEffects[(int)sound_data.id]);
       if (sound_created_ok != FMOD_OK) {
         // Prints out the song that failed to load.
-        printf("Failed loading: %s | error=%d\n", sound_data.path,sound_created_ok);
+        printf("Failed loading: %s | error=%d | %s\n",sound_data.path,(int)sound_created_ok,FMOD_ErrorString(sound_created_ok)
+        );
       }
       assert(sound_created_ok == FMOD_OK);
     }

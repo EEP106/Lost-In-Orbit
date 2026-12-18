@@ -26,6 +26,7 @@ enum class SFX_ID{
   ALIEN_AAH,
   LAVA_CREATURE_IN_LAVA,
   WOBBLE,
+  ICE_SLIDE,
   
   COUNT
 };
