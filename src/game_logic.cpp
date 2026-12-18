@@ -3,7 +3,6 @@
 #include "arena.h"
 #include "command.h"
 #include "entity.h"
-#include "gameState.h"
 #include "levels.h"
 
 struct SimulatedEntity{
@@ -19,6 +18,15 @@ struct SimulatedEntity{
     behaviour = entity->behaviour;
   }
 };
+
+void QueueRemoveSimulatedEntity(int indexToRemove, int& simulatedEntitiesCount, int& queuedRemoveEntityCount, SimulatedEntity* simulatedEntities ){
+  assert(simulatedEntities != nullptr);
+  simulatedEntitiesCount--;
+  auto holder = simulatedEntities[indexToRemove];
+  simulatedEntities[indexToRemove] = simulatedEntities[simulatedEntitiesCount];
+  simulatedEntities[simulatedEntitiesCount] = holder;
+  queuedRemoveEntityCount++;
+}
 
 bool CanMove(LevelData* level, Entity* entity, int xDir, int yDir, int& pushingCount){  
   pushingCount = 0;
@@ -52,8 +60,8 @@ SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEnti
   return nullptr;  
 }
 
-void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelData* level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir){
-  // Look for entities that fell and remove them.
+void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelData* level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){
+  // Look for entities that fell and remove them.  
   int lastStepLength;
   AnyCommand *lastStepCommands = actions.GetStep(actions.steps - 1, lastStepLength);
 
@@ -63,18 +71,23 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     SetActionCommand setAction = command.set_action;
     
     if (setAction.from != Actions::NONE) continue;
-    if (setAction.to != Actions::FALLING) continue;
+    if (setAction.to != Actions::FALLING && setAction.to != Actions::MELTING) continue;
 
     int entityIndex;
-    SimulatedEntity* entity = GetEntity(simulatedEntities, simulatedEntitiesCount, setAction.xPos, setAction.yPos, &entityIndex);
+    SimulatedEntity* entity = GetEntity(simulatedEntities, simulatedEntitiesCount + queuedRemoveEntityCount, setAction.xPos, setAction.yPos, &entityIndex);
     assert(entity != nullptr);
 
     RemoveCommand remove(entity->x, entity->y, entity->behaviour, entity->id);
     actions.Append(remove);
 
-    simulatedEntities[entityIndex] = simulatedEntities[simulatedEntitiesCount - 1];
-    simulatedEntitiesCount--;
+    if (setAction.to == Actions::MELTING && entity->id == ENTITY_ID::LAVACREATURE){
+      int oldCellID = GetCellID(level, entity->x, entity->y);
+      int newCellID = 31;
+      TileChangeCommand fill(entity->x, entity->y, oldCellID, newCellID);
+      actions.Append(fill);      
+    }
   }
+  queuedRemoveEntityCount = 0;
 
   bool* isBlocked = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
   
@@ -166,7 +179,19 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     entity.y += yDir;
   }
 
-  // TODO: Entity over lava gets burnt but if LavaCreature fills in the lava.
+  AnyCommand* nextTickActions = ALLOC_ARRAY(arena_scratch, AnyCommand, simulatedEntitiesCount)
+
+  //  Entities over lava melt.
+  bool again = false;
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    SimulatedEntity& entity = simulatedEntities[i];
+    if (!IsLava(entity.x, entity.y, level)) continue;
+
+    // HACK: setting from NONE because we dont expect to be moving when undoing.
+    SetActionCommand melt(entity.x, entity.y, Actions::NONE, Actions::MELTING); 
+    nextTickActions[i] = melt;
+    again = true;
+  }
 
   bool* isSupported = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
 
@@ -204,14 +229,13 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   }
   
   // Make entities fall if not over ground
-  bool again = false;
   for (int i = 0; i < simulatedEntitiesCount; i++){
     if (isSupported[i]) continue;
     SimulatedEntity& entity = simulatedEntities[i];
 
     // HACK: setting from NONE because we dont expect to be moving when undoing.
     SetActionCommand fall(entity.x, entity.y, Actions::NONE, Actions::FALLING);
-    actions.Append(fall);
+    nextTickActions[i] = fall;
     again = true;
   }
 
@@ -264,23 +288,27 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     again = true;
   }
 
+  // TODO: Readd shuffle.
+
   if (again){
     actions.steps++;
-    ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
+
+    for (int i = 0; i < simulatedEntitiesCount; i++){
+      nextTickActions
+      // You should know what idiocy you where working on here.
+    }
+    
+    ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir, queuedRemoveEntityCount);
   }
 }
 
-void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir){
-  LevelData* level = GetCurrentLevel(game);
-  CommandBuffer* commandBuffer = game->commandBuffer;
-  Entity* playerEntity = GetActiveEntity(game);
+ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, Entity* playerEntity, int xDir, int yDir){
+  ActionBuffer actions(arena_scratch);
 
   const Behaviour PLAYER_BEHAVIOURS = (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE);
   if (playerEntity == nullptr || !HasBehaviour(playerEntity, PLAYER_BEHAVIOURS)){
-    return;
+    return actions;
   }
-
-  ActionBuffer actions(arena_scratch);
 
   int simulatedEntitiesCount = 0;
   SimulatedEntity* player;
@@ -295,30 +323,18 @@ void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir)
     }
     simulatedEntitiesCount++;
   }
-  if (player == nullptr) return;
+  if (player == nullptr) return actions;
 
   // Rotate the player
   Direction moveDirection = DirectionFromXY(xDir, yDir);
   if (playerEntity->facing_current != moveDirection){
     RotateCommand rotate(playerEntity, playerEntity->facing_current, moveDirection);
     actions.Append(rotate);
-    actions.steps++;
   }
 
   // Player starts as the source of movement and everything else conditionally follows along in ProcessMovement
   player->isMoving = true;
   ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
 
-  // HACK: this is only to allow me to test the logic.
-  // TODO: Instead of flushing the entire logic we should step through it one step at a time.
-  for (int i = 0; i < actions.index; i++){
-    AnyCommand& command = actions.commands[i];
-    command.command.timestamp = commandBuffer->timestamp;
-    Queue(commandBuffer, actions.commands[i]);
-  }
-
-  if (actions.index > 0){
-    commandBuffer->timestamp++;
-    Flush(commandBuffer, level);
-  }
+  return actions;
 }

@@ -1,7 +1,6 @@
 #pragma once
 #include "arena.h"
 #include "command.h"
-#include "gameState.h"
 #include <cassert>
 
 const int ACTION_BUFFER_CAPACITY = 1024;
@@ -48,4 +47,4 @@ struct ActionBuffer{
   }
 };
 
-void TakeInput(Memory::Arena* arena_scratch, Gameplay* game, int xDir, int yDir);
+ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, Entity* playerEntity, int xDir, int yDir);

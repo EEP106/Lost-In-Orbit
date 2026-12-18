@@ -470,7 +470,7 @@ extern "C" {
       Flush(commandBuffer, level);
       for(int i = 0; i < level->entityCount; i++){
         if(level->entityBuffer[i].id == ENTITY_ID::SLIME){
-          level->entityBuffer[i].slime_anim_state = 0;  // interrupt the slime animation on any new move
+          level->entityBuffer[i].entity_anim_state = 0;  // interrupt the slime animation on any new move
         }
       }   
       input->currentMoveInput = moveInput;
@@ -650,6 +650,7 @@ extern "C" {
         case Actions::MOVING:
         entity->progress_01 += move_speed * dt;
         break;
+        case Actions::MELTING:
         case Actions::FALLING:
           entity->progress_01 += dt * (speed_factor * 2);
           break;
@@ -666,55 +667,48 @@ extern "C" {
         entity->y_prev = entity->y;
         entity->facing_previous = entity->facing_current;
         entity->progress_01 = 0;
-        if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
-          RemoveBehaviour(entity, Behaviour::IS_PUSHING);
-        }
-          if(entity->action == Actions::FALLING){
-          if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
-          commandBuffer->timestamp--;
-          if (entity->id == ENTITY_ID::LAVACREATURE){
-            LavaCreatureFinishMelting(entity, level, commandBuffer);
-          }
-          RemoveCommand remove(entity);
-          Queue(commandBuffer, remove);
-          commandBuffer->timestamp++;
-        }
+        // TODO: Remove unused behaviour::IS_PUSHING
+        // if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
+        //   RemoveBehaviour(entity, Behaviour::IS_PUSHING);
+        // }
+
+        // TODO: Readd logic from here to ActionBuffer call below.
+        // if(entity->action == Actions::FALLING){
+        //   if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
+        //   commandBuffer->timestamp--;
+        //   if (entity->id == ENTITY_ID::LAVACREATURE){
+        //     LavaCreatureFinishMelting(entity, level, commandBuffer);
+        //   }
+        //   RemoveCommand remove(entity);
+        //   Queue(commandBuffer, remove);
+        //   commandBuffer->timestamp++;
+        // }
         entity->action = Actions::NONE;
         entityHasNoLongerActing = true;
       }
     }
 
-    // Flush any actions queued in the precceding block.
-    if (commandBuffer->queueHead > commandBuffer->index){
-      Flush(commandBuffer, level);
-      if (playerFell){
-        Undo(commandBuffer, level);
-        input->currentMoveInput = {0, 0};
-        input->queuedMoveInput = {0, 0};
-        commandBuffer->head = commandBuffer->index;
-        commandBuffer->queueHead = commandBuffer->index;
-      }
-      return; // Since the rest of the script could depend on entities not acting.
-    }
-
     if (entityHasNoLongerActing){
-      input->currentMoveInput = {0, 0};
+      Action &action = gameplay->currentAction;
+      action.currentStep++;
 
-      LavaCreatureOverLava(level, commandBuffer);
-      
-      int unsupportedCount;
-      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
+      int stepLength = 0;
+      AnyCommand *stepActions = action.actionBuffer->GetStep(action.currentStep, stepLength);
 
-      commandBuffer->timestamp--;
-
-      for (int i = 0; i < unsupportedCount; i++){
-        Entity* entity = unsupportedEntities[i];
-        SetActionCommand setAction(entity, Actions::FALLING);
-        Push(commandBuffer, setAction, level);
+      for (int i = 0; i < stepLength; i++) {
+        AnyCommand& command = stepActions[i];
+        command.command.timestamp = commandBuffer->timestamp;
+        Queue(commandBuffer, command);
       }
-      commandBuffer->timestamp++;
-      return; // Since the rest of the script could depend on entities not acting.
+
+      if (stepLength > 0){
+        Flush(commandBuffer, level);
+      }
+
+      return;
     }
+
+    // TODO: Move undo/reset down here so the player can interupt the movement and get a partial one.
 
     int player_count = 0;
     for (int i = 0; i < level->entityCount; i++) {
@@ -747,30 +741,42 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
-    
-    switch (result) {
-      case QueueActionResult::Nothing:
-      break;
-      case QueueActionResult::Move:{
-        Flush(commandBuffer, level);
-        for(int i = 0; i < level->entityCount; i++){
-          ENTITY_ID id = level->entityBuffer[i].id;
-          if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
-            level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
-          }
-        }
-      input->currentMoveInput = moveInput;
-      commandBuffer->timestamp++;
-      break;}
-      case QueueActionResult::MoveFailed:{
+    ActionBuffer actions = TakeInput(arena_scratch, level, commandBuffer, GetActiveEntity(gameplay), moveInput.x, moveInput.y);
+
+    if (actions.index == 0){
       Entity* active = GetActiveEntity(gameplay);
       if(active->shake_cooldown <= 0){
         active->shake_duration = SHAKE_DURATION;
         active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
       }
-      break;}
+      return;
     }
+
+    Action& currentAction = gameplay->currentAction;
+    currentAction.StoreActionBuffer(actions);
+
+    int stepLength = 0;
+    AnyCommand *stepActions = actions.GetStep(0, stepLength);
+    commandBuffer->timestamp++;
+
+    for (int i = 0; i < stepLength; i++) {
+      AnyCommand& command = stepActions[i];
+      command.command.timestamp = commandBuffer->timestamp;
+      Queue(commandBuffer, command);
+    }
+
+    if (stepLength > 0){
+      Flush(commandBuffer, level);
+    }
+
+    // Interrupt movement animations
+    for(int i = 0; i < level->entityCount; i++){
+      ENTITY_ID id = level->entityBuffer[i].id;
+      if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
+        level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
+      }
+    }
+    input->currentMoveInput = moveInput;
   }  
   
   void Update(GameData* data,float dt){

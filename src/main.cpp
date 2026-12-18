@@ -219,6 +219,8 @@ int main() {
     gameplay->commandBuffer = ALLOC(arena_main, CommandBuffer);
     gameplay->commandBuffer->capacity = 20000;
     gameplay->commandBuffer->allCommands = ALLOC_ARRAY(gameData->arena_commands, AnyCommand, gameplay->commandBuffer->capacity);
+
+    gameplay->currentAction.arena_action = CreateSubArena(arena_main, MEGABYTES(1));
     
     DLL_INFO dll;
     bool dll_successfully_loaded = LoadDLL(&dll);

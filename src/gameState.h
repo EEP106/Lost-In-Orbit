@@ -5,6 +5,7 @@
 #include "command.h"
 #include "entity.h"
 #include "fontLibrary.h"
+#include "game_logic.h"
 #include "imgui/imgui_internal.h"
 #include "input.h"
 #include "leveleditor.h"
@@ -12,13 +13,38 @@
 #include "mainmenu.h"
 #include "spriteLibrary.h"
 #include <cstdint>
+#include <cstring>
 
 
 enum class SCENE_TYPES { NONE, TITLESCREEN, MAINMENU, GAME, CREDITS, LEVELSELECT };
 static constexpr int MAX_SAVED_LEVELS = 128;
 
+struct Action{
+  Memory::Arena* arena_action;
+  ActionBuffer* actionBuffer;
+  int currentStep = 0;
+
+  void StoreActionBuffer(ActionBuffer buffer){
+    if (actionBuffer != nullptr){
+      assert(currentStep >= actionBuffer->steps);
+    }
+
+    currentStep = 0;
+    Reset(arena_action);
+
+    actionBuffer = ALLOC(arena_action, ActionBuffer);
+    *actionBuffer = buffer;
+    actionBuffer->commands = ALLOC_ARRAY(arena_action, AnyCommand, actionBuffer->index);
+    actionBuffer->commandSteps = ALLOC_ARRAY(arena_action, int, actionBuffer->index);
+
+    memcpy(actionBuffer->commands, buffer.commands, actionBuffer->index * sizeof(AnyCommand));
+    memcpy(actionBuffer->commandSteps, buffer.commandSteps, actionBuffer->index * sizeof(int));
+  }
+};
+
 struct Gameplay {
   CommandBuffer* commandBuffer;
+  Action currentAction;
   LevelData* levels;
   int levelCount;
   int currentLevelIndex;
