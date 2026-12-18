@@ -142,11 +142,10 @@ void CompleteAllLevels(Gameplay* gameplay){
 }
 
 int GetTutorialStartLevel(const Gameplay* gameplay){
-  int last = 0;
   for(int i = 0; i <= last_tutorial_level; i++){
-    if(gameplay->levelCompleted[i]) last = i;
+    if(!gameplay->levelCompleted[i]) return i;
   }
-  return last;
+  return last_tutorial_level;
 }
 extern "C" {
   
