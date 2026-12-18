@@ -49,23 +49,25 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FOOTSTEP_1,            "assets/audio/sfx/footStepSound_1.wav"},
   {SFX_ID::FOOTSTEP_2,            "assets/audio/sfx/footStepSound_2.wav"},
   {SFX_ID::FOOTSTEP_3,            "assets/audio/sfx/footStepSound_3.wav"},
-  {SFX_ID::FALLING,               "assets/audio/sfx/TestFalling_6.wav"},      // TODO: Need better sound effect
-  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},        // TODO: Need better sound effect
-  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},       // Unused
-  {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},// Unused
+  {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},            // TODO: Need better sound effect
+  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},            // TODO: Need better sound effect
+  {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},         // Unused
+  {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},  // Unused
   {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
   {SFX_ID::FLOATING,              "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzleSlimeMelting.wav"}, // Might need some adjusting
+  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzle_Slime_Melting.wav"}, // Might need some adjusting
   {SFX_ID::PUSH,                  "assets/audio/sfx/push.wav"},
   {SFX_ID::HALF_PUSH,             "assets/audio/sfx/halfPush.wav"},
-  {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},     // TODO: Need better sound effect
+  {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},       // TODO: Need better sound effect
   {SFX_ID::UI_BUTTON_PRESSED,     "assets/audio/sfx/UIButtonPush.wav"},
   {SFX_ID::SOLID_BLOCK,           "assets/audio/sfx/solidBlock.wav"},
-  {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah_5.wav"},
+  {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah.wav"},
   {SFX_ID::LAVA_CREATURE_IN_LAVA, "assets/audio/sfx/LavaCreatureInLava_1.wav"},
   {SFX_ID::WOBBLE,                "assets/audio/sfx/Wobble_1.wav"},
-  {SFX_ID::ICE_SLIDE,             "assets/audio/sfx/Ice_Slides.wav"},         // Unused
+  {SFX_ID::ICE_SLIDE,             "assets/audio/sfx/Ice_Slides.wav"},           // Unused
+  {SFX_ID::FIRST_TIME_START,      "assets/audio/sfx/First_Time_Start.wav"},
+
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){

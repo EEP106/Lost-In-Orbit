@@ -7,7 +7,7 @@
 #define loop(i, e) for(int i = 0; i < e; i++)
 
 constexpr size_t GAME_MEMORY_ALLOWANCE = MEGABYTES(14);
-constexpr size_t AUDIO_MEMORY_ALLOWANCE = MEGABYTES(6);
+constexpr size_t AUDIO_MEMORY_ALLOWANCE = MEGABYTES(7);
 constexpr int FPS = 240;
 constexpr double FRAME_TIME_MS = 1000.0 / FPS;
 const float UNDO_REPEAT_TIME = 0.4;

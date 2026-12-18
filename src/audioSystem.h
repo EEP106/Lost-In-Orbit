@@ -27,6 +27,7 @@ enum class SFX_ID{
   LAVA_CREATURE_IN_LAVA,
   WOBBLE,
   ICE_SLIDE,
+  FIRST_TIME_START,
   
   COUNT
 };

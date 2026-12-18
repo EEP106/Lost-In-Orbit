@@ -65,15 +65,19 @@ void PressButton(Button *button, GameData *data){
     return;
   }
   assert(button->is_active);
-  PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
+  if (button->type != ButtonType::START_GAME) {
+    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
+  }
   switch(button->type){
   case ButtonType::NONE:
     assert(false);
   case ButtonType::START_GAME:
   if (completed_tutorial == true){
+    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
     ChangeScene(data, SCENE_TYPES::LEVELSELECT);
   }
   else{
+    PlaySFX(SFX_ID::FIRST_TIME_START,0.5);
     ChangeScene(data, SCENE_TYPES::GAME);
   }
     break;

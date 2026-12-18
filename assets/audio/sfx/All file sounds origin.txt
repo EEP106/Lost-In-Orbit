@@ -28,6 +28,8 @@ Lava_and_Bubbles 	: https://pixabay.com/sound-effects/nature-lava-steam-with-bub
 buttonUI 		: https://pixabay.com/sound-effects/film-special-effects-button-press-382713/
 slimeWobble 		: https://pixabay.com/sound-effects/film-special-effects-placemat-wobble-46726/
 
+Ice_Slides		: https://pixabay.com/sound-effects/film-special-effects-paper-slide-89980/
+
 (Sound effects that was combined into 1)
 
 (LavaCreatureInLava)
