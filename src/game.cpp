@@ -26,6 +26,7 @@
 #include "movement.h"
 #include "slime.h"
 #include "levelSelectMenu.h"
+#include "videoPlayer.h"
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
@@ -44,6 +45,8 @@ static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
+static bool g_intro_ended = false;
+static int last_tutorial_level = 4;
 
 // Every level needs it's path here
 static const LevelInfo LEVELS[] = {
@@ -103,14 +106,9 @@ static void LoadProgress(Gameplay* gameplay){
   while(std::getline(in, line)){
     for(int i = 0; i < LEVEL_COUNT; i++){
       if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
-
-      if(gameplay->levelCompleted[4] == true){
-        completed_tutorial = true;
-      }
-      else
-      completed_tutorial = false;
     }
   }
+  completed_tutorial = gameplay->levelCompleted[last_tutorial_level+1];
 }
 
 void ResetProgress(Gameplay* gameplay){
@@ -147,17 +145,13 @@ extern "C" {
     LevelData* level = &gameplay->levels[gameplay->loadedLevelCount++];
     *level = {};
     CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
-}
+  }
     LoadProgress(gameplay);
     gameplay->initialized = true;
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
-        const AVCodec* encoder = avcodec_find_encoder(AV_CODEC_ID_H264);
-    const AVCodec* decoder = avcodec_find_decoder(AV_CODEC_ID_H264);
-    std::cout << "avcodec " << avcodec_version() << "\n";
-    std::cout << "H264 decoder: " << (decoder ? decoder->long_name : "not found") << "\n";
-    std::cout << "H264 encoder: " << (encoder ? encoder->long_name : "not found (build has no libx264)") << "\n";
+  
   SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
   if (icon) {
     SDL_SetWindowIcon(window, icon);
@@ -216,7 +210,7 @@ extern "C" {
       data->transition.fade_time_duration = 1;
       break;          
       case SCENE_TYPES::MAINMENU:
-      
+      g_intro_ended = false;
       break;
       case SCENE_TYPES::GAME:{
         data->transition.fade_time_duration = 0.5f;
@@ -246,7 +240,7 @@ extern "C" {
     if(event.type != SDL_EVENT_KEY_DOWN){
       return true;
     }
-    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT){
+    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT && !VideoIsPlaying()){
       return false;
     }
     
@@ -432,7 +426,7 @@ extern "C" {
   }
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    
+    completed_tutorial = gameplay->levelCompleted[last_tutorial_level+1];
     if(KeyPressed(input, SDL_SCANCODE_R)){
       LevelData* lvl = GetCurrentLevel(gameplay);
       CommandBuffer* buffer = gameplay->commandBuffer;
@@ -739,12 +733,25 @@ extern "C" {
       if(AnyKeyPressed(&data->input)){
         if(transition->state == Transition::FadeTo || transition->state == Transition::Inactive){
           ChangeScene(data, SCENE_TYPES::GAME);
-        }
+        } 
       }
       break;
       case SCENE_TYPES::MAINMENU:
-      UpdateMenu(data);
-      break;
+  if(VideoIsPlaying()){
+    VideoUpdate(dt);
+    if(KeyPressed(&data->input, SDL_SCANCODE_SPACE)) VideoStop();
+    if(!VideoIsPlaying()){
+      g_intro_ended = true;
+      gameplay->currentLevelIndex = 0;
+      gameplay->paused = false;
+      g_keep_level = false;
+      ChangeScene(data, SCENE_TYPES::GAME);
+    }
+  }
+  else{
+    UpdateMenu(data);
+  }
+  break;
       case SCENE_TYPES::GAME:
         if(gameplay->pending_level >= 0 && !transition->level_warp){
           transition->level_warp = true;
@@ -841,7 +848,12 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
       case SCENE_TYPES::MAINMENU:{
-      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
+        if(VideoIsPlaying()) VideoDraw(renderer);
+        else if(g_intro_ended){
+          SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+          SDL_RenderClear(renderer);
+        }
+        else DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
       break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;

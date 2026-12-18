@@ -203,7 +203,7 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
 
     char label[16];
     snprintf(label, sizeof(label), "%d", i + 1);
-    RenderText(font, label, renderer, nullptr, cx, cy - glyph_h * textScale / 2.0f, Alignment::Centered, textScale);
+    RenderText(font, label, renderer, nullptr, cx, cy - (glyph_h - 10) * textScale / 2.0f, Alignment::Centered, textScale); // int is height ofset
 
     levelTextRect[i] = {cx - levelPLanetSize / 2.0f, cy - levelPLanetSize / 2.0f, levelPLanetSize, levelPLanetSize};
 
