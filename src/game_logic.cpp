@@ -213,14 +213,43 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     again = true;
   }
 
-  // Stop entities that are not on slippery.
+  bool* hasGrip = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
+
+  // Seed hasGrip
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity& entity = simulatedEntities[i];
+    hasGrip[i] = !IsSlippery(entity.x, entity.y, level);
+  }
 
-    // HACK: just to test if support works
-    // if (!entity.isMoving) continue;
-    // if (IsSlippery(entity.x, entity.y, level)) continue;
+  // Flood fill hasGrip
+  changed = true;
+  while (changed) {
+    changed = false;
+    for (int i = 0; i < simulatedEntitiesCount; i++){
+      if (!hasGrip[i]) continue;
+      SimulatedEntity& entity = simulatedEntities[i];
 
+      for (int d = 0; d < 4; d++){
+        int xPos, yPos;
+        XYFromDirection((Direction)d, xPos, yPos);
+        xPos += entity.x;
+        yPos += entity.y;
+        
+        int intoEntityIndex;
+        SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xPos, yPos, &intoEntityIndex);
+        if (intoEntity == nullptr) continue;
+        if (hasGrip[intoEntityIndex]) continue;
+
+        hasGrip[intoEntityIndex] = true;
+        changed = true;
+      }
+    }
+  }
+
+  // Stop entities that have grip.
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    if (!hasGrip[i]) continue;
+    SimulatedEntity& entity = simulatedEntities[i];
     entity.isMoving = false;
   }
 
@@ -228,10 +257,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity& entity = simulatedEntities[i];
     if (!entity.isMoving) continue;
-    if (!IsSlippery(entity.x, entity.y, level)) continue;
-    if ((entity.behaviour & STICKY) != 0){
-      // TODO: Implement grip determination for sticky structures.
-    }
+    if (hasGrip[i]) continue;
 
     again = true;
   }
