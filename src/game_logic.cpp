@@ -166,14 +166,46 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     entity.y += yDir;
   }
 
+  bool* isSupported = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
+
+  // Seed isSupported
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    SimulatedEntity& entity = simulatedEntities[i];
+    isSupported[i] = IsWalkable(entity.x, entity.y, level);
+  }
+  
+  // Flood fill isSupported
+  changed = true;
+  while (changed){
+    changed = false;
+    for (int i = 0; i < simulatedEntitiesCount; i++){
+      if (!isSupported[i]) continue;
+      SimulatedEntity& entity = simulatedEntities[i];
+      if (!(entity.behaviour & STICKY)) continue; 
+
+      for (int d = 0; d < 4; d++){
+        int xPos, yPos;
+        XYFromDirection((Direction)d, xPos, yPos);
+        xPos += entity.x;
+        yPos += entity.y;
+        
+        int intoEntityIndex;
+        SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xPos, yPos, &intoEntityIndex);
+        if (intoEntity == nullptr) continue;
+        if (isSupported[intoEntityIndex]) continue;
+        if (!(intoEntity->behaviour & STICKY)) continue;
+
+        isSupported[intoEntityIndex] = true;
+        changed = true;
+      }
+    }
+  }
+  
   // Make entities fall if not over ground
   bool again = false;
   for (int i = 0; i < simulatedEntitiesCount; i++){
+    if (isSupported[i]) continue;
     SimulatedEntity& entity = simulatedEntities[i];
-    if (IsWalkable(entity.x, entity.y, level)) continue;
-    if ((entity.behaviour & STICKY) != 0){
-      // TODO: Implement support determination for sticky structures.
-    }
 
     // HACK: setting from NONE because we dont expect to be moving when undoing.
     SetActionCommand fall(entity.x, entity.y, Actions::NONE, Actions::FALLING);
@@ -184,8 +216,10 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   // Stop entities that are not on slippery.
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity& entity = simulatedEntities[i];
-    if (!entity.isMoving) continue;
-    if (IsSlippery(entity.x, entity.y, level)) continue;
+
+    // HACK: just to test if support works
+    // if (!entity.isMoving) continue;
+    // if (IsSlippery(entity.x, entity.y, level)) continue;
 
     entity.isMoving = false;
   }
@@ -201,8 +235,6 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
     again = true;
   }
-
-  // TODO: Moving and sticky spread their movement to other sticky.
 
   // TODO: Entity over lava gets burnt but if LavaCreature fills in the lava.
 
