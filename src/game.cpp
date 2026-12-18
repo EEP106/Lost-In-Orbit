@@ -51,30 +51,28 @@ static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
 static bool g_intro_ended = false;
-static int last_tutorial_level = 4; // 1 less then the level number since elevel 1 is level[0]
+static int last_tutorial_level = 9; // 1 less then the level number since elevel 1 is level[0]
 static bool Paused = false;
 static float randomAlienNoiseTime = distribution(rng);
-
-
 
 // Every level needs it's path here
 static const LevelInfo LEVELS[] = {
   // Normal
-  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move",                     3, LevelGroup::Normal},
-  {"assets/levels/level_02.tmj", "Press ESC for the full controls",             3, LevelGroup::Normal},
-  {"assets/levels/level_03.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ",                     3, LevelGroup::Normal},
-  {"assets/levels/level_05.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_06.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move", 3, LevelGroup::Normal},
+  {"assets/levels/level_02.tmj", "Press ESC for the full controls", 3, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ", 3, LevelGroup::Normal},
+  {"assets/levels/level_05.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_06.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 3, LevelGroup::Normal},
-  {"assets/levels/level_08.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_09.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",        3, LevelGroup::Normal},
-  {"assets/levels/level_11.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_12.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_13.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_14.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_15.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_08.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_09.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",3, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "Press the MAP button in the pause menu to play or replay another level", 3, LevelGroup::Normal},
+  {"assets/levels/level_12.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_13.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_14.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_15.tmj", "", 3, LevelGroup::Normal},
 
   // Lava
   {"assets/levels/Lava_level_01.tmj", "", 3, LevelGroup::Lava},
@@ -94,7 +92,7 @@ static const LevelInfo LEVELS[] = {
 
   // Hiden
   {"assets/levels/level_end.tmj",  "THANK YOU FOR PLAYING!", 3, LevelGroup::Hidden},
-  {"assets/levels/level_Test.tmj", "Test level",             3, LevelGroup::Hidden},
+  {"assets/levels/level_Test.tmj", "Test level", 3, LevelGroup::Hidden},
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
@@ -478,11 +476,8 @@ extern "C" {
   }
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
-
     UpdateAudio(g_audioSystem);
-
-    completed_tutorial = gameplay->levelCompleted[last_tutorial_level+1];
+    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
     if(KeyPressed(input, SDL_SCANCODE_R)){
       LevelData* lvl = GetCurrentLevel(gameplay);
       CommandBuffer* buffer = gameplay->commandBuffer;
