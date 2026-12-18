@@ -66,7 +66,7 @@ void PressButton(Button *button, GameData *data){
     return;
   }
   assert(button->is_active);
-  if (button->type != ButtonType::START_GAME) {
+  if (seen_intro) {
     PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
   }
   switch(button->type){
@@ -75,11 +75,11 @@ void PressButton(Button *button, GameData *data){
   case ButtonType::START_GAME:{
     Gameplay* gp = &data->scenes.gameplay;
     if(completed_tutorial){
-      PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
       ChangeScene(data, SCENE_TYPES::LEVELSELECT);
     }
     else if(!seen_intro && VideoStart("assets/videos/Intro.mp4")){
       PlaySFX(SFX_ID::FIRST_TIME_START,0.5);
+      PlaySong(SONG_ID::NONE); // TODO: Put in audio for the video here
     // intro plays
     }
     else{

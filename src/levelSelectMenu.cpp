@@ -79,6 +79,8 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bo
     if(KeyPressed(input, SDL_SCANCODE_LEFT))  selectedPlanet = (selectedPlanet - 1 + GROUP_COUNT) % GROUP_COUNT;
     if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedPlanet = (selectedPlanet + 1) % GROUP_COUNT;
 
+    if(KeyPressed(input, SDL_SCANCODE_M))g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
+
     for(int i = 0; i < GROUP_COUNT; i++){
       if(!Inside(planetRect[i], input->mouse_x, input->mouse_y)) continue;
       if(input->mouse_magnitude > 0.1f) selectedPlanet = i;

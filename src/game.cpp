@@ -52,7 +52,6 @@ static bool show_controls = true;
 static bool g_keep_level = false;
 static bool g_intro_ended = false;
 static int last_tutorial_level = 4; // 1 less then the level number since elevel 1 is level[0]
-static int last_tutorial_level = 4;
 static bool Paused = false;
 static float randomAlienNoiseTime = distribution(rng);
 
