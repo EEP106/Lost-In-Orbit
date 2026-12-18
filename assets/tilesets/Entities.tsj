@@ -16,7 +16,7 @@
          "height":1024,
          "id":0,
          "image":"..\/sprites\/Alien_Idle_Down.png",
-         "imageheight":1024,
+         "imageheight":850,
          "imagewidth":1024,
          "properties":[
                 {
@@ -41,16 +41,20 @@
                 }]
         }, 
         {
+         "height":512,
          "id":2,
-         "image":"..\/sprites\/Mushroom.png",
+         "image":"..\/sprites\/Lava_Creature_Idle.png",
          "imageheight":512,
-         "imagewidth":512,
+         "imagewidth":2048,
          "properties":[
                 {
                  "name":"entity_name",
                  "type":"string",
-                 "value":"Mushroom"
-                }]
+                 "value":"Lava_Creature"
+                }],
+         "width":512,
+         "x":0,
+         "y":0
         }, 
         {
          "id":3,

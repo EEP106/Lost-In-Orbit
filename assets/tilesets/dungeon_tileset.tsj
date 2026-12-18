@@ -60,12 +60,12 @@
          "id":3,
          "properties":[
                 {
-                 "name":"solid",
+                 "name":"lava",
                  "type":"bool",
                  "value":false
                 }, 
                 {
-                 "name":"toxic",
+                 "name":"solid",
                  "type":"bool",
                  "value":false
                 }, 
@@ -84,14 +84,9 @@
                  "value":false
                 }, 
                 {
-                 "name":"toxic",
-                 "type":"bool",
-                 "value":true
-                }, 
-                {
                  "name":"walkable",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }]
         }, 
         {
@@ -313,6 +308,11 @@
          "id":20,
          "properties":[
                 {
+                 "name":"lava",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
                  "name":"solid",
                  "type":"bool",
                  "value":false
@@ -474,7 +474,7 @@
                 {
                  "name":"walkable",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }]
         }, 
         {
@@ -488,7 +488,7 @@
                 {
                  "name":"walkable",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }]
         }, 
         {
@@ -502,7 +502,7 @@
                 {
                  "name":"walkable",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }]
         }, 
         {
@@ -516,7 +516,7 @@
                 {
                  "name":"walkable",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }]
         }, 
         {

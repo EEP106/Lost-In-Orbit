@@ -14,13 +14,8 @@
 #include <cstdint>
 
 
-enum class SCENE_TYPES : uint8_t{
-  NONE,
-  TITLESCREEN,
-  MAINMENU,
-  GAME,
-  CREDITS,
-};
+enum class SCENE_TYPES { NONE, TITLESCREEN, MAINMENU, GAME, CREDITS, LEVELSELECT };
+static constexpr int MAX_SAVED_LEVELS = 128;
 
 struct Gameplay {
   CommandBuffer* commandBuffer;
@@ -33,6 +28,7 @@ struct Gameplay {
   bool paused;
   int pause_index;
   int pending_level = -1;
+  bool levelCompleted[MAX_SAVED_LEVELS];
 };
 
 struct Transition {
@@ -86,6 +82,7 @@ struct GameData {
   uint64_t* ticks_total;
   FontAtlas font;
   FontAtlas font_Game;
+  FontAtlas font_Old;
   
   bool running;
   Memory::Arena* arena_main;

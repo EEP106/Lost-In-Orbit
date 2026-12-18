@@ -21,7 +21,7 @@ void MainMenu::SetScreenSize(float w, float h){
 }
  
 static void LayoutButtons(MainMenu* mainmenu){
-  static const float offsets_y[] = {50.0f, 200.0f};   // vertical offset from screen center, per button
+  static const float offsets_y[] = {50.0f, 170.0f, 290.0f};;   // vertical offset from screen center, per button
   for (int i = 0; i < mainmenu->button_count && i < (int)(sizeof(offsets_y) / sizeof(float)); i++) {
     Button* button = &mainmenu->buttons[i];
     button->rect.x = g_screen_w / 5.0f - button->rect.w / 2.0f;
@@ -31,19 +31,12 @@ static void LayoutButtons(MainMenu* mainmenu){
 
 void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, Memory::Arena* arena_main){
   assert(mainmenu->initialized == false);
-  mainmenu->button_count = 2;
+  mainmenu->button_count = 3;
   mainmenu->buttons = ALLOC_ARRAY(arena_main, Button, mainmenu->button_count);
   
-  SetupButton(&mainmenu->buttons[0],
-              ButtonType::START_GAME,
-              spriteBuffer,
-              {SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0 , 300, 110},
-              Alignment::Centered,
-              nullptr,
-              nullptr);
-   
-  
-  SetupButton(&mainmenu->buttons[1], ButtonType::QUIT, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0), 300, 110}, Alignment::Centered, nullptr, nullptr);  
+  SetupButton(&mainmenu->buttons[0], ButtonType::START_GAME, spriteBuffer, {SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0 , 300, 110}, Alignment::Centered, nullptr, nullptr); 
+  SetupButton(&mainmenu->buttons[1], ButtonType::RESET_PROGRESS, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0), 300, 110}, Alignment::Centered, nullptr, nullptr);
+  SetupButton(&mainmenu->buttons[2], ButtonType::QUIT, spriteBuffer, {SCREEN_WIDTH / 2.0, (SCREEN_HEIGHT / 2.0), 300, 110}, Alignment::Centered, nullptr, nullptr);  
 
 
   mainmenu->background_horizon = GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer);
@@ -94,7 +87,7 @@ void UpdateMenu(GameData* data){
   bool down = KeyPressed(input, SDL_SCANCODE_DOWN);
 
   if(up || down){
-    int direction = up ? 1 : -1;
+    int direction = up ? -1 : 1;
     *buttonIndex += direction + mainmenu->activeButtonCount;
     *buttonIndex = *buttonIndex % mainmenu->activeButtonCount;
   }

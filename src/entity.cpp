@@ -46,7 +46,7 @@ void SnapEntityToEndOfAction(Entity* entity){
       //AddBehaviour(entity, Behaviour::JUMPS);
       entity->strength = 999;
       break;  
-      case ENTITY_ID::MUSHROOM:
+      case ENTITY_ID::LAVACREATURE:
       SetBehaviour(entity, (Behaviour)CAN_MOVE);
       break;
       case ENTITY_ID::TEST_ENTITY:

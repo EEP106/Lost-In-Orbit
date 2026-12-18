@@ -1,5 +1,6 @@
 #pragma once
 #include "Parsers/json.hpp"
+#include <cstdint>
 
 using namespace nlohmann;
 
@@ -18,7 +19,7 @@ struct Tileset{
   bool* walkableBuffer;
   bool* solidBuffer;
   bool* slipperyBuffer;
-  bool* toxicBuffer;
+  bool* lavaBuffer;
 };
 
 struct TilesetDataEntry{
@@ -26,6 +27,7 @@ struct TilesetDataEntry{
   const char* path;
 };
 
+int AnimatedTileFrame(int tile_id, uint64_t ticks_total);
 uint16_t GetLocalTileID(uint16_t id_global, const json& tmj_result);
 uint16_t Get_Tileset_ID_Offset_From_Tilemap(int id_limit, const json& tmj_result);
   

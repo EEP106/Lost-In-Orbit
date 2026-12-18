@@ -286,11 +286,6 @@ int main() {
         
         gameData->input.keys_current = SDL_GetKeyboardState(nullptr);
         
-        loop(monkey, 5){
-            
-        }
-        
-        
         float* delta_x = &gameData->input.mouse_x_delta;
         float* delta_y = &gameData->input.mouse_y_delta;
         *delta_x = gameData->input.mouse_x; // store last frames value

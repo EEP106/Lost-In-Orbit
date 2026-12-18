@@ -13,3 +13,6 @@ extern "C" {
    void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate = true);
    void StartLevel(Gameplay* gameplay, Memory::Arena* arena_commands, Memory::Arena* arena_entities, Input* input);
 }
+inline bool completed_tutorial;
+void ResetProgress(Gameplay* gameplay);
+void CompleteAllLevels(Gameplay* gameplay);

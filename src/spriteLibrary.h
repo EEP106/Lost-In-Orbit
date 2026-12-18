@@ -5,12 +5,12 @@
 
 enum class SPRITE_ID{
   Fallback,
-  Mushroom,
   Slime,
   Slime_Right,
   Slime_Left,
   Slime_Up,
   Slime_Down,
+  Slime_Melt,
   Dropshadow,
   titlescreen_background,
   Space_Test_Background,
@@ -25,12 +25,25 @@ enum class SPRITE_ID{
   Menu_Asteroid_Front,
   Menu_Middle,
   Menu_Front,
+  Map_Background,
+  Planet_Slime, 
+  Planet_Ice,
+  Planet_Lava,
+  Planet_Ice_And_Lava,
+  Level_Slime,
+  Level_Ice,
+  Level_Lava,
+  Level_Ice_And_Lava,
+  Level_Completed,
+  Level_Locked,
   Button_Basic,
   Button_Fancy,
   Button_Start,
   Button_Resume,
   Button_Main_Menu,
+  Button_Map,
   Button_Quit,
+  Button_Reset_Progress,
   Game_Logo,
   Speed_Up,
   Alien_Sprite,
@@ -46,7 +59,11 @@ enum class SPRITE_ID{
   Alien_Falling,
   test_entity,
   Background_Asteroid_1,
-  Background_Asteroid_2
+  Background_Asteroid_2,
+  Lava_Creature_Idle,
+  Lava_Creature_Pushing,
+  Lava_Creature_Down,
+  Lava_Creature_Melting
 };
 
 const int NOT_SET = -1;

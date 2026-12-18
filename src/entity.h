@@ -64,7 +64,7 @@ inline void XYFromDirection(Direction dir, int& xDir, int& yDir){
 
 enum class ENTITY_ID : uint8_t {
   PLAYER = 0,
-  MUSHROOM = 2,
+  LAVACREATURE = 2,
   TEST_ENTITY = 3,
   SLIME = 4,
 };
@@ -89,10 +89,10 @@ struct Entity{
   float shake_duration;
   float shake_cooldown;
   Behaviour behaviour;
-  int slime_anim_state;      // 0 = idle, 1 = playing, 2 = finished
-  int slime_anim_dir;  // 1 right, 2 left, 3 up, 4 down
-  uint64_t slime_anim_start;
-  uint64_t slime_last_move;
+  int entity_anim_state; // 0 = idle, 1 = playing, 2 = finished
+  int entity_anim_dir; // 1 right, 2 left, 3 up, 4 down
+  uint64_t entity_anim_start;
+  uint64_t entity_last_move;
 };
 
 Entity* GetActiveEntity(Gameplay* gameplay);

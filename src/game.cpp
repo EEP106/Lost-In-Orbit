@@ -26,90 +26,119 @@
 #include "warpShader.h"
 #include "movement.h"
 #include "slime.h"
+#include "levelSelectMenu.h"
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
+#include <string>
+#include <iostream>
+
+extern "C" {
+#include <libavformat/avformat.h>
+#include <libavcodec/avcodec.h>
+}
+
 
 // bool to control whether walkable outlines are shown
 static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
+static bool g_keep_level = false;
 
 // Every level needs it's path here
-static const char* LEVEL_PATHS[] = {
-  "assets/levels/level_01.tmj",
-  "assets/levels/level_02.tmj",
-  "assets/levels/level_03.tmj",
-  "assets/levels/level_04.tmj",
-  "assets/levels/level_05.tmj",
-  "assets/levels/level_06.tmj",
-  "assets/levels/level_07.tmj",
-  "assets/levels/level_08.tmj",
-  "assets/levels/level_09.tmj",
-  "assets/levels/level_10.tmj", 
-  "assets/levels/level_11.tmj",
-  "assets/levels/level_12.tmj",
-  "assets/levels/level_13.tmj",
-  "assets/levels/level_14.tmj",
-  "assets/levels/level_15.tmj",
-  "assets/levels/level_16.tmj",
-  "assets/levels/level_17.tmj",
-  "assets/levels/level_18.tmj",
-  "assets/levels/level_19.tmj",
-  "assets/levels/level_20.tmj",
-  "assets/levels/level_end.tmj",
-  "assets/levels/level_Test.tmj",
-};
-// Every level need a level text or it crashes
-static const char* LEVEL_TEXTS[] = {
-  "Arrow keys/WASD to move (press ESC to pause to look at the controls)", // level_01
-  "", // level_03
-  "", // level_03
-  "Z to undo, R to reset. ", // level_04
-  "", // level_05
-  "", // level_06
-  "Use the enviroment to move inside the slime", // level_07
-  "", // level_08
-  "", // level_09
-  "Use the enviroment to shape yourself", // level_10
-  "", // level_11
-  "", // level_12
-  "", // level_13
-  "", // level_14
-  "", // level_15
-  "", // level_16
-  "", // level_17
-  "", // level_18
-  "", // level_19
-  "", // level_20
-  "THANK YOU FOR PLAYING!", // level_end
-  "Test level", // level_Test
-};
+static const LevelInfo LEVELS[] = {
+  // Normal
+  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move",                     3, LevelGroup::Normal},
+  {"assets/levels/level_02.tmj", "Press ESC for the full controls",             3, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ",                     3, LevelGroup::Normal},
+  {"assets/levels/level_05.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_06.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 3, LevelGroup::Normal},
+  {"assets/levels/level_08.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_09.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",        3, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_12.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_13.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_14.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_15.tmj", "",                                            3, LevelGroup::Normal},
 
-static const int LEVEL_UPSCALES[] = {
-  //1-5
-  3, 3, 3, 3, 3,
-  //6-10
-  3, 3, 3, 3, 3,
-  //11-15
-  3, 3, 3, 3, 3,
-  //16-19
-  3, 3, 2, 2, 2,
-  //end and test
-  3, 3,
-};
-static_assert(std::size(LEVEL_UPSCALES) == std::size(LEVEL_PATHS), "LEVEL_UPSCALES must match LEVEL_PATHS");
+  // Lava
+  {"assets/levels/Lava_level_01.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_02.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_03.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_04.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_05.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_06.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_07.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_08.tmj", "", 3, LevelGroup::Lava},
 
+  // Ice
+  // {"assets/levels/Ice_level_01.tmj", "", 3, LevelGroup::Ice},
+
+  // Lava + Ice
+  // {"assets/levels/LavaIce_level_01.tmj", "", 3, LevelGroup::LavaIce},
+
+  // Hiden
+  {"assets/levels/level_end.tmj",  "THANK YOU FOR PLAYING!", 3, LevelGroup::Hidden},
+  {"assets/levels/level_Test.tmj", "Test level",             3, LevelGroup::Hidden},
+};
+static const int LEVEL_COUNT = (int)std::size(LEVELS);
+
+static const char* SAVE_PATH = "savegame.txt";
+
+static void SaveProgress(Gameplay* gameplay){
+  std::ofstream out(SAVE_PATH, std::ios::trunc);
+  if(!out) return;
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    if(gameplay->levelCompleted[i]) out << LEVELS[i].path << '\n';
+  }
+}
+
+static void LoadProgress(Gameplay* gameplay){
+  std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  std::ifstream in(SAVE_PATH);
+  std::string line;
+  while(std::getline(in, line)){
+    for(int i = 0; i < LEVEL_COUNT; i++){
+      if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
+
+      if(gameplay->levelCompleted[4] == true){
+        completed_tutorial = true;
+      }
+      else
+      completed_tutorial = false;
+    }
+  }
+}
+
+void ResetProgress(Gameplay* gameplay){
+  std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  completed_tutorial = false;
+  SaveProgress(gameplay);
+}
+
+void CompleteAllLevels(Gameplay* gameplay){
+  std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    gameplay->levelCompleted[i] = true;
+  }
+  completed_tutorial = true;
+  SaveProgress(gameplay);
+}
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
     gameplay->pending_level = -1;
     gameplay->paused = false;
     gameplay->pause_index = 0;
-    static_assert(std::size(LEVEL_PATHS) == std::size(LEVEL_TEXTS), "LEVEL_PATHS and LEVEL_TEXTS must have the same number of entries");
+
     gameplay->loadedLevelCount = 0;
     
-  for(const char* path : LEVEL_PATHS){
+  for(const LevelInfo& info : LEVELS){
+    const char* path = info.path;
     if(!std::filesystem::exists(path)){
       fprintf(stderr, "CRASH: level file not found: %s\n", path);
       fflush(stderr);
@@ -120,17 +149,22 @@ extern "C" {
     *level = {};
     CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
 }
-    
+    LoadProgress(gameplay);
     gameplay->initialized = true;
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
+        const AVCodec* encoder = avcodec_find_encoder(AV_CODEC_ID_H264);
+    const AVCodec* decoder = avcodec_find_decoder(AV_CODEC_ID_H264);
+    std::cout << "avcodec " << avcodec_version() << "\n";
+    std::cout << "H264 decoder: " << (decoder ? decoder->long_name : "not found") << "\n";
+    std::cout << "H264 encoder: " << (encoder ? encoder->long_name : "not found (build has no libx264)") << "\n";
   SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
   if (icon) {
     SDL_SetWindowIcon(window, icon);
     SDL_DestroySurface(icon);
   }
-    data->editor_data.editor.object_to_place_id = ENTITY_ID::MUSHROOM;
+    data->editor_data.editor.object_to_place_id = ENTITY_ID::LAVACREATURE;
     *data->ticks_total = 0;
     DEV::Initialize(window, renderer);
     InitializeAudioSystem(&data->audio, data->arena_main);
@@ -138,7 +172,8 @@ extern "C" {
     AssetManagement::LoadAllSprites(data->spriteBuffer, renderer);
     data->imGui_context = ImGui::GetCurrentContext();
     AssetManagement::LoadFont(renderer, "assets/fonts/ByteBounce.ttf", &data->font, 48);
-    AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Game, 48);
+    AssetManagement::LoadFont(renderer, "assets/fonts/Lost_in_orbit_final_version.ttf", &data->font_Game, 58);
+    AssetManagement::LoadFont(renderer, "assets/fonts/Party_Confetti_Regular.ttf", &data->font_Old, 48);
     AssetManagement::LoadAllTilesets(data->tilesetBuffer, data->arena_images);
     
     SDL_Texture* blackfade = GetSprite(SPRITE_ID::black_1x1, data->spriteBuffer)->texture;
@@ -187,9 +222,16 @@ extern "C" {
         data->transition.fade_time_duration = 0.5f;
         Gameplay* gameplay = &data->scenes.gameplay;
         assert(gameplay->initialized);
-        StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
-        break;
+        if(!g_keep_level){
+          StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+        }
+        g_keep_level = false;
+      break;
       }
+      case SCENE_TYPES::LEVELSELECT:
+        data->transition.fade_time_duration = 0.3f;
+      ResetLevelSelect();
+      break;
       case SCENE_TYPES::CREDITS:
       break;
       case SCENE_TYPES::NONE:
@@ -204,7 +246,7 @@ extern "C" {
     if(event.type != SDL_EVENT_KEY_DOWN){
       return true;
     }
-    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME){
+    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT){
       return false;
     }
     
@@ -213,7 +255,7 @@ extern "C" {
   
   void UpdateTitlescreen(TitleScreen* titlescreen, const float dt){
   }
-  static const int PAUSE_BUTTON_COUNT = 3;
+  static const int PAUSE_BUTTON_COUNT = 4;
   static Button g_pause_buttons[PAUSE_BUTTON_COUNT];
   static bool g_pause_ready = false;
   static float g_pause_w = SCREEN_WIDTH;
@@ -221,7 +263,7 @@ extern "C" {
   
   static void InitPauseButtons(GameData* data){
     if(g_pause_ready) return;
-    const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::QUIT};
+    const ButtonType types[PAUSE_BUTTON_COUNT] = {ButtonType::RESUME, ButtonType::MAIN_MENU, ButtonType::MAP, ButtonType::QUIT};
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       SetupButton(&g_pause_buttons[i], types[i], data->spriteBuffer, {0, 0, 300, 0}, Alignment::Centered, nullptr, nullptr);
     }
@@ -245,6 +287,10 @@ extern "C" {
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+      break;
+      case ButtonType::MAP:
+      data->scenes.gameplay.paused = false;
+      ChangeScene(data, SCENE_TYPES::LEVELSELECT);
       break;
       case ButtonType::QUIT:
       data->running = false;
@@ -326,6 +372,9 @@ extern "C" {
     }
     
     if(!IsActing(entity)){
+      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsLava(entity->x + xDir, entity->y + yDir, level)){
+        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
+        }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         PlaySFX(SFX_ID::JUMP);
@@ -577,6 +626,13 @@ extern "C" {
           goals_reached++;
         }
       }
+      if(goals_reached == level->goalCount && !are_entities_acting){
+        int done = gameplay->currentLevelIndex;
+        if(!gameplay->levelCompleted[done]){
+          gameplay->levelCompleted[done] = true;
+          SaveProgress(gameplay);
+        }
+      }
       if(goals_reached == level->goalCount && !are_entities_acting
         && gameplay->pending_level < 0
         && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
@@ -604,6 +660,7 @@ extern "C" {
     bool playerFell = false;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
+      if (!entity->active) continue;
       if(entity->progress_01 >= 1){
         entity->x_prev = entity->x;
         entity->y_prev = entity->y;
@@ -612,9 +669,51 @@ extern "C" {
         if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
           RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         }
+          if(entity->action == Actions::FALLING){
+          if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
+          commandBuffer->timestamp--;
+          if (entity->id == ENTITY_ID::LAVACREATURE){
+            LavaCreatureFinishMelting(entity, level, commandBuffer);
+          }
+          RemoveCommand remove(entity);
+          Queue(commandBuffer, remove);
+          commandBuffer->timestamp++;
+        }
         entity->action = Actions::NONE;
         entityHasNoLongerActing = true;
       }
+    }
+
+    // Flush any actions queued in the precceding block.
+    if (commandBuffer->queueHead > commandBuffer->index){
+      Flush(commandBuffer, level);
+      if (playerFell){
+        Undo(commandBuffer, level);
+        input->currentMoveInput = {0, 0};
+        input->queuedMoveInput = {0, 0};
+        commandBuffer->head = commandBuffer->index;
+        commandBuffer->queueHead = commandBuffer->index;
+      }
+      return; // Since the rest of the script could depend on entities not acting.
+    }
+
+    if (entityHasNoLongerActing){
+      input->currentMoveInput = {0, 0};
+
+      LavaCreatureOverLava(level, commandBuffer);
+      
+      int unsupportedCount;
+      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
+
+      commandBuffer->timestamp--;
+
+      for (int i = 0; i < unsupportedCount; i++){
+        Entity* entity = unsupportedEntities[i];
+        SetActionCommand setAction(entity, Actions::FALLING);
+        Push(commandBuffer, setAction, level);
+      }
+      commandBuffer->timestamp++;
+      return; // Since the rest of the script could depend on entities not acting.
     }
 
     int player_count = 0;
@@ -648,7 +747,30 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    TakeInput(arena_scratch, gameplay, moveInput.x, moveInput.y);
+    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
+    
+    switch (result) {
+      case QueueActionResult::Nothing:
+      break;
+      case QueueActionResult::Move:{
+        Flush(commandBuffer, level);
+        for(int i = 0; i < level->entityCount; i++){
+          ENTITY_ID id = level->entityBuffer[i].id;
+          if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
+            level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
+          }
+        }
+      input->currentMoveInput = moveInput;
+      commandBuffer->timestamp++;
+      break;}
+      case QueueActionResult::MoveFailed:{
+      Entity* active = GetActiveEntity(gameplay);
+      if(active->shake_cooldown <= 0){
+        active->shake_duration = SHAKE_DURATION;
+        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+      }
+      break;}
+    }
   }  
   
   void Update(GameData* data,float dt){
@@ -679,7 +801,7 @@ extern "C" {
     }
     if(KeyPressed(&data->input, SDL_SCANCODE_BACKSPACE)){
       if (data->scene_current != SCENE_TYPES::GAME) ChangeScene(data, SCENE_TYPES::GAME, false);
-      gameplay->currentLevelIndex = std::size(LEVEL_PATHS) - 1;
+      gameplay->currentLevelIndex = LEVEL_COUNT - 1;
       StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
     }
     if(editorData->edit_level){
@@ -742,6 +864,21 @@ extern "C" {
       break;
       case SCENE_TYPES::CREDITS:
       break;
+      case SCENE_TYPES::LEVELSELECT:{
+        if(transition->state == Transition::FadeTo) break;
+        int picked = UpdateLevelSelect(&data->input, LEVELS, LEVEL_COUNT, gameplay->levelCompleted);
+        if(picked == LEVELSELECT_BACK){
+          SCENE_TYPES back = data->scene_previous;
+          g_keep_level = (back == SCENE_TYPES::GAME);
+          ChangeScene(data, back);
+        }
+        else if(picked >= 0){
+          gameplay->currentLevelIndex = picked;
+          gameplay->paused = false;
+          g_keep_level = false;
+          ChangeScene(data, SCENE_TYPES::GAME);
+        }
+        break;}
       case SCENE_TYPES::NONE:
       assert(false);
       break;
@@ -780,18 +917,37 @@ extern "C" {
     }
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
   }
+
+static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
+  static const char* text = "ESC: Pause   Z: Undo   R: Reset   SPACE: Speed Up";
+  FontAtlas* font = &data->font_Game;
+
+  float text_w = 0;
+  for(const char* c = text; *c != STOP_CHAR; c++){
+    text_w += font->glyphs[*c].atlasPosition.w;
+  }
+  const float glyph_h = font->glyphs['H'].atlasPosition.h;
+
+  const float margin = w * 0.01f;  
+  float scale = (w * 0.96f) / text_w;  // float is % of screen thats filled
+  scale = std::min(scale, (h * 0.04f) / glyph_h); // float is % of screen height the text scale can be
+
+  float x = margin;
+  float y = h - h * 0.01f - glyph_h * scale; // float is % of screen height the text is position upwards from bottom of screen
+  RenderText(font, text, renderer, nullptr, x, y, Alignment::Left, scale);
+}
   
   void DrawScene(GameData* data, SCENE_TYPES scene, SDL_Renderer* renderer){
     switch(scene){
       case SCENE_TYPES::TITLESCREEN:
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
-      case SCENE_TYPES::MAINMENU:
+      case SCENE_TYPES::MAINMENU:{
       DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
-      break;
+      break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;
-        int upscale = (idx >= 0 && idx < (int)std::size(LEVEL_UPSCALES)) ? LEVEL_UPSCALES[idx] : UPSCALE_FACTOR;
+        int upscale = (idx >= 0 && idx < LEVEL_COUNT) ? LEVELS[idx].upscale : UPSCALE_FACTOR;
         camera::SetTileSize((float)(TILE_SIZE_PX_RAW * upscale));
         Sprite* level_background = GetSprite(SPRITE_ID::Space_Test_Background, data->spriteBuffer);
         int w, h;
@@ -807,12 +963,12 @@ extern "C" {
         Sprite* background_asset = GetSprite(SPRITE_ID::Background_Asteroid_1, data->spriteBuffer);
         Sprite* background_asset_2 = GetSprite(SPRITE_ID::Background_Asteroid_2, data->spriteBuffer);
         Sprite* speed_up_sprite = GetSprite(SPRITE_ID::Speed_Up, data->spriteBuffer);
-        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*4);
-        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*4);
+        float asset_scale_background_asset = std::max((float)w / background_asset->width, (float)h / background_asset->height) / (UPSCALE_FACTOR*2.2);
+        float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*2.2);
         float asteroid_speed = 0.007f;
         
         float background_asset_x = -0.15f + fmodf(ticks * asteroid_speed, 1.4f);
-        float background_asset_y = 0.2f;
+        float background_asset_y = 0.3f;
         SHADERS::BeginRipple(renderer, 1, {ticks, 0.01f, 2.0f, 0.6f, 1.0f});
         RenderSprite_World(background_asset, renderer, nullptr, w * background_asset_x, h * background_asset_y, asset_scale_background_asset);
         SHADERS::EndRipple(renderer);
@@ -827,7 +983,6 @@ extern "C" {
         RenderEntities(data, renderer);
         
         int level_index = data->scenes.gameplay.currentLevelIndex;
-        int text_count = (int)(sizeof(LEVEL_TEXTS) / sizeof(LEVEL_TEXTS[0]));
 
         if (!data->scenes.gameplay.paused){
           if (speed_up == true)
@@ -835,44 +990,41 @@ extern "C" {
             RenderSprite_World(speed_up_sprite, renderer, nullptr, w * 0.95f, h * 0.92f, asset_scale_background_asset/5);
           }
           
-        if(level_index >= 0 && level_index < text_count && !IsStringEmpty(LEVEL_TEXTS[level_index])){
-          RenderText(&data->font_Game, LEVEL_TEXTS[level_index], renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);
-        }
-        if (show_controls == true){
-          RenderText(&data->font_Game, "C: Hide controls", renderer, nullptr, 20, h * 0.60f, Alignment::Left);
-          RenderText(&data->font_Game, "Arrow keys/WASD: Movement", renderer, nullptr, 20, h * 0.65f, Alignment::Left);
-          RenderText(&data->font_Game, "ESC: Pause", renderer, nullptr, 20, h * 0.70f, Alignment::Left);
-          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 20, h * 0.75f, Alignment::Left);
-          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 20, h * 0.80f, Alignment::Left);
-          RenderText(&data->font_Game, "Shift + Z: Redo", renderer, nullptr, 20, h * 0.85f, Alignment::Left);
-          RenderText(&data->font_Game, "SPACE: Speed Up", renderer, nullptr, 20, h * 0.90f, Alignment::Left);
-          RenderText(&data->font_Game, "TAB: Show grid", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
-        }
-        else{
-          RenderText(&data->font_Game, "C: Show controls", renderer, nullptr, 20, h * 0.95f, Alignment::Left);
-        }      
-      }
-        
-        if(data->scenes.gameplay.paused){
-          DrawPauseMenu(data, renderer, (float)w, (float)h);
-          /*RenderText(&data->font_Game, "Arrow keys/WASD for movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
-          RenderText(&data->font_Game, "Z to undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
-          RenderText(&data->font_Game, "Shift + Z to redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
-          RenderText(&data->font_Game, "R to reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
-          RenderText(&data->font_Game, "Space to speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);*/
+        if(level_index >= 0 && level_index < LEVEL_COUNT && !IsStringEmpty(LEVELS[level_index].text)){
+          RenderText(&data->font_Game, LEVELS[level_index].text, renderer, nullptr, w / 2.0f, h * 0.1f, Alignment::Centered);       
         }
 
-        if(show_grid && !data->scenes.gameplay.paused){
-          DrawGrid(data, renderer);
-        }
-        break;}
-        case SCENE_TYPES::CREDITS:
-        break;
-        case SCENE_TYPES::NONE:
-        assert(false);
-        break;
       }
+
+      if (!data->scenes.gameplay.paused){
+        DrawControls(data, renderer, w, h);
+      }
+      
+        
+      if(data->scenes.gameplay.paused){
+         DrawPauseMenu(data, renderer, (float)w, (float)h);
+          RenderText(&data->font_Game, "Arrow keys/WASD: Movement", renderer, nullptr, 50, h * 0.05f, Alignment::Left);
+          RenderText(&data->font_Game, "Z: Undo", renderer, nullptr, 50, h * 0.10f, Alignment::Left);
+          RenderText(&data->font_Game, "Shift + Z: Redo", renderer, nullptr, 50, h * 0.15f, Alignment::Left);
+          RenderText(&data->font_Game, "R: Reset", renderer, nullptr, 50, h * 0.20f, Alignment::Left);
+          RenderText(&data->font_Game, "Space: Speed up", renderer, nullptr, 50, h * 0.25f, Alignment::Left);
+          RenderText(&data->font_Game, "TAB: Show grid", renderer, nullptr, 50, h * 0.30f, Alignment::Left);
+      }
+
+      if(show_grid && !data->scenes.gameplay.paused){
+        DrawGrid(data, renderer);
+      }
+      break;}
+      case SCENE_TYPES::LEVELSELECT:
+      DrawLevelSelect(data, renderer, LEVELS, LEVEL_COUNT);
+      break;
+      case SCENE_TYPES::CREDITS:
+      break;
+      case SCENE_TYPES::NONE:
+      assert(false);
+      break;
     }
+  }
     
     static SDL_Texture* g_scene_tex = nullptr;
 static int g_scene_w = 0, g_scene_h = 0;
@@ -986,6 +1138,3 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
     }
     
   }
-  
-  
-  

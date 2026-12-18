@@ -19,7 +19,7 @@ struct GoalTileDef{
 static const GoalTileDef GOAL_TILES[] = {
   {0, 1},
   {1, 4},
-  {5, 4},
+  {6, 4},
 };
 
 static bool IsGoalTile(int local_id){
@@ -239,38 +239,38 @@ bool IsSlippery(int x, int y, LevelData* level){
   return false;
  }
 
-bool IsToxic(int x, int y, LevelData* level) {
+bool IsLava(int x, int y, LevelData* level) {
   if(x < 0 || y < 0 || x >= level->w || y >= level->h) return false;
   int i = y * level->w + x;
 
-  if (level->tileset->toxicBuffer[level->cells[i]]) return true;
+  if (level->tileset->lavaBuffer[level->cells[i]]) return true;
 
   if (level->overlay_cells != nullptr && level->overlay_cells[i] != 0) {
-    if (level->tileset->toxicBuffer[level->overlay_cells[i] - 1]) return true;
+    if (level->tileset->lavaBuffer[level->overlay_cells[i] - 1]) return true;
   }
   return false;
 }
 
-void MushroomOverToxic(LevelData* level, CommandBuffer* command_buffer) {
+void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* command_buffer) {
+  if (!IsLava(entity->x, entity->y, level)) return;
+  uint16_t oldTile = GetCellID(level, entity->x, entity->y);
+  TileChangeCommand tile(entity->x, entity->y, oldTile, 31); // int is ID of the tile
+  Queue(command_buffer, tile);
+}
+
+void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
 
   for (int i = 0; i < level->entityCount; i++) {
     Entity* entity = &level->entityBuffer[i];
+    if (!entity->active) continue;
 
-    if (!entity->active || entity->id != ENTITY_ID::MUSHROOM) {
-      continue;
-    }
-
-    if (IsToxic(entity->x, entity->y, level)) {
-
-      uint16_t oldTile = GetCellID(level, entity->x, entity->y);
-      TileChangeCommand tile(entity->x, entity->y, oldTile, 3); // The new tile that it should be changed to
-
-      printf("Mushroom Over Toxic\n");
-      RemoveCommand remove(entity);
-      command_buffer->timestamp--;
-      Queue(command_buffer, tile);
-      Queue(command_buffer, remove);
-      command_buffer->timestamp++;
+      if (entity->id == ENTITY_ID::LAVACREATURE || entity->id == ENTITY_ID::SLIME) {
+      if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
+        SetActionCommand dissolve(entity, Actions::FALLING);
+        command_buffer->timestamp--;
+        Push(command_buffer, dissolve, level);
+        command_buffer->timestamp++;
+      }
     }
   }
 }

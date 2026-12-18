@@ -131,8 +131,6 @@ void DEV::Draw(GameData* data, SDL_Renderer* renderer){
     DrawFPS(data);
 
     ImGui::SliderFloat("deltaTimeScaler", data->dt_scaler, 0.1, 3);  
-  
-    Draw_Level_List(data);
 
     if(ImGui::Button("reload level from file")){
       Gameplay* gameplay = &data->scenes.gameplay;
@@ -150,7 +148,13 @@ void DEV::Draw(GameData* data, SDL_Renderer* renderer){
         CreateLevel(data->arena_levels, level, const_cast<Tileset*>(level->tileset), level->level_path);
         StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
       }
+      
     }
+    if(ImGui::Button("complete all levels")){
+      CompleteAllLevels(&data->scenes.gameplay);
+    }
+
+    Draw_Level_List(data);
 
     ImGui::End();
   }
