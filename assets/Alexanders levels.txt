@@ -1,4 +1,33 @@
+} else if (button->type == ButtonType::START_GAME && !completed_tutorial) {
+    PlaySFX(SFX_ID::FIRST_TIME_START);
+
+
+
 Ice levels:
+
+................
+.#.......#l..r##
+.iiiiiiiiiiiiii#
+.iiiiiiiiiiiiii#
+.ii......#...ii.
+.il......r...ii.
+.ii..rriiii..ii.
+.#i..iiiiii..ii.
+.ii..ii..ii..ii.
+.ic..ii..ii..ii.
+.ii..ii..ir..ii.
+.ci..ii..ir..ii.
+.ii..iirbii..ii.
+.ii..ii......ii.
+.ii..ii..rr..ii.
+.ii..ii..cc..ii.
+.ii..ii......ii.
+.ii..iiiiiiiiii.
+.@#r.#iiiiiii#i.
+.............#r.
+................
+................
+................
 
 ..............
 .....rr.......
