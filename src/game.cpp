@@ -51,6 +51,7 @@ static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
 static bool g_intro_ended = false;
+static int last_tutorial_level = 4; // 1 less then the level number since elevel 1 is level[0]
 static int last_tutorial_level = 4;
 static bool Paused = false;
 static float randomAlienNoiseTime = distribution(rng);
@@ -103,6 +104,7 @@ static const char* SAVE_PATH = "savegame.txt";
 static void SaveProgress(Gameplay* gameplay){
   std::ofstream out(SAVE_PATH, std::ios::trunc);
   if(!out) return;
+  if(seen_intro) out << "#seen_intro\n";
   for(int i = 0; i < LEVEL_COUNT; i++){
     if(gameplay->levelCompleted[i]) out << LEVELS[i].path << '\n';
   }
@@ -110,19 +112,22 @@ static void SaveProgress(Gameplay* gameplay){
 
 static void LoadProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  seen_intro = false;
   std::ifstream in(SAVE_PATH);
   std::string line;
   while(std::getline(in, line)){
+    if(line == "#seen_intro") seen_intro = true;
     for(int i = 0; i < LEVEL_COUNT; i++){
       if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
     }
   }
-  completed_tutorial = gameplay->levelCompleted[last_tutorial_level+1];
+  completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
 }
 
 void ResetProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
   completed_tutorial = false;
+  seen_intro = false;
   SaveProgress(gameplay);
 }
 
@@ -132,7 +137,16 @@ void CompleteAllLevels(Gameplay* gameplay){
     gameplay->levelCompleted[i] = true;
   }
   completed_tutorial = true;
+  seen_intro = true;
   SaveProgress(gameplay);
+}
+
+int GetTutorialStartLevel(const Gameplay* gameplay){
+  int last = 0;
+  for(int i = 0; i <= last_tutorial_level; i++){
+    if(gameplay->levelCompleted[i]) last = i;
+  }
+  return last;
 }
 extern "C" {
   
@@ -160,7 +174,7 @@ extern "C" {
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
-
+  
   SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
   if (icon) {
     SDL_SetWindowIcon(window, icon);
@@ -281,11 +295,21 @@ extern "C" {
   }
   
   static void LayoutPauseButtons(){
+    for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
+      if(g_pause_buttons[i].type == ButtonType::MAP){
+        g_pause_buttons[i].is_active = completed_tutorial;
+      }
+    }
+
+    const int visible = GetActiveButtonCount(g_pause_buttons, PAUSE_BUTTON_COUNT);
     const float spacing = g_pause_buttons[0].rect.h + 20.0f;
+    int slot = 0;
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
-      b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
-      b->rect.y = g_pause_h / 2.0f + (i - (PAUSE_BUTTON_COUNT - 1) / 2.0f) * spacing - b->rect.h / 2.0f;
+      if(!b->is_active) continue;
+        b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
+        b->rect.y = g_pause_h / 2.0f + (slot - (visible - 1) / 2.0f) * spacing - b->rect.h / 2.0f;
+        slot++;
     }
   }
   
@@ -329,10 +353,12 @@ extern "C" {
       }
     }
     if(KeyPressed(input, SDL_SCANCODE_UP)){
-      index = (index - 1 + PAUSE_BUTTON_COUNT) % PAUSE_BUTTON_COUNT;
+      do{ index = (index - 1 + PAUSE_BUTTON_COUNT) % PAUSE_BUTTON_COUNT; }
+      while(!g_pause_buttons[index].is_active);
     }
     if(KeyPressed(input, SDL_SCANCODE_DOWN)){
-      index = (index + 1) % PAUSE_BUTTON_COUNT;
+      do{ index = (index + 1) % PAUSE_BUTTON_COUNT; }
+      while(!g_pause_buttons[index].is_active);
     }
 
     // Checks is the button has already been selected or not. And if not, then play SELECTED sound effect
@@ -363,6 +389,7 @@ extern "C" {
     
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
+      if(!b->is_active) continue;
       if(b->is_dynamic){
         RenderButton_Dynamic(b, i == index, renderer);
       }
@@ -453,6 +480,7 @@ extern "C" {
   }
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
+    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
 
     UpdateAudio(g_audioSystem);
 
@@ -792,7 +820,7 @@ extern "C" {
       if(AnyKeyPressed(&data->input)){
         if(transition->state == Transition::FadeTo || transition->state == Transition::Inactive){
           ChangeScene(data, SCENE_TYPES::GAME);
-        }
+        } 
       }
       break;
       case SCENE_TYPES::MAINMENU:
@@ -800,8 +828,10 @@ extern "C" {
     VideoUpdate(dt);
     if(KeyPressed(&data->input, SDL_SCANCODE_SPACE)) VideoStop();
     if(!VideoIsPlaying()){
+      seen_intro = true;
+      SaveProgress(gameplay);
       g_intro_ended = true;
-      gameplay->currentLevelIndex = 0;
+      gameplay->currentLevelIndex = GetTutorialStartLevel(gameplay);
       gameplay->paused = false;
       g_keep_level = false;
       ChangeScene(data, SCENE_TYPES::GAME);

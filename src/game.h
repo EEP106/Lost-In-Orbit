@@ -14,5 +14,7 @@ extern "C" {
    void StartLevel(Gameplay* gameplay, Memory::Arena* arena_commands, Memory::Arena* arena_entities, Input* input);
 }
 inline bool completed_tutorial;
+inline bool seen_intro;
 void ResetProgress(Gameplay* gameplay);
 void CompleteAllLevels(Gameplay* gameplay);
+int GetTutorialStartLevel(const Gameplay* gameplay);

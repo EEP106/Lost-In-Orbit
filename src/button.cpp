@@ -72,17 +72,22 @@ void PressButton(Button *button, GameData *data){
   switch(button->type){
   case ButtonType::NONE:
     assert(false);
-case ButtonType::START_GAME:
-  if(completed_tutorial){
-    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
-    ChangeScene(data, SCENE_TYPES::LEVELSELECT);
-  }
-  else if(!VideoStart("assets/videos/Intro.mp4")){
-    PlaySFX(SFX_ID::FIRST_TIME_START,0.5);
-    data->scenes.gameplay.currentLevelIndex = 0;
-    ChangeScene(data, SCENE_TYPES::GAME);
-  }
-  break;
+  case ButtonType::START_GAME:{
+    Gameplay* gp = &data->scenes.gameplay;
+    if(completed_tutorial){
+      PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
+      ChangeScene(data, SCENE_TYPES::LEVELSELECT);
+    }
+    else if(!seen_intro && VideoStart("assets/videos/Intro.mp4")){
+      PlaySFX(SFX_ID::FIRST_TIME_START,0.5);
+    // intro plays
+    }
+    else{
+      gp->currentLevelIndex = GetTutorialStartLevel(gp);
+      gp->paused = false;
+      ChangeScene(data, SCENE_TYPES::GAME);
+    }
+  break;}
   case ButtonType::RESUME:
   case ButtonType::MAIN_MENU:
   case ButtonType::MAP:
