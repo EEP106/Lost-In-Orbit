@@ -166,7 +166,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   // Make entities fall if not over ground
   bool again = false;
   for (int i = 0; i < simulatedEntitiesCount; i++){
-    SimulatedEntity& entity = *(sortedEntities[i]);
+    SimulatedEntity& entity = simulatedEntities[i];
     if (IsWalkable(entity.x, entity.y, level)) continue;
     if ((entity.behaviour & STICKY) != 0){
       // TODO: Implement support determination for sticky structures.
@@ -180,7 +180,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
   // Stop entities that are not on slippery.
   for (int i = 0; i < simulatedEntitiesCount; i++){
-    SimulatedEntity& entity = *(sortedEntities[i]);
+    SimulatedEntity& entity = simulatedEntities[i];
     if (!entity.isMoving) continue;
     if (IsSlippery(entity.x, entity.y, level)) continue;
 
@@ -189,7 +189,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
   // Check if moving entitites are on slippery and call again if so.
   for (int i = 0; i < simulatedEntitiesCount; i++){
-    SimulatedEntity& entity = *(sortedEntities[i]);
+    SimulatedEntity& entity = simulatedEntities[i];
     if (!entity.isMoving) continue;
     if (!IsSlippery(entity.x, entity.y, level)) continue;
     if ((entity.behaviour & STICKY) != 0){
