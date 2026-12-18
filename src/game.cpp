@@ -94,6 +94,7 @@ static const char* SAVE_PATH = "savegame.txt";
 static void SaveProgress(Gameplay* gameplay){
   std::ofstream out(SAVE_PATH, std::ios::trunc);
   if(!out) return;
+  if(seen_intro) out << "#seen_intro\n";
   for(int i = 0; i < LEVEL_COUNT; i++){
     if(gameplay->levelCompleted[i]) out << LEVELS[i].path << '\n';
   }
@@ -101,19 +102,22 @@ static void SaveProgress(Gameplay* gameplay){
 
 static void LoadProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  seen_intro = false;
   std::ifstream in(SAVE_PATH);
   std::string line;
   while(std::getline(in, line)){
+    if(line == "#seen_intro") seen_intro = true;
     for(int i = 0; i < LEVEL_COUNT; i++){
-      if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
+      if(line == LEVELS[i].path) gameplay->levelCompleted[i+1] = true;
     }
   }
-  completed_tutorial = gameplay->levelCompleted[last_tutorial_level+1];
+  completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
 }
 
 void ResetProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
   completed_tutorial = false;
+  seen_intro = false;
   SaveProgress(gameplay);
 }
 
@@ -123,6 +127,7 @@ void CompleteAllLevels(Gameplay* gameplay){
     gameplay->levelCompleted[i] = true;
   }
   completed_tutorial = true;
+  seen_intro = true;
   SaveProgress(gameplay);
 }
 extern "C" {
@@ -741,6 +746,8 @@ extern "C" {
     VideoUpdate(dt);
     if(KeyPressed(&data->input, SDL_SCANCODE_SPACE)) VideoStop();
     if(!VideoIsPlaying()){
+      seen_intro = true;
+      SaveProgress(gameplay);
       g_intro_ended = true;
       gameplay->currentLevelIndex = 0;
       gameplay->paused = false;

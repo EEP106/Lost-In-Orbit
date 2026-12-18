@@ -69,14 +69,19 @@ void PressButton(Button *button, GameData *data){
   switch(button->type){
   case ButtonType::NONE:
     assert(false);
-case ButtonType::START_GAME:
+case ButtonType::START_GAME:{
+  Gameplay* gp = &data->scenes.gameplay;
   if(completed_tutorial){
     ChangeScene(data, SCENE_TYPES::LEVELSELECT);
   }
-  else if(!VideoStart("assets/videos/Intro.mp4")){
-    data->scenes.gameplay.currentLevelIndex = 0;
+  else if(!seen_intro && VideoStart("assets/videos/Intro.mp4")){
+  }
+  else{
+    gp->currentLevelIndex = 0;
+    gp->paused = false;
     ChangeScene(data, SCENE_TYPES::GAME);
   }
+  break;}
   break;
   case ButtonType::RESUME:
   case ButtonType::MAIN_MENU:
