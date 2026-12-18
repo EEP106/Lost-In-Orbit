@@ -46,7 +46,7 @@ static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
 static bool g_intro_ended = false;
-static int last_tutorial_level = 4;
+static int last_tutorial_level = 4; // 1 less then the level number since elevel 1 is level[0]
 
 // Every level needs it's path here
 static const LevelInfo LEVELS[] = {
@@ -108,7 +108,7 @@ static void LoadProgress(Gameplay* gameplay){
   while(std::getline(in, line)){
     if(line == "#seen_intro") seen_intro = true;
     for(int i = 0; i < LEVEL_COUNT; i++){
-      if(line == LEVELS[i].path) gameplay->levelCompleted[i+1] = true;
+      if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
     }
   }
   completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
@@ -129,6 +129,14 @@ void CompleteAllLevels(Gameplay* gameplay){
   completed_tutorial = true;
   seen_intro = true;
   SaveProgress(gameplay);
+}
+
+int GetTutorialStartLevel(const Gameplay* gameplay){
+  int last = 0;
+  for(int i = 0; i <= last_tutorial_level; i++){
+    if(gameplay->levelCompleted[i]) last = i;
+  }
+  return last;
 }
 extern "C" {
   
@@ -270,11 +278,21 @@ extern "C" {
   }
   
   static void LayoutPauseButtons(){
+    for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
+      if(g_pause_buttons[i].type == ButtonType::MAP){
+        g_pause_buttons[i].is_active = completed_tutorial;
+      }
+    }
+
+    const int visible = GetActiveButtonCount(g_pause_buttons, PAUSE_BUTTON_COUNT);
     const float spacing = g_pause_buttons[0].rect.h + 20.0f;
+    int slot = 0;
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
-      b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
-      b->rect.y = g_pause_h / 2.0f + (i - (PAUSE_BUTTON_COUNT - 1) / 2.0f) * spacing - b->rect.h / 2.0f;
+      if(!b->is_active) continue;
+        b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
+        b->rect.y = g_pause_h / 2.0f + (slot - (visible - 1) / 2.0f) * spacing - b->rect.h / 2.0f;
+        slot++;
     }
   }
   
@@ -314,10 +332,12 @@ extern "C" {
       }
     }
     if(KeyPressed(input, SDL_SCANCODE_UP)){
-      index = (index - 1 + PAUSE_BUTTON_COUNT) % PAUSE_BUTTON_COUNT;
+      do{ index = (index - 1 + PAUSE_BUTTON_COUNT) % PAUSE_BUTTON_COUNT; }
+      while(!g_pause_buttons[index].is_active);
     }
     if(KeyPressed(input, SDL_SCANCODE_DOWN)){
-      index = (index + 1) % PAUSE_BUTTON_COUNT;
+      do{ index = (index + 1) % PAUSE_BUTTON_COUNT; }
+      while(!g_pause_buttons[index].is_active);
     }
     
     Button* selected = &g_pause_buttons[index];
@@ -342,6 +362,7 @@ extern "C" {
     
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
+      if(!b->is_active) continue;
       if(b->is_dynamic){
         RenderButton_Dynamic(b, i == index, renderer);
       }
@@ -431,7 +452,7 @@ extern "C" {
   }
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    completed_tutorial = gameplay->levelCompleted[last_tutorial_level+1];
+    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
     if(KeyPressed(input, SDL_SCANCODE_R)){
       LevelData* lvl = GetCurrentLevel(gameplay);
       CommandBuffer* buffer = gameplay->commandBuffer;
@@ -749,7 +770,7 @@ extern "C" {
       seen_intro = true;
       SaveProgress(gameplay);
       g_intro_ended = true;
-      gameplay->currentLevelIndex = 0;
+      gameplay->currentLevelIndex = GetTutorialStartLevel(gameplay);
       gameplay->paused = false;
       g_keep_level = false;
       ChangeScene(data, SCENE_TYPES::GAME);

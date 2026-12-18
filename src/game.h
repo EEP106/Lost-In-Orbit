@@ -17,3 +17,4 @@ inline bool completed_tutorial;
 inline bool seen_intro;
 void ResetProgress(Gameplay* gameplay);
 void CompleteAllLevels(Gameplay* gameplay);
+int GetTutorialStartLevel(const Gameplay* gameplay);
