@@ -10,7 +10,6 @@ struct SimulatedEntity{
   int x, y;
   ENTITY_ID id;
   bool isMoving = false;
-  bool isBlocked = false;
   Behaviour behaviour;
 
   SimulatedEntity(Entity* entity){
@@ -76,6 +75,8 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     simulatedEntities[entityIndex] = simulatedEntities[simulatedEntitiesCount - 1];
     simulatedEntitiesCount--;
   }
+
+  bool* isBlocked = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
   
   // Check for solid in front of entity
   for (int i = 0; i < simulatedEntitiesCount; i++){
@@ -84,7 +85,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     int yTarget = entity->y + yDir; 
 
     if (IsSolid(xTarget, yTarget, level)){
-      entity->isBlocked = true;
+      isBlocked[i] = true;
     }
   }
 
@@ -94,16 +95,17 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     changed = false;
     for (int i = 0; i < simulatedEntitiesCount; i++){
       SimulatedEntity* entity = &simulatedEntities[i];
-      if (entity->isBlocked) continue;
+      if (isBlocked[i]) continue;
 
       int xTarget = entity->x + xDir; 
       int yTarget = entity->y + yDir; 
 
-      SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xTarget, yTarget);
+      int intoEntityIndex;
+      SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xTarget, yTarget, &intoEntityIndex);
       if (intoEntity == nullptr) continue;
-      if (!intoEntity->isBlocked) continue;
+      if (!isBlocked[intoEntityIndex]) continue;
 
-      entity->isBlocked = true;
+      isBlocked[i] = true;
       changed = true;
     }
   }
@@ -115,7 +117,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     for (int i = 0; i < simulatedEntitiesCount; i++){
       SimulatedEntity* entity = &simulatedEntities[i];
       if (!entity->isMoving) continue;
-      if (entity->isBlocked) continue;
+      if (isBlocked[i]) continue;
 
       for (int d = 0; d < 4; d++){
         int xPos, yPos;
@@ -127,9 +129,10 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
         if (!(entity->behaviour & STICKY) && !isPushing) continue;
         
-        SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xPos, yPos);
+        int intoEntityIndex;
+        SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xPos, yPos, &intoEntityIndex);
         if (intoEntity == nullptr) continue;
-        if (intoEntity->isBlocked) continue;
+        if (isBlocked[intoEntityIndex]) continue;
         if (intoEntity->isMoving) continue;
         if (!(intoEntity->behaviour & STICKY) && !isPushing) continue;
 
@@ -141,7 +144,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity* entity = &simulatedEntities[i];
-    if (entity->isBlocked) entity->isMoving = false;
+    if (isBlocked[i]) entity->isMoving = false;
   }
 
   // Sort the entities by the direction they should be moving in so commands work properly. 
