@@ -5,6 +5,7 @@
 #include "gameState.h"
 #include "rendering.h"
 #include "spriteLibrary.h"
+#include "videoPlayer.h"
 #include <algorithm>
 
 bool IsHoveredOver(Button* button, float x, float y){
@@ -68,14 +69,20 @@ void PressButton(Button *button, GameData *data){
   switch(button->type){
   case ButtonType::NONE:
     assert(false);
-  case ButtonType::START_GAME:
-  if (completed_tutorial == true){
-    ChangeScene(data, SCENE_TYPES::LEVELSELECT);
-  }
-  else{
-    ChangeScene(data, SCENE_TYPES::GAME);
-  }
-    break;
+  case ButtonType::START_GAME:{
+    Gameplay* gp = &data->scenes.gameplay;
+    if(completed_tutorial){
+      ChangeScene(data, SCENE_TYPES::LEVELSELECT);
+    }
+    else if(!seen_intro && VideoStart("assets/videos/Intro.mp4")){
+    // intro plays
+    }
+    else{
+      gp->currentLevelIndex = GetTutorialStartLevel(gp);
+      gp->paused = false;
+      ChangeScene(data, SCENE_TYPES::GAME);
+    }
+  break;}
   case ButtonType::RESUME:
   case ButtonType::MAIN_MENU:
   case ButtonType::MAP:
