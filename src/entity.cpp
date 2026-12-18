@@ -11,8 +11,15 @@ void SnapEntityToEndOfAction(Entity* entity){
   entity->action = Actions::NONE;}
   
   Entity* GetActiveEntity(Gameplay* gameplay){
-    if (gameplay->activePlayerIndex < 0) return nullptr;
-    return gameplay->activePlayerBuffer[gameplay->activePlayerIndex];
+    LevelData* level = GetCurrentLevel(gameplay);
+    for (int i = 0; i < level->entityCount; i++){
+      Entity* entity = &level->entityBuffer[i];
+      if (!HasBehaviour(entity, IS_PLAYER)) continue;
+
+      return entity;
+    }
+
+    return nullptr;
   }
   
   bool IsActing(Entity* e){

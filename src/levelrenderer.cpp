@@ -127,7 +127,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
   std::sort(SortedEntities, SortedEntities + lvl->entityCount, IsEntityBelowOtherEntity);
   
   Gameplay* gameplay = &data->scenes.gameplay;
-  Entity* activeEntity = gameplay->activePlayerBuffer[gameplay->activePlayerIndex];
+  Entity* activeEntity = GetActiveEntity(gameplay);
   
   for (int i = 0; i < lvl->entityCount; i++) {
     Entity* entity = SortedEntities[i];

@@ -156,7 +156,6 @@ extern "C" {
     input->queuedMoveInput = {0, 0};
     resetCells(GetCurrentLevel(gameplay));
     CreateEntities(&gameplay->levels[gameplay->currentLevelIndex], arena_entities);
-    gameplay->activePlayerIndex = 0;
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
@@ -627,26 +626,13 @@ extern "C" {
         player_count++;
       }
     }
-    
-    int index = 0;
-    gameplay->activePlayerBuffer = ALLOC_ARRAY(arena_scratch, Entity*, player_count);
-    for (int i = 0; i < level->entityCount; i++) {
-      if(entityBuffer[i].active == false){
-        continue;
-      }
-      if(HasBehaviour(&level->entityBuffer[i], (Behaviour)(IS_PLAYER))){
-        gameplay->activePlayerBuffer[index++] = &level->entityBuffer[i];
-      }
-    }
-    if (index <= 0){
-      gameplay->activePlayerIndex = -1; // Flag for no players present
-    }
-        
-    if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
-      SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
-      Push(commandBuffer, swap, GetCurrentLevel(gameplay));
-      commandBuffer->timestamp += 1;
-    }
+            
+    // TODO: Clean up removal of swap entity command
+    // if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
+    //   SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
+    //   Push(commandBuffer, swap, GetCurrentLevel(gameplay));
+    //   commandBuffer->timestamp += 1;
+    // }
 
     if(are_entities_acting){
       return;

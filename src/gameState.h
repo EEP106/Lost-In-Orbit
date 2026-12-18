@@ -30,8 +30,6 @@ struct Gameplay {
   int loadedLevelCount;
   float undo_timer;
   bool initialized;
-  int activePlayerIndex;
-  Entity** activePlayerBuffer;
   bool paused;
   int pause_index;
   int pending_level = -1;
