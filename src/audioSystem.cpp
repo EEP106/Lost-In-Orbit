@@ -46,16 +46,13 @@ static bool IsMuted = false;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,              "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::FOOTSTEP_1,            "assets/audio/sfx/footStepSound_1.wav"},
-  {SFX_ID::FOOTSTEP_2,            "assets/audio/sfx/footStepSound_2.wav"},
-  {SFX_ID::FOOTSTEP_3,            "assets/audio/sfx/footStepSound_3.wav"},
-  {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},            // TODO: Need better sound effect
-  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},            // TODO: Need better sound effect
+  {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},              // TODO: Need better sound effect
+  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},          // TODO: Need better sound effect
   {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},         // Unused
   {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},  // Unused
   {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
-  {SFX_ID::FLOATING,              "assets/audio/sfx/floating.wav"},
+  {SFX_ID::SLIME_WALK,            "assets/audio/sfx/floating.wav"},
   {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzle_Slime_Melting.wav"}, // Might need some adjusting
   {SFX_ID::PUSH,                  "assets/audio/sfx/push.wav"},
   {SFX_ID::HALF_PUSH,             "assets/audio/sfx/halfPush.wav"},
@@ -228,36 +225,14 @@ void PlaySong(SONG_ID id){
 }
 
 
-void PlayFootStepSFX(AudioSystem* audio, float Volume) {
 
-  int randomStepSFX = rand() % 3;
+void PlaySlimeWalkSFX(AudioSystem* audio, float Volume) {
 
-  while (randomStepSFX == randomSFX_3) {
-    randomStepSFX = rand() % 3;
+  if (Volume > 0.9) {
+    PlaySFX(SFX_ID::SLIME_WALK, Volume, randomFloatingPitch());
+  } else {
+    PlaySFX(SFX_ID::SLIME_WALK, Volume, randomPitch());
   }
-  // TODO: Need better soundeffects for footsteps. Maybe even remove them comp
-  switch (randomStepSFX) {
-    case 0:
-      PlaySFX(SFX_ID::FOOTSTEP_1, Volume);
-      break;
-    case 1:
-      PlaySFX(SFX_ID::FOOTSTEP_2, Volume);
-      break;
-    case 2:
-      PlaySFX(SFX_ID::FOOTSTEP_3, Volume);
-      break;
-  }
-  PlayFloatingSFX(audio, 0.15);
-  // PlaySFX(SFX_ID::WOBBLE, 0.5); Bad place to put it. Needs to start when the animation of the wobbles-
-  // -has gone on for a few frames. So in other words. Standing still for a few frames makes the sound-
-  // -effect play
-  randomSFX_3 = randomStepSFX;
-}
-
-
-void PlayFloatingSFX(AudioSystem* audio, float Volume) {
-
-  PlaySFX(SFX_ID::FLOATING, Volume, randomPitch());
 
 }
 
@@ -297,6 +272,11 @@ void playBackgroundSong() {
 float randomPitch() {
   // Change pitch somewhere between 0.90 - 1.10
   return 0.90f + (rand() % 21) * 0.01f;
+}
+
+float randomFloatingPitch() {
+  // Change pitch somewhere between 0.80 - 1.00
+  return 0.80f + (rand() % 21) * 0.01f;
 }
 
 float randomLowPitch() {
@@ -398,3 +378,35 @@ namespace AssetManagement{
     }
   }
 }
+
+// {SFX_ID::FOOTSTEP_1,            "assets/audio/sfx/footStepSound_1.wav"},
+// {SFX_ID::FOOTSTEP_2,            "assets/audio/sfx/footStepSound_2.wav"},
+// {SFX_ID::FOOTSTEP_3,            "assets/audio/sfx/footStepSound_3.wav"},
+
+// void PlayFootStepSFX(AudioSystem* audio, float Volume) {
+//
+//   PlayFloatingSFX(audio, 1);
+//
+//   // int randomStepSFX = rand() % 3;
+//   //
+//   // while (randomStepSFX == randomSFX_3) {
+//   //   randomStepSFX = rand() % 3;
+//   // }
+//   //
+//   // switch (randomStepSFX) {
+//   //   case 0:
+//   //     PlaySFX(SFX_ID::FOOTSTEP_1, Volume);
+//   //     break;
+//   //   case 1:
+//   //     PlaySFX(SFX_ID::FOOTSTEP_2, Volume);
+//   //     break;
+//   //   case 2:
+//   //     PlaySFX(SFX_ID::FOOTSTEP_3, Volume);
+//   //     break;
+//   // }
+//   // PlayFloatingSFX(audio, 0.15);
+//   // // PlaySFX(SFX_ID::WOBBLE, 0.5); Bad place to put it. Needs to start when the animation of the wobbles-
+//   // // -has gone on for a few frames. So in other words. Standing still for a few frames makes the sound-
+//   // // -effect play
+//   // randomSFX_3 = randomStepSFX;
+// }

@@ -7,16 +7,13 @@ namespace Memory{
 
 enum class SFX_ID{
   FALLBACK,
-  FOOTSTEP_1,
-  FOOTSTEP_2,
-  FOOTSTEP_3,
   FALLING,
   MUSHROOM_SPLASH,
   SLIME_CONNECT,
   SLIME_DISCONNECT,
   SLIME_SHUFFLE,
   GOAL,
-  FLOATING,
+  SLIME_WALK,
   SIZZLE_SLIME_MELTING,
   PUSH,
   HALF_PUSH,
@@ -77,17 +74,20 @@ void PlaySong(SONG_ID id);
 void PlaySFX(SFX_ID id, float volume = 1,float pitch = 1);
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
-void PlayFootStepSFX(AudioSystem* audio, float volume);
-void PlayFloatingSFX(AudioSystem* audio, float volume);
+void PlaySlimeWalkSFX(AudioSystem* audio, float volume);
 void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio);
 float randomPitch();
 float randomLowPitch();
+float randomFloatingPitch();
 void playBackgroundSong();
 void muffleSong(bool paused);
 bool muteSong(bool muted);
 void setDefaultMusicVolume(FMOD_CHANNEL* channel);
 float getDefaultMusicVolume(SONG_ID song);
 void enableAllSoundEffects();
+
+// Unused/old functions
+// void PlayFootStepSFX(AudioSystem* audio, float volume);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);
