@@ -150,6 +150,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
         y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
         break;
       case Actions::FALLING:
+      case Actions::MELTING:
         scale = std::lerp(1.0, 0.8, entity->progress_01);
         alpha = std::lerp(1.0, 0.0, entity->progress_01);
         break;

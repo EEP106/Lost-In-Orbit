@@ -19,34 +19,16 @@ struct SimulatedEntity{
   }
 };
 
-void QueueRemoveSimulatedEntity(int indexToRemove, int& simulatedEntitiesCount, int& queuedRemoveEntityCount, SimulatedEntity* simulatedEntities ){
-  assert(simulatedEntities != nullptr);
-  simulatedEntitiesCount--;
-  auto holder = simulatedEntities[indexToRemove];
-  simulatedEntities[indexToRemove] = simulatedEntities[simulatedEntitiesCount];
-  simulatedEntities[simulatedEntitiesCount] = holder;
-  queuedRemoveEntityCount++;
-}
+template<typename ShouldRemove>
+void RemoveEntities(SimulatedEntity* simulatedEntities, int& simulatedEntitiesCount, ShouldRemove shouldRemove){
+  int writeIndex = 0;
+  for (int i = 0; i < simulatedEntitiesCount; i++){
+    if (shouldRemove(i)) continue;
 
-bool CanMove(LevelData* level, Entity* entity, int xDir, int yDir, int& pushingCount){  
-  pushingCount = 0;
-  int xTarget = entity->x;
-  int yTarget = entity->y;
-  Entity* stepIntoEntity = entity;
-
-  while (stepIntoEntity != nullptr){
-    pushingCount++;
-    xTarget += xDir;
-    yTarget += yDir;
-
-    if (IsSolid(xTarget, yTarget, level)){
-      return false;
-    }
-
-    stepIntoEntity = GetEntity(level, xTarget, yTarget);
+    simulatedEntities[writeIndex] = simulatedEntities[i];
+    writeIndex++;
   }
-
-  return true;
+  simulatedEntitiesCount = writeIndex;
 }
 
 SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int x, int y, int* entityIndex = nullptr){
@@ -61,34 +43,6 @@ SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEnti
 }
 
 void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelData* level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){
-  // Look for entities that fell and remove them.  
-  int lastStepLength;
-  AnyCommand *lastStepCommands = actions.GetStep(actions.steps - 1, lastStepLength);
-
-  for (int i = 0; i < lastStepLength; i++){
-    AnyCommand command = lastStepCommands[i];
-    if (command.command.type != CMD_TYPE::SET_ACTION) continue;
-    SetActionCommand setAction = command.set_action;
-    
-    if (setAction.from != Actions::NONE) continue;
-    if (setAction.to != Actions::FALLING && setAction.to != Actions::MELTING) continue;
-
-    int entityIndex;
-    SimulatedEntity* entity = GetEntity(simulatedEntities, simulatedEntitiesCount + queuedRemoveEntityCount, setAction.xPos, setAction.yPos, &entityIndex);
-    assert(entity != nullptr);
-
-    RemoveCommand remove(entity->x, entity->y, entity->behaviour, entity->id);
-    actions.Append(remove);
-
-    if (setAction.to == Actions::MELTING && entity->id == ENTITY_ID::LAVACREATURE){
-      int oldCellID = GetCellID(level, entity->x, entity->y);
-      int newCellID = 31;
-      TileChangeCommand fill(entity->x, entity->y, oldCellID, newCellID);
-      actions.Append(fill);      
-    }
-  }
-  queuedRemoveEntityCount = 0;
-
   bool* isBlocked = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
   
   // Check for solid in front of entity
@@ -179,19 +133,29 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     entity.y += yDir;
   }
 
-  AnyCommand* nextTickActions = ALLOC_ARRAY(arena_scratch, AnyCommand, simulatedEntitiesCount)
+  bool* isOverLava = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
 
   //  Entities over lava melt.
   bool again = false;
   for (int i = 0; i < simulatedEntitiesCount; i++){
     SimulatedEntity& entity = simulatedEntities[i];
     if (!IsLava(entity.x, entity.y, level)) continue;
+    isOverLava[i] = true;
 
     // HACK: setting from NONE because we dont expect to be moving when undoing.
     SetActionCommand melt(entity.x, entity.y, Actions::NONE, Actions::MELTING); 
-    nextTickActions[i] = melt;
-    again = true;
+    RemoveCommand remove(entity.x, entity.y, entity.behaviour, entity.id);
+    actions.Append(melt, 1);
+    actions.Append(remove, 2);
+
+    if (entity.id == ENTITY_ID::LAVACREATURE){
+      int tileOld = GetCellID(level, entity.x, entity.y);
+      const int tileNew = 31;
+      TileChangeCommand fillTile(entity.x, entity.y, tileOld, tileNew);
+      actions.Append(fillTile, 2);
+    }
   }
+  RemoveEntities(simulatedEntities, simulatedEntitiesCount, [&isOverLava] (int i) {return isOverLava[i];});
 
   bool* isSupported = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
 
@@ -229,15 +193,18 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   }
   
   // Make entities fall if not over ground
-  for (int i = 0; i < simulatedEntitiesCount; i++){
+ for (int i = 0; i < simulatedEntitiesCount; i++){
     if (isSupported[i]) continue;
     SimulatedEntity& entity = simulatedEntities[i];
 
     // HACK: setting from NONE because we dont expect to be moving when undoing.
     SetActionCommand fall(entity.x, entity.y, Actions::NONE, Actions::FALLING);
-    nextTickActions[i] = fall;
+    RemoveCommand remove(entity.x, entity.y, entity.behaviour, entity.id);
+    actions.Append(fall, 1);
+    actions.Append(remove, 2);
     again = true;
   }
+  RemoveEntities(simulatedEntities, simulatedEntitiesCount, [&isSupported] (int i) {return !isSupported[i];});
 
   bool* hasGrip = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
 
@@ -293,11 +260,6 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   if (again){
     actions.steps++;
 
-    for (int i = 0; i < simulatedEntitiesCount; i++){
-      nextTickActions
-      // You should know what idiocy you where working on here.
-    }
-    
     ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir, queuedRemoveEntityCount);
   }
 }
@@ -335,6 +297,7 @@ ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBu
   // Player starts as the source of movement and everything else conditionally follows along in ProcessMovement
   player->isMoving = true;
   ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
+  actions.Sort();
 
   return actions;
 }
