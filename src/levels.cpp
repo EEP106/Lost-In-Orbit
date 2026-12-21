@@ -257,7 +257,7 @@ void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
       if (entity->id == ENTITY_ID::LAVACREATURE || entity->id == ENTITY_ID::SLIME) {
       if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
         if (entity->id == ENTITY_ID::SLIME) PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
-        if (entity->id == ENTITY_ID::LAVACREATURE) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA);
+        if (entity->id == ENTITY_ID::LAVACREATURE) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
         SetActionCommand dissolve(entity, Actions::FALLING);
         command_buffer->timestamp--;
         Push(command_buffer, dissolve, level);

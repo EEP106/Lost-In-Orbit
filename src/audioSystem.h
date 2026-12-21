@@ -75,7 +75,6 @@ void PlaySFX(SFX_ID id, float volume = 1,float pitch = 1);
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void UpdateAudio(AudioSystem* audio);
 void PlaySlimeWalkSFX(AudioSystem* audio, float volume);
-void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio);
 float randomPitch();
 float randomLowPitch();
 float randomFloatingPitch();
@@ -88,6 +87,7 @@ void enableAllSoundEffects();
 
 // Unused/old functions
 // void PlayFootStepSFX(AudioSystem* audio, float volume);
+// void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio);
 
 namespace AssetManagement{
   void LoadAllSFX(AudioSystem* audioSystem);

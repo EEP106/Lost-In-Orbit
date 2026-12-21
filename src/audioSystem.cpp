@@ -236,11 +236,6 @@ void PlaySlimeWalkSFX(AudioSystem* audio, float Volume) {
 
 }
 
-void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio) {
-  PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA);
-}
-
-
 void playBackgroundSong() {
 
   printf("playBackgroundSong called\n");
@@ -409,4 +404,8 @@ namespace AssetManagement{
 //   // // -has gone on for a few frames. So in other words. Standing still for a few frames makes the sound-
 //   // // -effect play
 //   // randomSFX_3 = randomStepSFX;
+// }
+
+// void PlayLavaCreatureIntoLavaSFX(AudioSystem* audio) {
+//   PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA);
 // }
