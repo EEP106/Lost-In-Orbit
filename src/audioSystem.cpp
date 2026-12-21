@@ -53,7 +53,7 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
   {SFX_ID::SLIME_WALK,            "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/sizzle_Slime_Melting.wav"}, // Might need some adjusting
+  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/SlimeMelting_2.wav"}, // Might need some adjusting
   {SFX_ID::PUSH,                  "assets/audio/sfx/push.wav"},
   {SFX_ID::HALF_PUSH,             "assets/audio/sfx/halfPush.wav"},
   {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},       // TODO: Need better sound effect
@@ -112,14 +112,6 @@ int GetAvailableChannelIndex(AudioSystem* audio){
   return NOT_FOUND;
 }
 
-// Need to be right here for the function to work.
-void IsMutedCheckBeforePlaying() {
-  if(IsMuted) {
-    FMOD_Channel_SetVolume(g_audioSystem->currentChannel,0.0f);
-  } else {
-    setDefaultMusicVolume(g_audioSystem->currentChannel);
-  }
-}
 
 void PlaySFX(SFX_ID id, float volume, float pitch){
 
@@ -279,26 +271,6 @@ float randomLowPitch() {
   return 0.70f + (rand() % 21) * 0.01f;
 }
 
-void UpdateAudio(AudioSystem* audio){
-
-  if(g_audioSystem == nullptr || g_audioSystem != audio){
-    g_audioSystem = audio;
-  }
-  assert(audio->initialized);
-
-  // Checks if the backgroundSong is playing or not. And if not, then it calls the playBackgroundSong().
-  if (g_audioSystem->currentChannel != nullptr) {
-    FMOD_Channel_IsPlaying(g_audioSystem->currentChannel, &isPlaying);
-
-    if (!isPlaying) {
-      printf("Starting next song\n");
-      playBackgroundSong();
-    }
-  }
-
-  FMOD_System_Update(audio->sound_system);
-
-}
 
 void muffleSong(bool paused) {
   if (paused && !IsMuted) {
@@ -320,6 +292,14 @@ bool muteSong(bool muted) {
     return true;
   }
   return false;
+}
+
+void IsMutedCheckBeforePlaying() {
+  if(IsMuted) {
+    FMOD_Channel_SetVolume(g_audioSystem->currentChannel,0.0f);
+  } else {
+    setDefaultMusicVolume(g_audioSystem->currentChannel);
+  }
 }
 
 // Some music tracks was to loud, So I use these 2 functions to lower the volume of some tracks by default.
@@ -358,6 +338,27 @@ void enableAllSoundEffects() {
   } else {
     g_audioSystem->enableSoundEffects = true;
   }
+}
+
+void UpdateAudio(AudioSystem* audio){
+
+  if(g_audioSystem == nullptr || g_audioSystem != audio){
+    g_audioSystem = audio;
+  }
+  assert(audio->initialized);
+
+  // Checks if the backgroundSong is playing or not. And if not, then it calls the playBackgroundSong().
+  if (g_audioSystem->currentChannel != nullptr) {
+    FMOD_Channel_IsPlaying(g_audioSystem->currentChannel, &isPlaying);
+
+    if (!isPlaying) {
+      printf("Starting next song\n");
+      playBackgroundSong();
+    }
+  }
+
+  FMOD_System_Update(audio->sound_system);
+
 }
 
 namespace AssetManagement{

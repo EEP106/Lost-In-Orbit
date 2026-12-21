@@ -78,7 +78,7 @@ void PressButton(Button *button, GameData *data){
       ChangeScene(data, SCENE_TYPES::LEVELSELECT);
     }
     else if(!seen_intro && VideoStart("assets/videos/Intro.mp4")){
-      PlaySFX(SFX_ID::FIRST_TIME_START,0.5);
+      PlaySFX(SFX_ID::FIRST_TIME_START,0.3);
       PlaySong(SONG_ID::NONE); // TODO: Put in audio for the video here
     // intro plays
     }

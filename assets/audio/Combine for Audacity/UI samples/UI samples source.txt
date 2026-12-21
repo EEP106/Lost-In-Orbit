@@ -1,0 +1,12 @@
+Slime Impact 	: 	https://pixabay.com/sound-effects/film-special-effects-slime-impact-352473/
+3 Down fast 1	:	https://pixabay.com/sound-effects/film-special-effects-3-down-fast-1-106142/
+Diamond		: 	https://pixabay.com/sound-effects/film-special-effects-diamond-found-190255/
+Paper collect 1	:	https://pixabay.com/sound-effects/film-special-effects-paper-collect-1-186598/
+Paper collect 3	:	https://pixabay.com/sound-effects/film-special-effects-paper-collect-3-186600/
+Item equip	:	https://pixabay.com/sound-effects/film-special-effects-item-equip-6904/
+Interface Click	:	https://pixabay.com/sound-effects/film-special-effects-interface-click-124476/
+Pickaxe		:	https://pixabay.com/sound-effects/film-special-effects-mining-pickaxe-hit-crystal-rock-sharp-514333/
+Mana Charge	: 	https://pixabay.com/sound-effects/film-special-effects-magic-charge-mana-2-186628/
+Mouse click	:	https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/
+UIButtonPush	:	https://pixabay.com/sound-effects/film-special-effects-button-press-382713/
+slimeWalk	:	https://pixabay.com/sound-effects/film-special-effects-walk-wet-86710/

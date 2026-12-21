@@ -70,20 +70,21 @@ struct AudioSystem{
 extern AudioSystem* g_audioSystem;
 
 
-void PlaySong(SONG_ID id);
-void PlaySFX(SFX_ID id, float volume = 1,float pitch = 1);
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
-void UpdateAudio(AudioSystem* audio);
+void PlaySFX(SFX_ID id, float volume = 1,float pitch = 1);
+void PlaySong(SONG_ID id);
 void PlaySlimeWalkSFX(AudioSystem* audio, float volume);
-float randomPitch();
-float randomLowPitch();
-float randomFloatingPitch();
 void playBackgroundSong();
+float randomPitch();
+float randomFloatingPitch();
+float randomLowPitch();
 void muffleSong(bool paused);
 bool muteSong(bool muted);
-void setDefaultMusicVolume(FMOD_CHANNEL* channel);
+void IsMutedCheckBeforePlaying ();
 float getDefaultMusicVolume(SONG_ID song);
+void setDefaultMusicVolume(FMOD_CHANNEL* channel);
 void enableAllSoundEffects();
+void UpdateAudio(AudioSystem* audio);
 
 // Unused/old functions
 // void PlayFootStepSFX(AudioSystem* audio, float volume);
