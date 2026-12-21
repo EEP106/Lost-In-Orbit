@@ -46,23 +46,24 @@ static bool IsMuted = false;
 
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,              "assets/audio/sfx/fallback.wav"},
-  {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},              // TODO: Need better sound effect
+  {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},              // TODO: Maybe Need better sound effect
   {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},          // TODO: Need better sound effect
   {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},         // Unused
   {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},  // Unused
   {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
   {SFX_ID::GOAL,                  "assets/audio/sfx/Goal.wav"},
   {SFX_ID::SLIME_WALK,            "assets/audio/sfx/floating.wav"},
-  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/SlimeMelting_2.wav"}, // Might need some adjusting
+  {SFX_ID::SIZZLE_SLIME_MELTING,  "assets/audio/sfx/SlimeMelting_2.wav"},
   {SFX_ID::PUSH,                  "assets/audio/sfx/push.wav"},
   {SFX_ID::HALF_PUSH,             "assets/audio/sfx/halfPush.wav"},
   {SFX_ID::UI_BUTTON_SELECT,      "assets/audio/sfx/UIButtonSwitch.wav"},       // TODO: Need better sound effect
-  {SFX_ID::UI_BUTTON_PRESSED,     "assets/audio/sfx/UIButtonPush.wav"},
+  {SFX_ID::UI_BUTTON_PRESSED,     "assets/audio/sfx/UI_Button_Click_5.wav"},
   {SFX_ID::SOLID_BLOCK,           "assets/audio/sfx/solidBlock.wav"},
   {SFX_ID::ALIEN_AAH,             "assets/audio/sfx/alien_ah.wav"},
   {SFX_ID::LAVA_CREATURE_IN_LAVA, "assets/audio/sfx/LavaCreatureInLava_1.wav"},
   {SFX_ID::WOBBLE,                "assets/audio/sfx/Wobble_1.wav"},
   {SFX_ID::ICE_SLIDE,             "assets/audio/sfx/Ice_Slides.wav"},           // Unused
+  {SFX_ID::ICE_SLIDE_OFF,         "assets/audio/sfx/Ice_Slides_Off.wav"},       // Unused
   {SFX_ID::FIRST_TIME_START,      "assets/audio/sfx/First_Time_Start.wav"},
 
 };
@@ -302,7 +303,7 @@ void IsMutedCheckBeforePlaying() {
   }
 }
 
-// Some music tracks was to loud, So I use these 2 functions to lower the volume of some tracks by default.
+// Some music tracks was too loud, So I use these 2 functions to lower the volume of some tracks by default.
 float getDefaultMusicVolume(SONG_ID song) {
   switch (song) {
     case SONG_ID::THEME: {
@@ -315,7 +316,7 @@ float getDefaultMusicVolume(SONG_ID song) {
       return 0.35;
     }
     case SONG_ID::BACKGROUND_3: {
-      return 0.35;
+      return 0.25;
     }
     default:
       break;

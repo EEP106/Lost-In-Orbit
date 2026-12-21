@@ -10,3 +10,6 @@ Mana Charge	: 	https://pixabay.com/sound-effects/film-special-effects-magic-char
 Mouse click	:	https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/
 UIButtonPush	:	https://pixabay.com/sound-effects/film-special-effects-button-press-382713/
 slimeWalk	:	https://pixabay.com/sound-effects/film-special-effects-walk-wet-86710/
+Boing		:	https://pixabay.com/sound-effects/film-special-effects-boing-101318/
+Slime_splatter_4:	https://pixabay.com/sound-effects/film-special-effects-slime-splatter-4-220263/
+
