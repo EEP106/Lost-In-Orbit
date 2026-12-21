@@ -146,8 +146,8 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
       case Actions::NONE:
         break;
       case Actions::MOVING:
-        x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
-        y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
+        x_animated = std::lerp(entity->x, entity->x_next, entity->progress_01);
+        y_animated = std::lerp(entity->y, entity->y_next, entity->progress_01);
         break;
       case Actions::FALLING:
       case Actions::MELTING:
@@ -158,7 +158,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     
     bool floating = !IsWalkable(entity->x, entity->y, lvl);
     if(entity->action == Actions::MOVING){
-      floating = floating || !IsWalkable(entity->x_prev, entity->y_prev, lvl); // also float when moving from a non walkable tile to a walkable tile
+      floating = floating || !IsWalkable(entity->x_next, entity->y_next, lvl); // also float when moving to a non walkable tile from a walkable tile
     }
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
 

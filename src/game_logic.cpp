@@ -144,15 +144,14 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
     // HACK: setting from NONE because we dont expect to be moving when undoing.
     SetActionCommand melt(entity.x, entity.y, Actions::NONE, Actions::MELTING); 
-    RemoveCommand remove(entity.x, entity.y, entity.behaviour, entity.id);
     actions.Append(melt, 1);
-    actions.Append(remove, 2);
 
     if (entity.id == ENTITY_ID::LAVACREATURE){
       int tileOld = GetCellID(level, entity.x, entity.y);
       const int tileNew = 31;
       TileChangeCommand fillTile(entity.x, entity.y, tileOld, tileNew);
-      actions.Append(fillTile, 2);
+      // TODO: Account for this in the simulation
+      actions.Append(fillTile, 1);
     }
   }
   RemoveEntities(simulatedEntities, simulatedEntitiesCount, [&isOverLava] (int i) {return isOverLava[i];});
@@ -199,9 +198,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
 
     // HACK: setting from NONE because we dont expect to be moving when undoing.
     SetActionCommand fall(entity.x, entity.y, Actions::NONE, Actions::FALLING);
-    RemoveCommand remove(entity.x, entity.y, entity.behaviour, entity.id);
     actions.Append(fall, 1);
-    actions.Append(remove, 2);
     again = true;
   }
   RemoveEntities(simulatedEntities, simulatedEntitiesCount, [&isSupported] (int i) {return !isSupported[i];});

@@ -83,8 +83,8 @@ struct Entity{
   int strength;
   int x;
   int y;
-  int x_prev;
-  int y_prev;
+  int x_next;
+  int y_next;
   float progress_01;
   float shake_duration;
   float shake_cooldown;

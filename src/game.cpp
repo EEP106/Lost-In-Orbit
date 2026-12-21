@@ -663,28 +663,39 @@ extern "C" {
       Entity* entity = &entityBuffer[i];
       if (!entity->active) continue;
       if(entity->progress_01 >= 1){
-        entity->x_prev = entity->x;
-        entity->y_prev = entity->y;
-        entity->facing_previous = entity->facing_current;
-        entity->progress_01 = 0;
         // TODO: Remove unused behaviour::IS_PUSHING
         // if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
         //   RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         // }
 
         // TODO: Readd logic from here to ActionBuffer call below.
-        // if(entity->action == Actions::FALLING){
-        //   if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
-        //   commandBuffer->timestamp--;
-        //   if (entity->id == ENTITY_ID::LAVACREATURE){
-        //     LavaCreatureFinishMelting(entity, level, commandBuffer);
-        //   }
-        //   RemoveCommand remove(entity);
-        //   Queue(commandBuffer, remove);
-        //   commandBuffer->timestamp++;
-        // }
+        switch (entity->action) {
+          case Actions::NONE:
+          case Actions::MOVING:
+            break;
+          case Actions::MELTING:{
+            if (entity->id == ENTITY_ID::LAVACREATURE){
+              LavaCreatureFinishMelting(entity, level, commandBuffer);
+            }}
+          case Actions::FALLING:{  
+            RemoveCommand remove(i, entity->x, entity->y, entity->behaviour, entity->id);
+            Push(commandBuffer, remove, level);
+            break;}
+        }
+
+        entityHasNoLongerActing = true;        
+      }
+    }
+
+    for (int i = 0; i < level->entityCount; i++){
+      Entity* entity = &entityBuffer[i];
+      if (!entity->active) continue;
+      if(entity->progress_01 >= 1){
         entity->action = Actions::NONE;
-        entityHasNoLongerActing = true;
+        entity->x = entity->x_next;
+        entity->y = entity->y_next;
+        entity->facing_previous = entity->facing_current;
+        entity->progress_01 = 0;
       }
     }
 

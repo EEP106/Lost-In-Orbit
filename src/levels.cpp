@@ -185,8 +185,8 @@ void AddEntity(ENTITY_ID entity_id, int x, int y, LevelData *level){
   entity->active = true;
   entity->x = x;
   entity->y = y;
-  entity->x_prev = x;
-  entity->y_prev = y;
+  entity->x_next = x;
+  entity->y_next = y;
   entity->id = entity_id;
   entity->action = Actions::NONE;
   entity->shake_duration = 0;
@@ -255,7 +255,7 @@ void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* 
   if (!IsLava(entity->x, entity->y, level)) return;
   uint16_t oldTile = GetCellID(level, entity->x, entity->y);
   TileChangeCommand tile(entity->x, entity->y, oldTile, 31); // int is ID of the tile
-  Queue(command_buffer, tile);
+  Push(command_buffer, tile, level);
 }
 
 void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
@@ -281,7 +281,9 @@ uint16_t GetCellID(LevelData* level, int x, int y){
 
 Entity* GetEntity(LevelData* level, int x, int y, int* entityIndex){
   for (int i = 0; i < level->entityCount; i++) {
-    if(level->entityBuffer[i].x == x && level->entityBuffer[i].y == y){
+    Entity& entity = level->entityBuffer[i];
+    if (!entity.active) continue;
+    if(entity.x == x && entity.y == y){
       if (entityIndex != nullptr) *entityIndex = i;
       return &level->entityBuffer[i];
     }

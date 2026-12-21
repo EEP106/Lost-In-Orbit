@@ -155,10 +155,10 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
       bool moving = entity->action == Actions::MOVING;
       int dir = 0;
       if(moving){
-        if(entity->x > entity->x_prev)      dir = 1;
-        else if(entity->x < entity->x_prev) dir = 2;
-        else if(entity->y < entity->y_prev) dir = 3;
-        else if(entity->y > entity->y_prev) dir = 4;
+        if(entity->x_next > entity->x)      dir = 1;
+        else if(entity->x_next < entity->x) dir = 2;
+        else if(entity->y_next < entity->y) dir = 3;
+        else if(entity->y_next > entity->y) dir = 4;
         entity->entity_last_move = *ticks_total;
       }
       
@@ -202,10 +202,10 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
       bool moving = entity->action == Actions::MOVING;
       int dir = 0;
       if(moving){
-        if(entity->x > entity->x_prev)      dir = 1;
-        else if(entity->x < entity->x_prev) dir = 2;
-        else if(entity->y < entity->y_prev) dir = 3;
-        else if(entity->y > entity->y_prev) dir = 4;
+        if(entity->x_next > entity->x)      dir = 1;
+        else if(entity->x_next < entity->x) dir = 2;
+        else if(entity->y_next < entity->y) dir = 3;
+        else if(entity->y_next > entity->y) dir = 4;
         entity->entity_last_move = *ticks_total;
       }
       

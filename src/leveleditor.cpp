@@ -65,8 +65,9 @@ namespace EDITOR {
         if(entity == nullptr){
           return;
         }
-        RemoveCommand remove(entity);
-        Push(commandBuffer, remove, level);
+        assert(false); // Removed since i dont know how many of us still use this thing - Elliot
+        // RemoveCommand remove(entity);
+        // Push(commandBuffer, remove, level);
        }
     }
   }

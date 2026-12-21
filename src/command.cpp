@@ -13,10 +13,10 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       MoveCommand mv = cmd.move;
       Entity* entity = GetEntity(level, mv.xPos, mv.yPos);
       assert(entity != nullptr);
-      entity->x_prev = entity->x;
-      entity->y_prev = entity->y;
-      entity->x += mv.xDir;
-      entity->y += mv.yDir;
+      entity->x = entity->x_next;
+      entity->y = entity->y_next;
+      entity->x_next += mv.xDir;
+      entity->y_next += mv.yDir;
       if(fromRedo == FromRedo::Yes){
         entity->progress_01 = 1;
       }
@@ -62,7 +62,10 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
     }
     case CMD_TYPE::REMOVE:{
       RemoveCommand* remove = &cmd.remove;
-      RemoveEntity(remove->xPos, remove->yPos, level);
+      Entity* entity = &level->entityBuffer[remove->entityIndex];
+      assert(entity != nullptr);
+      assert(entity->x == remove->xPos && entity->y == remove->yPos);
+      *entity = {};
       break;          
       }
     case CMD_TYPE::SWAP_ACTIVE:{
@@ -118,8 +121,10 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       MoveCommand mv = cmd.move;
       Entity* entity = GetEntity(level, mv.xPos + mv.xDir, mv.yPos + mv.yDir);
       assert(entity != nullptr);
-      entity->x -= mv.xDir;      
-      entity->y -= mv.yDir;
+      entity->x = mv.xPos;      
+      entity->y = mv.yPos;
+      entity->x_next = entity->x;
+      entity->y_next = entity->y;
       entity->progress_01 = 1;
       }
        break;
@@ -153,9 +158,18 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       }
     case CMD_TYPE::REMOVE:{
         RemoveCommand* remove = &cmd.remove;
-        AddEntity(remove->storedID, remove->xPos, remove->yPos, level);
-        Entity* entity = GetEntity(level, remove->xPos, remove->yPos);
-        SetBehaviour(entity, remove->storedBehaviour); 
+
+        Entity* entity = &level->entityBuffer[remove->entityIndex];
+        assert(!entity->active);
+        *entity = {};
+        entity->active = true;
+        entity->x = remove->xPos;
+        entity->y = remove->yPos;
+        entity->x_next = remove->xPos;
+        entity->y_next = remove->yPos;
+        entity->id = remove->storedID;
+        entity->behaviour = remove->storedBehaviour;
+        
         break;            
       }
     case CMD_TYPE::SWAP_ACTIVE:{
@@ -219,11 +233,8 @@ void Queue(CommandBuffer *buffer, AnyCommand cmd){
 void Push(CommandBuffer* buffer, AnyCommand cmd, LevelData* level){
   assert(buffer->queueHead == buffer->index); // Trying to push to non flushed queue!
   
-  buffer->head = buffer->index;
   Queue(buffer, cmd);
-  Execute(cmd, level, buffer, FromRedo::No);
-  buffer->index = buffer->queueHead;
-  buffer->head = buffer->queueHead;
+  Flush(buffer, level);
 }
 
 void Flush(CommandBuffer* buffer, LevelData* level){

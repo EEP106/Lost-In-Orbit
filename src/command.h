@@ -36,20 +36,14 @@ struct SwapActiveEntityCommand : Command {
 };
 
 struct RemoveCommand : Command{
+  int entityIndex;
   int xPos;
   int yPos;
   Behaviour storedBehaviour;
   ENTITY_ID storedID;
 
-  RemoveCommand(Entity* entity){
-    xPos = entity->x;
-    yPos = entity->y;
-    storedBehaviour = entity->behaviour;
-    storedID = entity->id;
-    type = CMD_TYPE::REMOVE;
-  }
-
-  RemoveCommand(int xPos, int yPos, Behaviour behaviour, ENTITY_ID id){
+  RemoveCommand(int entityIndex, int xPos, int yPos, Behaviour behaviour, ENTITY_ID id){
+    this->entityIndex = entityIndex;
     this->xPos = xPos;
     this->yPos = yPos;
     storedBehaviour = behaviour;

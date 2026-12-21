@@ -4,8 +4,8 @@
 #include "gameState.h"
 
 void SnapEntityToEndOfAction(Entity* entity){
-  entity->x_prev = entity->x;
-  entity->y_prev = entity->y;
+  entity->x = entity->x_next;
+  entity->y = entity->y_next;
   entity->facing_previous = entity->facing_current;
   entity->progress_01 = 0;
   entity->action = Actions::NONE;}
@@ -28,7 +28,7 @@ void SnapEntityToEndOfAction(Entity* entity){
   }
   
   bool IsMoving(Entity* e){
-    return e->x != e->x_prev || e->y != e->y_prev;
+    return e->x_next != e->x || e->y_next != e->y;
   }
   
   bool HasBehaviour(Entity* entity, Behaviour flags){
