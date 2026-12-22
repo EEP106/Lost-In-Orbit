@@ -4,7 +4,6 @@
 #include <FMOD/fmod_errors.h>
 #include "arena.h"
 #include "common.h"
-#include "leveleditor.h"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>

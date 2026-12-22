@@ -68,11 +68,6 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       *entity = {};
       break;          
       }
-    case CMD_TYPE::SWAP_ACTIVE:{
-      SwapActiveEntityCommand* swap = &cmd.swap_active;
-      *swap->value_to_change = swap->index_current;
-      break;
-      }
     case CMD_TYPE::SET_ACTION:{
       SetActionCommand* set = &cmd.set_action;
       Entity* entity = GetEntity(level, set->xPos, set->yPos);
@@ -171,11 +166,6 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
         entity->behaviour = remove->storedBehaviour;
         
         break;            
-      }
-    case CMD_TYPE::SWAP_ACTIVE:{
-        SwapActiveEntityCommand* swap = &cmd.swap_active;
-        *swap->value_to_change = swap->index_previous;
-        break;
       }
     case CMD_TYPE::SET_ACTION:{
       SetActionCommand* set = &cmd.set_action;

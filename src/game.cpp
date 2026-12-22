@@ -421,7 +421,8 @@ extern "C" {
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
-        PlaySFX(SFX_ID::JUMP);
+        // TODO: Find out what sound effect is now used for moving
+        // PlaySFX(SFX_ID::JUMP);
         bool shapeChanged = false;
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, entity);
 
@@ -723,13 +724,6 @@ extern "C" {
       }
     }
             
-    // TODO: Clean up removal of swap entity command
-    // if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
-    //   SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
-    //   Push(commandBuffer, swap, GetCurrentLevel(gameplay));
-    //   commandBuffer->timestamp += 1;
-    // }
-
     if(are_entities_acting){
       return;
     }

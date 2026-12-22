@@ -252,6 +252,7 @@ bool IsLava(int x, int y, LevelData* level) {
   return false;
 }
 
+// TODO: Make sure nothing here is missing in the new implementation and then remove this.
 void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* command_buffer) {
   if (!IsLava(entity->x, entity->y, level)) return;
   uint16_t oldTile = GetCellID(level, entity->x, entity->y);
@@ -260,6 +261,7 @@ void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* 
   Push(command_buffer, tile, level);
 }
 
+// TODO: Make sure nothing here is missing in the new implementation and then remove this.
 void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
 
   for (int i = 0; i < level->entityCount; i++) {

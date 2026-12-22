@@ -9,7 +9,7 @@ enum class CMD_TYPE : uint8_t{
   MODIFY_BEHAVIOUR = 3,
   ADD = 4,
   REMOVE = 5,
-  SWAP_ACTIVE = 6,
+  // 6 not used
   SET_ACTION = 7,
   TILE_CHANGE = 8,
   SWAP_ENTITIES = 9,
@@ -19,20 +19,6 @@ enum class CMD_TYPE : uint8_t{
 struct Command {
   CMD_TYPE type = CMD_TYPE::NONE;
   uint32_t timestamp;
-};
-
-struct SwapActiveEntityCommand : Command {
-  int index_current;
-  int index_previous;
-  int* value_to_change;
-
-  SwapActiveEntityCommand(int* activeEntityIndex, int limit){
-    index_previous = *activeEntityIndex;
-    index_current = *activeEntityIndex + 1;
-    value_to_change = activeEntityIndex;
-    index_current %= limit;
-    type = CMD_TYPE::SWAP_ACTIVE;
-  }
 };
 
 struct RemoveCommand : Command{
@@ -193,7 +179,6 @@ union AnyCommand {
   ModifyBehaviourCommand modify;
   AddCommand add;
   RemoveCommand remove;
-  SwapActiveEntityCommand swap_active;
   SetActionCommand set_action;
   TileChangeCommand tile_change;
   SwapEntitiesCommand swap_entities;
@@ -213,9 +198,6 @@ union AnyCommand {
   }
   AnyCommand(RemoveCommand rem){
     remove = rem;
-  }
-  AnyCommand(SwapActiveEntityCommand swa){
-    swap_active = swa;
   }
   AnyCommand(SetActionCommand sa){
     set_action = sa;
