@@ -154,11 +154,11 @@ struct SwapEntitiesCommand : Command {
   int bx;
   int by;
 
-  SwapEntitiesCommand(Entity* a, Entity* b){
-    ax = a->x;
-    ay = a->y;
-    bx = b->x;
-    by = b->y;
+  SwapEntitiesCommand(int ax, int ay, int bx, int by){
+    this->ax = ax;
+    this->ay = ay;
+    this->bx = bx;
+    this->by = by;
     type = CMD_TYPE::SWAP_ENTITIES;
   }
 };

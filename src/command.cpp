@@ -86,10 +86,10 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       Entity* a = GetEntity(level, swap.ax, swap.ay);
       Entity* b = GetEntity(level, swap.bx, swap.by);
       assert(a != nullptr && b != nullptr);
-      a->x = swap.bx;
-      a->y = swap.by;
-      b->x = swap.ax;
-      b->y = swap.ay;
+      a->x_next = swap.bx;
+      a->y_next = swap.by;
+      b->x_next = swap.ax;
+      b->y_next = swap.ay;
       if(fromRedo == FromRedo::Yes){
         a->progress_01 = 1;
         b->progress_01 = 1;
@@ -186,10 +186,10 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       Entity* a = GetEntity(level, swap.bx, swap.by);
       Entity* b = GetEntity(level, swap.ax, swap.ay);
       assert(a != nullptr && b != nullptr);
-      a->x = swap.ax;
-      a->y = swap.ay;
-      b->x = swap.bx;
-      b->y = swap.by;
+      a->x_next = swap.ax;
+      a->y_next = swap.ay;
+      b->x_next = swap.bx;
+      b->y_next = swap.by;
       a->progress_01 = 1;
       b->progress_01 = 1;
       a->action = Actions::NONE;

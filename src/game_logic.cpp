@@ -1,9 +1,12 @@
 #include "game_logic.h"
 #include <algorithm>
+#include <cassert>
 #include "arena.h"
 #include "command.h"
 #include "entity.h"
 #include "levels.h"
+
+const Behaviour PLAYER_BEHAVIOURS = (Behaviour)(IS_PLAYER);
 
 struct SimulatedEntity{
   int x, y;
@@ -111,7 +114,9 @@ void SetTileID(int id, int x, int y, SimLevelData& level){
   level.tileIDBuffer[position] = id;
 }
 
-// TODO: Undoing resets does not work
+// TODO: Undoing resets crashes the game
+// TODO: Game crashes when moving without a player present.
+// TODO: Dont let the player move into lava
 
 void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLevelData& level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){
   bool* isBlocked = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
@@ -145,6 +150,30 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLev
 
       isBlocked[i] = true;
       changed = true;
+    }
+  }
+
+  // Shuffle player and infront if the player could not move on the first turn.
+  if (actions.steps == 0){
+    int playerIndex = 0;
+    SimulatedEntity* player;
+    for (int i = 0; i < simulatedEntitiesCount; i++){
+      if ((simulatedEntities[i].behaviour & PLAYER_BEHAVIOURS) != PLAYER_BEHAVIOURS) continue;
+      player = &simulatedEntities[i];
+      playerIndex = i;
+      break;
+    }
+    assert(player != nullptr); // Dont know howd you get here but defensive programming ig.
+
+    SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, player->x + xDir, player->y + yDir);
+    bool canShuffle = intoEntity != nullptr && intoEntity->id == ENTITY_ID::SLIME;
+    canShuffle &= player->isMoving;
+    canShuffle &= isBlocked[playerIndex]; 
+
+    if (canShuffle){
+      SwapEntitiesCommand shuffle(player->x, player->y, intoEntity->x, intoEntity->y);
+      actions.Append(shuffle);
+      return; // Since we dont want to do anything else after shuffling.
     }
   }
 
@@ -334,8 +363,6 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLev
     again = true;
   }
 
-  // TODO: Readd shuffle.
-
   if (again){
     actions.steps++;
 
@@ -353,7 +380,6 @@ ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBu
   ActionBuffer actions(arena_scratch);
   SimLevelData simLevel(level, arena_scratch);
 
-  const Behaviour PLAYER_BEHAVIOURS = (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE);
   if (playerEntity == nullptr || !HasBehaviour(playerEntity, PLAYER_BEHAVIOURS)){
     return actions;
   }
