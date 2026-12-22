@@ -7,6 +7,7 @@ const int ACTION_BUFFER_CAPACITY = 1024;
 
 struct ActionBuffer{
   int steps = 0;
+  int lastStep = 0;
   int index = 0;
   bool isSorted = false;
   int* commandSteps;
@@ -23,9 +24,9 @@ struct ActionBuffer{
     assert(index < ACTION_BUFFER_CAPACITY);
     commands[index] = command;
     commandSteps[index] = steps + stepOffset;
-    steps = commandSteps[index] > steps ? commandSteps[index] : steps; 
+    lastStep = commandSteps[index] > lastStep ? commandSteps[index] : lastStep; 
     index++;
-  }
+      }
 
   void Sort(){
     // Insertion sort over the first `index` entries so commands are

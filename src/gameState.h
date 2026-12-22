@@ -26,7 +26,7 @@ struct Action{
 
   void StoreActionBuffer(ActionBuffer buffer){
     if (actionBuffer != nullptr){
-      assert(currentStep >= actionBuffer->steps);
+      assert(currentStep >= actionBuffer->lastStep);
     }
 
     currentStep = 0;
