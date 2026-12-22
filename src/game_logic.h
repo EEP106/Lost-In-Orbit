@@ -23,6 +23,7 @@ struct ActionBuffer{
     assert(index < ACTION_BUFFER_CAPACITY);
     commands[index] = command;
     commandSteps[index] = steps + stepOffset;
+    steps = commandSteps[index] > steps ? commandSteps[index] : steps; 
     index++;
   }
 

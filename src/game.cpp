@@ -486,65 +486,7 @@ extern "C" {
     }
   }
 
-  void CheckSliding(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, int xDir, int yDir, Entity* player, bool& isSliding){    
-    if (IsSlippery(player->x, player->y, level) && !IsSolid(player->x + xDir, player->y + yDir, level)){
-      MoveCommand move(player, xDir, yDir);
-      Queue(commandBuffer, move);
-    }
-    
-    // TODO: Move player
-    int slimeGroupCount = 0;
-    int* slimeGroupSizes = ALLOC_ARRAY(arena_scratch, int, level->entityCount)
-    Entity*** slimeGroups = ALLOC_ARRAY(arena_scratch, Entity**, level->entityCount);      
-
-    // Create groups
-    for (int i = 0; i < level->entityCount; i++){
-      Entity* entity = &level->entityBuffer[i];
-      if (!entity->active) continue;
-      if (entity->id != ENTITY_ID::SLIME) continue;
-
-      bool isInGroup = false;
-      for (int j = 0; j < slimeGroupCount && !isInGroup; j++){
-        for (int k = 0; k < slimeGroupSizes[j]; k++){
-          if (slimeGroups[j][k] != entity) continue; 
-          isInGroup = true;
-          break;
-        }
-      }
-      if (isInGroup) continue;
-
-      GetConnectedSlimesTo(entity, level, arena_scratch, &slimeGroups[slimeGroupCount], slimeGroupSizes[slimeGroupCount]);
-      slimeGroups[slimeGroupCount][slimeGroupSizes[slimeGroupCount]] = entity;
-      slimeGroupSizes[slimeGroupCount]++;
-      slimeGroupCount++;
-    }
-
-    bool* slimeGroupHasGrip = ALLOC_ARRAY(arena_scratch, bool, slimeGroupCount);
-    for (int i = 0; i < slimeGroupCount; i++) slimeGroupHasGrip[i] = false;
-
-    // Find witch groups have grip
-    for (int i = 0; i < slimeGroupCount && !slimeGroupHasGrip[i]; i++){
-      Entity** slimeGroup = slimeGroups[i];
-      int groupSize = slimeGroupSizes[i];
-      for (int j = 0; j < groupSize; j++){
-        Entity* entity = slimeGroup[j];
-        if (IsSlippery(entity->x, entity->y, level)) continue;
-        slimeGroupHasGrip[i] = true;
-        break;
-      }
-    }
-
-    // Move only the groups that dont have grip
-    int commandBufferIndexPreSlide = commandBuffer->index;
-    for (int i = 0; i < slimeGroupCount && !slimeGroupHasGrip[i]; i++){
-      if (slimeGroupHasGrip[i]) continue;
-      Entity** slimeGroup = slimeGroups[i];
-      int groupSize = slimeGroupSizes[i];
-  
-      MoveSlime(arena_scratch, level, commandBuffer, xDir, yDir, slimeGroup, groupSize);
-      isSliding = true;
-    }
-  }
+  // TODO clean up unused functions.
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     
@@ -668,7 +610,6 @@ extern "C" {
         //   RemoveBehaviour(entity, Behaviour::IS_PUSHING);
         // }
 
-        // TODO: Readd logic from here to ActionBuffer call below.
         switch (entity->action) {
           case Actions::NONE:
           case Actions::MOVING:
@@ -699,6 +640,7 @@ extern "C" {
       }
     }
 
+    // TODO: Some way handle undoing/resetting while we are acting out the simulated actions. 
     if (entityHasNoLongerActing){
       Action &action = gameplay->currentAction;
       action.currentStep++;
@@ -718,8 +660,6 @@ extern "C" {
 
       return;
     }
-
-    // TODO: Move undo/reset down here so the player can interupt the movement and get a partial one.
 
     int player_count = 0;
     for (int i = 0; i < level->entityCount; i++) {

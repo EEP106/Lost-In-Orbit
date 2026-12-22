@@ -222,13 +222,18 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
       for (int d = 0; d < 4; d++){
         int xPos, yPos;
         XYFromDirection((Direction)d, xPos, yPos);
+        // Since x/yPos have not been offset by the entity position yet they work as directions so we can compare like this.
+        bool isBlocking = (xDir == -xPos && yDir == -yPos);
         xPos += entity.x;
         yPos += entity.y;
+
+        if (!(entity.behaviour & STICKY) && !isBlocking) continue;
         
         int intoEntityIndex;
         SimulatedEntity* intoEntity = GetEntity(simulatedEntities, simulatedEntitiesCount, xPos, yPos, &intoEntityIndex);
         if (intoEntity == nullptr) continue;
         if (hasGrip[intoEntityIndex]) continue;
+        if (!(intoEntity->behaviour & STICKY) && !isBlocking) continue;
 
         hasGrip[intoEntityIndex] = true;
         changed = true;
