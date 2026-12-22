@@ -266,6 +266,8 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   }
 }
 
+// TODO: Take sounds and make them into movements
+
 ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, Entity* playerEntity, int xDir, int yDir){
   ActionBuffer actions(arena_scratch);
 

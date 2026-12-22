@@ -27,11 +27,17 @@
 #include "movement.h"
 #include "slime.h"
 #include "levelSelectMenu.h"
+#include "videoPlayer.h"
 #include <cmath>
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <random>
+
+static std::random_device rd;
+static std::mt19937 rng(rd());
+std::uniform_real_distribution<float> distribution(20.0f, 60.0f);
 #include <iostream>
 
 extern "C" {
@@ -45,25 +51,29 @@ static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
+static bool g_intro_ended = false;
+static int last_tutorial_level = 9; // 1 less then the level number since elevel 1 is level[0]
+static bool Paused = false;
+static float randomAlienNoiseTime = distribution(rng);
 
 // Every level needs it's path here
 static const LevelInfo LEVELS[] = {
   // Normal
-  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move",                     3, LevelGroup::Normal},
-  {"assets/levels/level_02.tmj", "Press ESC for the full controls",             3, LevelGroup::Normal},
-  {"assets/levels/level_03.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ",                     3, LevelGroup::Normal},
-  {"assets/levels/level_05.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_06.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move", 3, LevelGroup::Normal},
+  {"assets/levels/level_02.tmj", "Press ESC for the full controls", 3, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ", 3, LevelGroup::Normal},
+  {"assets/levels/level_05.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_06.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 3, LevelGroup::Normal},
-  {"assets/levels/level_08.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_09.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",        3, LevelGroup::Normal},
-  {"assets/levels/level_11.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_12.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_13.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_14.tmj", "",                                            3, LevelGroup::Normal},
-  {"assets/levels/level_15.tmj", "",                                            3, LevelGroup::Normal},
+  {"assets/levels/level_08.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_09.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",3, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "Press the MAP button in the pause menu to play or replay another level", 3, LevelGroup::Normal},
+  {"assets/levels/level_12.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_13.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_14.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_15.tmj", "", 3, LevelGroup::Normal},
 
   // Lava
   {"assets/levels/Lava_level_01.tmj", "", 3, LevelGroup::Lava},
@@ -83,7 +93,7 @@ static const LevelInfo LEVELS[] = {
 
   // Hiden
   {"assets/levels/level_end.tmj",  "THANK YOU FOR PLAYING!", 3, LevelGroup::Hidden},
-  {"assets/levels/level_Test.tmj", "Test level",             3, LevelGroup::Hidden},
+  {"assets/levels/level_Test.tmj", "Test level", 3, LevelGroup::Hidden},
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
@@ -92,6 +102,7 @@ static const char* SAVE_PATH = "savegame.txt";
 static void SaveProgress(Gameplay* gameplay){
   std::ofstream out(SAVE_PATH, std::ios::trunc);
   if(!out) return;
+  if(seen_intro) out << "#seen_intro\n";
   for(int i = 0; i < LEVEL_COUNT; i++){
     if(gameplay->levelCompleted[i]) out << LEVELS[i].path << '\n';
   }
@@ -99,24 +110,22 @@ static void SaveProgress(Gameplay* gameplay){
 
 static void LoadProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
+  seen_intro = false;
   std::ifstream in(SAVE_PATH);
   std::string line;
   while(std::getline(in, line)){
+    if(line == "#seen_intro") seen_intro = true;
     for(int i = 0; i < LEVEL_COUNT; i++){
       if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
-
-      if(gameplay->levelCompleted[4] == true){
-        completed_tutorial = true;
-      }
-      else
-      completed_tutorial = false;
     }
   }
+  completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
 }
 
 void ResetProgress(Gameplay* gameplay){
   std::fill(std::begin(gameplay->levelCompleted), std::end(gameplay->levelCompleted), false);
   completed_tutorial = false;
+  seen_intro = false;
   SaveProgress(gameplay);
 }
 
@@ -126,7 +135,15 @@ void CompleteAllLevels(Gameplay* gameplay){
     gameplay->levelCompleted[i] = true;
   }
   completed_tutorial = true;
+  seen_intro = true;
   SaveProgress(gameplay);
+}
+
+int GetTutorialStartLevel(const Gameplay* gameplay){
+  for(int i = 0; i <= last_tutorial_level; i++){
+    if(!gameplay->levelCompleted[i]) return i;
+  }
+  return last_tutorial_level;
 }
 extern "C" {
   
@@ -148,17 +165,13 @@ extern "C" {
     LevelData* level = &gameplay->levels[gameplay->loadedLevelCount++];
     *level = {};
     CreateLevel(arena_levels, level, &tilesetBuffer[(int)TILESETS::Dungeon], path);
-}
+  }
     LoadProgress(gameplay);
     gameplay->initialized = true;
   }
   
   void Initialize(GameData* data, SDL_Window* window, SDL_Renderer* renderer){
-        const AVCodec* encoder = avcodec_find_encoder(AV_CODEC_ID_H264);
-    const AVCodec* decoder = avcodec_find_decoder(AV_CODEC_ID_H264);
-    std::cout << "avcodec " << avcodec_version() << "\n";
-    std::cout << "H264 decoder: " << (decoder ? decoder->long_name : "not found") << "\n";
-    std::cout << "H264 encoder: " << (encoder ? encoder->long_name : "not found (build has no libx264)") << "\n";
+  
   SDL_Surface* icon = IMG_Load("assets/sprites/Game_Logo.png");
   if (icon) {
     SDL_SetWindowIcon(window, icon);
@@ -191,6 +204,9 @@ extern "C" {
     input->queuedMoveInput = {0, 0};
     resetCells(GetCurrentLevel(gameplay));
     CreateEntities(&gameplay->levels[gameplay->currentLevelIndex], arena_entities);
+    gameplay->lavaCreatureIntoLava = false;
+    gameplay->lavaCreatureIntoLavaSoundTimer = 0;
+    gameplay->lavaCreatureIntoLavaNextSound = 0;
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
@@ -216,7 +232,10 @@ extern "C" {
       data->transition.fade_time_duration = 1;
       break;          
       case SCENE_TYPES::MAINMENU:
-      
+      g_intro_ended = false;
+        if (g_audioSystem->song_id != SONG_ID::THEME) {
+          PlaySong(SONG_ID::THEME);
+        }
       break;
       case SCENE_TYPES::GAME:{
         data->transition.fade_time_duration = 0.5f;
@@ -224,6 +243,7 @@ extern "C" {
         assert(gameplay->initialized);
         if(!g_keep_level){
           StartLevel(gameplay, data->arena_commands, data->arena_entities, &data->input);
+          playBackgroundSong();
         }
         g_keep_level = false;
       break;
@@ -246,7 +266,7 @@ extern "C" {
     if(event.type != SDL_EVENT_KEY_DOWN){
       return true;
     }
-    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT){
+    if(event.key.key == SDLK_ESCAPE && data->scene_current != SCENE_TYPES::GAME && data->scene_current != SCENE_TYPES::LEVELSELECT && !VideoIsPlaying()){
       return false;
     }
     
@@ -271,22 +291,36 @@ extern "C" {
   }
   
   static void LayoutPauseButtons(){
+    for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
+      if(g_pause_buttons[i].type == ButtonType::MAP){
+        g_pause_buttons[i].is_active = completed_tutorial;
+      }
+    }
+
+    const int visible = GetActiveButtonCount(g_pause_buttons, PAUSE_BUTTON_COUNT);
     const float spacing = g_pause_buttons[0].rect.h + 20.0f;
+    int slot = 0;
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
-      b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
-      b->rect.y = g_pause_h / 2.0f + (i - (PAUSE_BUTTON_COUNT - 1) / 2.0f) * spacing - b->rect.h / 2.0f;
+      if(!b->is_active) continue;
+        b->rect.x = g_pause_w / 2.0f - b->rect.w / 2.0f;
+        b->rect.y = g_pause_h / 2.0f + (slot - (visible - 1) / 2.0f) * spacing - b->rect.h / 2.0f;
+        slot++;
     }
   }
   
   static void PressPauseButton(Button* button, GameData* data){
+    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
     switch(button->type){
       case ButtonType::RESUME:
       data->scenes.gameplay.paused = false;
+        muffleSong(data->scenes.gameplay.paused);
       break;
       case ButtonType::MAIN_MENU:
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
+        muffleSong(data->scenes.gameplay.paused);
+        PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::MAP:
       data->scenes.gameplay.paused = false;
@@ -315,12 +349,20 @@ extern "C" {
       }
     }
     if(KeyPressed(input, SDL_SCANCODE_UP)){
-      index = (index - 1 + PAUSE_BUTTON_COUNT) % PAUSE_BUTTON_COUNT;
+      do{ index = (index - 1 + PAUSE_BUTTON_COUNT) % PAUSE_BUTTON_COUNT; }
+      while(!g_pause_buttons[index].is_active);
     }
     if(KeyPressed(input, SDL_SCANCODE_DOWN)){
-      index = (index + 1) % PAUSE_BUTTON_COUNT;
+      do{ index = (index + 1) % PAUSE_BUTTON_COUNT; }
+      while(!g_pause_buttons[index].is_active);
     }
-    
+
+    // Checks is the button has already been selected or not. And if not, then play SELECTED sound effect
+    if (index != data->scenes.gameplay.previous_pause_button_index) {
+      PlaySFX(SFX_ID::UI_BUTTON_SELECT);
+      data->scenes.gameplay.previous_pause_button_index = index;
+    }
+
     Button* selected = &g_pause_buttons[index];
     bool clicked = MousePressed(input, MouseButtons::LEFT) && IsHoveredOver(selected, input->mouse_x, input->mouse_y);
     if(KeyPressed(input, SDL_SCANCODE_RETURN) || clicked){
@@ -343,6 +385,7 @@ extern "C" {
     
     for(int i = 0; i < PAUSE_BUTTON_COUNT; i++){
       Button* b = &g_pause_buttons[i];
+      if(!b->is_active) continue;
       if(b->is_dynamic){
         RenderButton_Dynamic(b, i == index, renderer);
       }
@@ -377,6 +420,7 @@ extern "C" {
         }
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
+        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
         PlaySFX(SFX_ID::JUMP);
         bool shapeChanged = false;
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, entity);
@@ -388,6 +432,7 @@ extern "C" {
         return QueueActionResult::Move;
       }
       else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
+        PlaySFX(SFX_ID::SLIME_SHUFFLE,0.9,randomPitch());
         return QueueActionResult::Move;
       }
       return QueueActionResult::MoveFailed;
@@ -489,7 +534,8 @@ extern "C" {
   // TODO clean up unused functions.
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    
+    UpdateAudio(g_audioSystem);
+    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
     if(KeyPressed(input, SDL_SCANCODE_R)){
       LevelData* lvl = GetCurrentLevel(gameplay);
       CommandBuffer* buffer = gameplay->commandBuffer;
@@ -546,6 +592,10 @@ extern "C" {
       }
     }
 
+    if (KeyPressed(input, SDL_SCANCODE_M)) {
+      g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
+    }
+
     bool hasMoveInputToQueue;
     Position moveInputToQueue = GetMoveInputPressed(input, hasMoveInputToQueue);
     bool hasMoveInputQueued = input->queuedMoveInput.x != 0 || input->queuedMoveInput.y != 0;
@@ -578,6 +628,7 @@ extern "C" {
       if(goals_reached == level->goalCount && !are_entities_acting
         && gameplay->pending_level < 0
         && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
+        PlaySFX(SFX_ID::GOAL);
         gameplay->pending_level = gameplay->currentLevelIndex + 1;
       return;
 }     
@@ -654,6 +705,7 @@ extern "C" {
         Queue(commandBuffer, command);
       }
 
+      // TODO: Readd sounds
       if (stepLength > 0){
         Flush(commandBuffer, level);
       }
@@ -703,6 +755,7 @@ extern "C" {
       return;
     }
 
+    // TODO: Reimplement movefailed with SFX_ID::SOLID_BLOCK
     Action& currentAction = gameplay->currentAction;
     currentAction.StoreActionBuffer(actions);
 
@@ -728,6 +781,14 @@ extern "C" {
       }
     }
     input->currentMoveInput = moveInput;
+
+    // TODO: Put this everywhere where it may need to be.
+    /*gameplay->lavaCreatureIntoLava =
+        HasTile(3, level)
+        || HasTile(31, level)
+        || HasTile(32, level)
+        || HasTile(33, level)
+        || HasTile(34, level);*/
   }  
   
   void Update(GameData* data,float dt){
@@ -768,7 +829,24 @@ extern "C" {
       ChangeScene(data, SCENE_TYPES::TITLESCREEN);
       return;
     }
-    
+    if (KeyPressed(&data->input, SDL_SCANCODE_N)) {
+      enableAllSoundEffects();
+    }
+    // This whole code block under me seems to be broke. Need to check up on it later when I have the time
+    if (gameplay->lavaCreatureIntoLava) {
+      gameplay->lavaCreatureIntoLavaSoundTimer += dt;
+      if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+      if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
+        PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
+        printf("Alien shows it's content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
+        gameplay->lavaCreatureIntoLavaSoundTimer = 0;
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+    } else {
+    }
+
     if(transition->state != Transition::Inactive){
       transition->fade_time_elapsed += dt;
       if(transition->fade_time_elapsed >= transition->fade_time_duration){
@@ -798,12 +876,28 @@ extern "C" {
       if(AnyKeyPressed(&data->input)){
         if(transition->state == Transition::FadeTo || transition->state == Transition::Inactive){
           ChangeScene(data, SCENE_TYPES::GAME);
-        }
+        } 
       }
       break;
       case SCENE_TYPES::MAINMENU:
-      UpdateMenu(data);
-      break;
+  if(VideoIsPlaying()){
+    VideoUpdate(dt);
+    if(KeyPressed(&data->input, SDL_SCANCODE_SPACE)) VideoStop();
+    if(!VideoIsPlaying()){
+      seen_intro = true;
+      SaveProgress(gameplay);
+      g_intro_ended = true;
+      gameplay->currentLevelIndex = GetTutorialStartLevel(gameplay);
+      gameplay->paused = false;
+      g_keep_level = false;
+      ChangeScene(data, SCENE_TYPES::GAME);
+    }
+  }
+  else{
+    UpdateMenu(data);
+    Paused = false;
+  }
+  break;
       case SCENE_TYPES::GAME:
         if(gameplay->pending_level >= 0 && !transition->level_warp){
           transition->level_warp = true;
@@ -813,6 +907,7 @@ extern "C" {
   }
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE) && !transition->level_warp){
         gameplay->paused = !gameplay->paused;
+        muffleSong(gameplay->paused);
         gameplay->pause_index = 0;
       }
       if(gameplay->paused){ UpdatePauseMenu(data); }
@@ -828,6 +923,7 @@ extern "C" {
           SCENE_TYPES back = data->scene_previous;
           g_keep_level = (back == SCENE_TYPES::GAME);
           ChangeScene(data, back);
+          muffleSong(data->scenes.gameplay.paused);
         }
         else if(picked >= 0){
           gameplay->currentLevelIndex = picked;
@@ -876,7 +972,7 @@ extern "C" {
   }
 
 static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
-  static const char* text = "ESC: Pause   Z: Undo   R: Reset   SPACE: Speed Up";
+  static const char* text = "ESC: Pause   Z: Undo   R: Reset";
   FontAtlas* font = &data->font_Game;
 
   float text_w = 0;
@@ -900,7 +996,12 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
       RenderSprite_World(data->scenes.titlescreen.background, renderer, &data->camera, 0, 0);
       break;
       case SCENE_TYPES::MAINMENU:{
-      DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
+        if(VideoIsPlaying()) VideoDraw(renderer);
+        else if(g_intro_ended){
+          SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+          SDL_RenderClear(renderer);
+        }
+        else DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
       break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;

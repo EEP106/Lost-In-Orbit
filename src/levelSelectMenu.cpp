@@ -23,6 +23,9 @@ static const char* GROUP_NAMES[GROUP_COUNT] = {"Normal", "Lava", "Ice", "Lava + 
 static View mapView = View::Planets;
 static int selectedPlanet = 0;
 static int selectedLevel = 0;
+static int previousSelectedPlanet = 0;
+static int previousSelectedLevel = 0;
+static bool somethingPressed = false;
 static SDL_FRect levelTextRect[MAX_LEVELS];
 static SDL_FRect planetRect[GROUP_COUNT];
 
@@ -63,7 +66,12 @@ void ResetLevelSelect(){
   std::fill(std::begin(levelTextRect), std::end(levelTextRect), SDL_FRect{});
   std::fill(std::begin(planetRect), std::end(planetRect), SDL_FRect{});
 }
-
+static void IsSomethingPressed() {
+  if (somethingPressed) {
+    PlaySFX(SFX_ID::UI_BUTTON_PRESSED);
+    somethingPressed = false;
+  }
+}
 int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bool* completed){
   if(mapView == View::Planets){
      if(KeyPressed(input, SDL_SCANCODE_ESCAPE)) return LEVELSELECT_BACK;
@@ -71,12 +79,27 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bo
     if(KeyPressed(input, SDL_SCANCODE_LEFT))  selectedPlanet = (selectedPlanet - 1 + GROUP_COUNT) % GROUP_COUNT;
     if(KeyPressed(input, SDL_SCANCODE_RIGHT)) selectedPlanet = (selectedPlanet + 1) % GROUP_COUNT;
 
+    if(KeyPressed(input, SDL_SCANCODE_M))g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
+
     for(int i = 0; i < GROUP_COUNT; i++){
       if(!Inside(planetRect[i], input->mouse_x, input->mouse_y)) continue;
       if(input->mouse_magnitude > 0.1f) selectedPlanet = i;
-      if(MousePressed(input, MouseButtons::LEFT)){ OpenGroup(i); return -1; }
+      if(MousePressed(input, MouseButtons::LEFT)) {
+        OpenGroup(i);
+        somethingPressed = true;
+        IsSomethingPressed();
+        return -1;
+      }
     }
-    if(KeyPressed(input, SDL_SCANCODE_RETURN)) OpenGroup(selectedPlanet);
+    if(KeyPressed(input, SDL_SCANCODE_RETURN)) {
+      OpenGroup(selectedPlanet);
+      somethingPressed = true;
+    }
+    if (previousSelectedPlanet != selectedPlanet) {
+      PlaySFX(SFX_ID::UI_BUTTON_SELECT);
+      previousSelectedPlanet = selectedPlanet;
+    }
+    IsSomethingPressed();
     return -1;
   }
 
@@ -106,9 +129,23 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bo
   for(int i = 0; i < n; i++){
     if(!Inside(levelTextRect[i], input->mouse_x, input->mouse_y)) continue;
     if(input->mouse_magnitude > 0.1f && IsUnlocked(levels, completed, idx[i])) selectedLevel = i;
-    if(MousePressed(input, MouseButtons::LEFT) && IsUnlocked(levels, completed, idx[i])) return idx[i];
+    if(MousePressed(input, MouseButtons::LEFT) && IsUnlocked(levels, completed, idx[i])) {
+      somethingPressed = true;
+      IsSomethingPressed();
+      return idx[i];
+    }
   }
-  if(KeyPressed(input, SDL_SCANCODE_RETURN) && IsUnlocked(levels, completed, idx[selectedLevel])) return idx[selectedLevel];
+  if(KeyPressed(input, SDL_SCANCODE_RETURN) && IsUnlocked(levels, completed, idx[selectedLevel])) {
+    somethingPressed = true;
+    IsSomethingPressed();
+    return idx[selectedLevel];
+  }
+
+  if (previousSelectedLevel != selectedLevel) {
+    PlaySFX(SFX_ID::UI_BUTTON_SELECT);
+    previousSelectedLevel = selectedLevel;
+  }
+
   return -1;
 }
 
@@ -203,7 +240,7 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
 
     char label[16];
     snprintf(label, sizeof(label), "%d", i + 1);
-    RenderText(font, label, renderer, nullptr, cx, cy - glyph_h * textScale / 2.0f, Alignment::Centered, textScale);
+    RenderText(font, label, renderer, nullptr, cx, cy - (glyph_h - 10) * textScale / 2.0f, Alignment::Centered, textScale); // int is height ofset
 
     levelTextRect[i] = {cx - levelPLanetSize / 2.0f, cy - levelPLanetSize / 2.0f, levelPLanetSize, levelPLanetSize};
 
@@ -220,7 +257,7 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
       float my = cy - levelPLanetSize * 0.4f;
       RenderSprite_World(lockedMark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
     }
-    
+
   }
 }
 

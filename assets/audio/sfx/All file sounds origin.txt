@@ -1,0 +1,56 @@
+
+Fallback 		: https://pixabay.com/sound-effects/film-special-effects-windows-error-sound-effect-35894/
+footStepSound_1 	: https://pixabay.com/sound-effects/film-special-effects-st1-footstep-sfx-323053/
+footStepSound_2 	: https://pixabay.com/sound-effects/film-special-effects-st2-footstep-sfx-323055/
+footStepSound_3 	: https://pixabay.com/sound-effects/film-special-effects-st3-footstep-sfx-323056/
+Jump sound 		: https://pixabay.com/sound-effects/film-special-effects-jump-sound-531048/
+SplashSound		: https://pixabay.com/sound-effects/big-rock-splash-5-467472/
+sizzle 			: https://pixabay.com/sound-effects/film-special-effects-8-bit-sizzle-102668/
+sizzle_2		: https://pixabay.com/sound-effects/film-special-effects-lava-death-103785/ (Cut out 1.4 seconds at start)
+
+slimeConnect 		: https://pixabay.com/sound-effects/nature-slime-water-7-381258/
+
+slimeConnect_2 		: https://pixabay.com/sound-effects/film-special-effects-slime-squish-5-218569/
+slimeDisconnect_2 	: https://pixabay.com/sound-effects/film-special-effects-goopy-slime-2-219775/
+
+slimeDisconnect_3 	: https://pixabay.com/sound-effects/film-special-effects-slime-splatter-5-220265/
+
+clickStart 		: https://pixabay.com/sound-effects/film-special-effects-game-start-6104/
+Goal 			: https://pixabay.com/sound-effects/film-special-effects-scifi-anime-whoosh-24-201456/
+floating 		: https://pixabay.com/sound-effects/film-special-effects-slimejump-6913/
+
+Shuffle_2 		: https://pixabay.com/sound-effects/film-special-effects-text-notification-96707/
+Shuffle_Slime_1 	: https://pixabay.com/sound-effects/film-special-effects-goopy-slime-9-219786/
+
+Push 			: https://pixabay.com/sound-effects/film-special-effects-push-100769/
+Falling			: https://pixabay.com/sound-effects/film-special-effects-falling-bubbles-76786/ (Massively cut down and speed up)
+Lava_and_Bubbles 	: https://pixabay.com/sound-effects/nature-lava-steam-with-bubbles-312339/
+buttonUI 		: https://pixabay.com/sound-effects/film-special-effects-button-press-382713/
+slimeWobble 		: https://pixabay.com/sound-effects/film-special-effects-placemat-wobble-46726/
+
+Ice_Slides		: https://pixabay.com/sound-effects/film-special-effects-paper-slide-89980/
+
+(Sound effects that was combined into 1)
+
+(LavaCreatureInLava)
+alien_ah (All versions) : https://pixabay.com/sound-effects/film-special-effects-ahh-relax-sfx-mrstokes302-447426/
+alien_sizzle 		: https://pixabay.com/sound-effects/household-frying-steak-74556/
+alien_bubbles 		: https://pixabay.com/sound-effects/nature-water-bubbles-257594/
+alien_impact_lava 	: https://pixabay.com/sound-effects/film-special-effects-slime-impact-352473/
+
+(Wobble_1)
+Saw hit 		: https://pixabay.com/sound-effects/musical-musical-saw-hit-81382/
+Wobble board		: https://pixabay.com/sound-effects/film-special-effects-wobble-board-101198/
+
+(SlimeMelting_2)
+sizzle_2	: 	https://pixabay.com/sound-effects/film-special-effects-lava-death-103785/ (Cut out 1.4 seconds at start)
+frying steak	:	https://pixabay.com/sound-effects/household-frying-steak-74556/
+water bubbles	:	https://pixabay.com/sound-effects/nature-water-bubbles-257594/
+Falling		:       https://pixabay.com/sound-effects/film-special-effects-falling-bubbles-76786/ (Massively cut down and speed up)
+
+
+
+
+
+
+

@@ -833,7 +833,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -847,7 +847,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -861,7 +861,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -875,7 +875,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -959,7 +959,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -973,7 +973,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -987,7 +987,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -1001,7 +1001,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -1085,7 +1085,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -1099,7 +1099,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -1113,7 +1113,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",
@@ -1127,7 +1127,7 @@
                 {
                  "name":"solid",
                  "type":"bool",
-                 "value":false
+                 "value":true
                 }, 
                 {
                  "name":"walkable",

@@ -1,0 +1,12 @@
+Slide_1 : https://pixabay.com/sound-effects/film-special-effects-ice-skating-in-annen-54930/
+Slide_2 : https://pixabay.com/sound-effects/film-special-effects-slide-43071/
+Slide_3 : https://pixabay.com/sound-effects/film-special-effects-sliding-on-a-frozen-asphalt-road-30123/
+Slide_4 : https://pixabay.com/sound-effects/film-special-effects-paper-slide-short-478835/
+Slide_5 : https://pixabay.com/sound-effects/film-special-effects-paper-slide-89980/
+Slide_6 : https://pixabay.com/sound-effects/household-sliding-the-door-sound-419970/
+
+TODO:
+1 :	Byt ut walk ljudet för "floating" ljud effect			// Done. Might check for a different sound effect depending on isWalk()
+2 :	Hitta en bättre ljud effect för när en slime smälter		//
+3 :	Sänk ljud effect på när man pushar en lavaCreature in i Lava	// Done. 
+4 :	Hitta bättre alternantiv för ui Click ljud.			// 

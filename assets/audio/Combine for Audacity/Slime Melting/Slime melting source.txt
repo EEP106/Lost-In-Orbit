@@ -1,0 +1,4 @@
+sizzle_2	: 	https://pixabay.com/sound-effects/film-special-effects-lava-death-103785/ (Cut out 1.4 seconds at start)
+frying steak	:	https://pixabay.com/sound-effects/household-frying-steak-74556/
+water bubbles	:	https://pixabay.com/sound-effects/nature-water-bubbles-257594/
+Falling		:       https://pixabay.com/sound-effects/film-special-effects-falling-bubbles-76786/ (Massively cut down and speed up)

@@ -14,6 +14,7 @@
 
 static float g_screen_w = SCREEN_WIDTH;
 static float g_screen_h = SCREEN_HEIGHT;
+static bool Muted = false;
 
 void MainMenu::SetScreenSize(float w, float h){
   g_screen_w = w;
@@ -46,6 +47,7 @@ void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, M
   mainmenu->background_front = GetSprite(SPRITE_ID::Menu_Front, spriteBuffer);
 
   mainmenu->activeButtonIndex = 0;
+  mainmenu->previousButtonIndex = 0;
   mainmenu->initialized = true;
 }
 
@@ -69,6 +71,7 @@ void UpdateMenu(GameData* data){
   }
 
   int* buttonIndex = &mainmenu->activeButtonIndex;
+  int* previousButtonIndex = &mainmenu->activeButtonIndex;
 
   bool anyHoveredOver = false;
   bool mouseMoving = input->mouse_magnitude > 0.1;
@@ -106,6 +109,15 @@ void UpdateMenu(GameData* data){
         return;
       }
     } 
+  }
+  // Checks if the active button has changed. And if it does, then play the SELECT sound.
+  if (mainmenu->activeButtonIndex != mainmenu->previousButtonIndex) {
+    PlaySFX(SFX_ID::UI_BUTTON_SELECT, 0.5);
+    mainmenu->previousButtonIndex = mainmenu->activeButtonIndex;
+  }
+
+  if (KeyPressed(input, SDL_SCANCODE_M)) {
+    g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
   }
 }
 

@@ -3,6 +3,7 @@
 #include <vector>
 #include "levels.h"
 #include "arena.h"
+#include "audioSystem.h"
 #include "command.h"
 #include "Parsers/json.hpp"
 #include "common.h"
@@ -254,6 +255,7 @@ bool IsLava(int x, int y, LevelData* level) {
 void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* command_buffer) {
   if (!IsLava(entity->x, entity->y, level)) return;
   uint16_t oldTile = GetCellID(level, entity->x, entity->y);
+  printf("Lava Creature Over Lava\n");
   TileChangeCommand tile(entity->x, entity->y, oldTile, 31); // int is ID of the tile
   Push(command_buffer, tile, level);
 }
@@ -266,6 +268,8 @@ void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
 
       if (entity->id == ENTITY_ID::LAVACREATURE || entity->id == ENTITY_ID::SLIME) {
       if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
+        if (entity->id == ENTITY_ID::SLIME) PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
+        if (entity->id == ENTITY_ID::LAVACREATURE) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
         SetActionCommand dissolve(entity, Actions::FALLING);
         command_buffer->timestamp--;
         Push(command_buffer, dissolve, level);
@@ -273,6 +277,17 @@ void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
       }
     }
   }
+}
+bool HasTile(uint16_t tileID, LevelData* level) {
+  int cellCount = level->w * level->h;
+
+  for (int i = 0; i < cellCount; i++) {
+    if (level->cells[i] == tileID)
+    {
+      return true;
+    }
+  }
+  return false;
 }
 
 uint16_t GetCellID(LevelData* level, int x, int y){
