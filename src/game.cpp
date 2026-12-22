@@ -638,17 +638,8 @@ extern "C" {
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if(!entity->active) continue;
-      switch(entity->action){
-        case Actions::NONE:
-        continue;
-        case Actions::MOVING:
-        entity->progress_01 += move_speed * dt;
-        break;
-        case Actions::MELTING:
-        case Actions::FALLING:
-          entity->progress_01 += dt * (speed_factor * 2);
-          break;
-        }
+      if(entity->action == Actions::NONE) continue;
+      entity->progress_01 += move_speed * dt;
     }
 
     bool entityHasNoLongerActing = false;
