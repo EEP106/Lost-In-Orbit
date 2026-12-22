@@ -449,8 +449,8 @@ extern "C" {
         if(!busy){
           if(!nothing_to_reset){
             ResetLevelCommand reset(buffer->index);
-            Push(buffer, reset, GetCurrentLevel(gameplay));
             buffer->timestamp++;
+            Push(buffer, reset, GetCurrentLevel(gameplay));
           }
   }
       return;

@@ -19,6 +19,8 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       entity->y_next += mv.yDir;
       if(fromRedo == FromRedo::Yes){
         entity->progress_01 = 1;
+        entity->x = entity->x_next;
+        entity->y = entity->y_next;
       }
       entity->action = Actions::MOVING;
       if(fromRedo == FromRedo::No){
@@ -93,6 +95,11 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       if(fromRedo == FromRedo::Yes){
         a->progress_01 = 1;
         b->progress_01 = 1;
+
+        a->x = a->x_next;
+        a->y = a->y_next;
+        b->x = b->x_next;
+        b->y = b->y_next;
       }
       a->action = Actions::MOVING;
       b->action = Actions::MOVING;

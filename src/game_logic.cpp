@@ -114,7 +114,6 @@ void SetTileID(int id, int x, int y, SimLevelData& level){
   level.tileIDBuffer[position] = id;
 }
 
-// TODO: Undoing resets crashes the game
 // TODO: Game crashes when moving without a player present.
 // TODO: Dont let the player move into lava
 
