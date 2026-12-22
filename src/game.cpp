@@ -644,6 +644,8 @@ extern "C" {
 
     bool entityHasNoLongerActing = false;
     bool playerFell = false;
+    bool lavaCreatureMelted = false;
+    bool slimeMelted = false;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if (!entity->active) continue;
@@ -658,9 +660,19 @@ extern "C" {
           case Actions::MOVING:
             break;
           case Actions::MELTING:{
-            if (entity->id == ENTITY_ID::LAVACREATURE){
+            switch (entity->id) {
+            case ENTITY_ID::SLIME:
+              slimeMelted = true;
+              break;
+            case ENTITY_ID::LAVACREATURE:
+              lavaCreatureMelted = true;
               LavaCreatureFinishMelting(entity, level, commandBuffer);
-            }}
+              break;
+            case ENTITY_ID::TEST_ENTITY:
+            case ENTITY_ID::PLAYER:
+              break;
+            }
+          }
           case Actions::FALLING:{  
             RemoveCommand remove(i, entity->x, entity->y, entity->behaviour, entity->id);
             Push(commandBuffer, remove, level);
@@ -670,6 +682,9 @@ extern "C" {
         entityHasNoLongerActing = true;        
       }
     }
+
+    if (slimeMelted)        PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
+    if (lavaCreatureMelted) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
 
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];

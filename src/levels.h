@@ -37,7 +37,6 @@ bool IsWalkable(int x, int y, LevelData* level);
 bool IsSolid(int x, int y, LevelData* level);
 bool IsSlippery(int x, int y, LevelData* level);
 bool IsLava(int x, int y, LevelData* level);
-void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_Buffer);
 void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* command_buffer);
 void CreateLevel(Arena* arena, LevelData* level, Tileset* tileset, const char* level_name);
 void resetCells(LevelData* level);
