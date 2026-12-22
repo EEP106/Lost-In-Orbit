@@ -436,6 +436,28 @@ extern "C" {
   }
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
+    LevelData *level = GetCurrentLevel(gameplay);
+
+    bool anyLavaCreatureInLava =
+        HasTile(3, level)
+        || HasTile(31, level)
+        || HasTile(32, level)
+        || HasTile(33, level)
+        || HasTile(34, level);
+    // This whole code block under me seems to be broke. Need to check up on it later when I have the time
+    if (anyLavaCreatureInLava) {
+      gameplay->lavaCreatureIntoLavaSoundTimer += dt;
+      if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+      if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
+        PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
+        printf("Alien shows it's content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
+        gameplay->lavaCreatureIntoLavaSoundTimer = 0;
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+    }
+
     UpdateAudio(g_audioSystem);
     completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
     if(KeyPressed(input, SDL_SCANCODE_R)){
@@ -469,7 +491,6 @@ extern "C" {
     float move_speed = MOVE_SPEED * speed_factor;
     
     bool are_entities_acting = false;
-    LevelData *level = GetCurrentLevel(gameplay);
     CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
     for (int i = 0; i < level->entityCount; i++){
@@ -682,14 +703,6 @@ extern "C" {
       }
     }
     input->currentMoveInput = moveInput;
-
-    // TODO: Put this everywhere where it may need to be.
-    /*gameplay->lavaCreatureIntoLava =
-        HasTile(3, level)
-        || HasTile(31, level)
-        || HasTile(32, level)
-        || HasTile(33, level)
-        || HasTile(34, level);*/
   }  
   
   void Update(GameData* data,float dt){
@@ -732,20 +745,6 @@ extern "C" {
     }
     if (KeyPressed(&data->input, SDL_SCANCODE_N)) {
       enableAllSoundEffects();
-    }
-    // This whole code block under me seems to be broke. Need to check up on it later when I have the time
-    if (gameplay->lavaCreatureIntoLava) {
-      gameplay->lavaCreatureIntoLavaSoundTimer += dt;
-      if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
-        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
-      }
-      if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
-        PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
-        printf("Alien shows it's content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
-        gameplay->lavaCreatureIntoLavaSoundTimer = 0;
-        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
-      }
-    } else {
     }
 
     if(transition->state != Transition::Inactive){
