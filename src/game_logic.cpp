@@ -114,7 +114,6 @@ void SetTileID(int id, int x, int y, SimLevelData& level){
   level.tileIDBuffer[position] = id;
 }
 
-// TODO: Game crashes when moving without a player present.
 // TODO: Dont let the player move into lava
 
 void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLevelData& level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){

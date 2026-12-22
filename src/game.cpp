@@ -628,6 +628,13 @@ extern "C" {
     if(are_entities_acting){
       return;
     }
+
+    Entity* player = GetActiveEntity(gameplay);
+
+    if (player == nullptr){
+      Undo(commandBuffer, level);
+      return;
+    }
     
     Position moveInput = input->queuedMoveInput;
     bool hasMoveInput = moveInput.x != 0 || moveInput.y != 0;
@@ -639,14 +646,13 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    ActionBuffer actions = TakeInput(arena_scratch, level, commandBuffer, GetActiveEntity(gameplay), moveInput.x, moveInput.y);
+    ActionBuffer actions = TakeInput(arena_scratch, level, commandBuffer, player, moveInput.x, moveInput.y);
 
     if (actions.index == 0){
-      Entity* active = GetActiveEntity(gameplay);
       PlaySFX(SFX_ID::SOLID_BLOCK);
-      if(active->shake_cooldown <= 0){
-        active->shake_duration = SHAKE_DURATION;
-        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+      if(player->shake_cooldown <= 0){
+        player->shake_duration = SHAKE_DURATION;
+        player->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
       }
       return;
     }
