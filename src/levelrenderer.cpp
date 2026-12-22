@@ -142,15 +142,14 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     float scale = 1;
     float alpha = 1;
     switch (entity->action) {
-
       case Actions::NONE:
+      case Actions::MELTING:
         break;
       case Actions::MOVING:
         x_animated = std::lerp(entity->x, entity->x_next, entity->progress_01);
         y_animated = std::lerp(entity->y, entity->y_next, entity->progress_01);
         break;
       case Actions::FALLING:
-      case Actions::MELTING:
         scale = std::lerp(1.0, 0.8, entity->progress_01);
         alpha = std::lerp(1.0, 0.0, entity->progress_01);
         break;
@@ -162,15 +161,13 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     }
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
 
-    bool dissolving = entity->action == Actions::FALLING && IsLava(entity->x, entity->y, lvl);
-    if(dissolving && (entity->id == ENTITY_ID::SLIME || entity->id == ENTITY_ID::LAVACREATURE)){
+    bool melting = entity->action == Actions::MELTING;
+    if(melting && (entity->id == ENTITY_ID::SLIME || entity->id == ENTITY_ID::LAVACREATURE)){
       SPRITE_ID melt_id = entity->id == ENTITY_ID::SLIME ? SPRITE_ID::Slime_Melt : SPRITE_ID::Lava_Creature_Melting;
       Sprite* melt = GetSprite(melt_id, data->spriteBuffer);
       int count = GetSpriteCount(melt);
       int frame = std::min((int)(entity->progress_01 * count), count - 1);
       sprite = {frame, melt};
-      scale = 1.0f;   // no shrink/fade, the animation does the work
-      alpha = 1.0f;
     }
 
     float shake_x = 0;
