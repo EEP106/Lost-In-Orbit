@@ -19,6 +19,36 @@ struct SimulatedEntity{
   }
 };
 
+struct SimLevelData{
+  int width, height;
+  bool* walkableBuffer;
+  bool* slipperyBuffer;
+  bool* solidBuffer;
+  bool* lavaBuffer;
+  int* tileIDBuffer;
+
+  SimLevelData(LevelData* level, Memory::Arena* arena_scratch){
+    width = level->w;
+    height = level->h;
+    int size = width * height;
+    walkableBuffer = ALLOC_ARRAY(arena_scratch, bool, size)
+    slipperyBuffer = ALLOC_ARRAY(arena_scratch, bool, size)
+    solidBuffer = ALLOC_ARRAY(arena_scratch, bool, size)
+    lavaBuffer = ALLOC_ARRAY(arena_scratch, bool, size)
+    tileIDBuffer = ALLOC_ARRAY(arena_scratch, int, size);
+
+    for (int i = 0; i < size; i++){  
+      int x = i % width;
+      int y = i / width;
+      walkableBuffer[i] = IsWalkable(x, y, level);
+      slipperyBuffer[i] = IsSlippery(x, y, level);
+      solidBuffer[i] = IsSolid(x, y, level);
+      lavaBuffer[i] = IsLava(x, y, level);
+      tileIDBuffer[i] = level->cells[i];
+    }
+  }
+};
+
 template<typename ShouldRemove>
 void RemoveEntities(SimulatedEntity* simulatedEntities, int& simulatedEntitiesCount, ShouldRemove shouldRemove){
   int writeIndex = 0;
@@ -42,7 +72,48 @@ SimulatedEntity* GetEntity(SimulatedEntity* simulatedEntities, int simulatedEnti
   return nullptr;  
 }
 
-void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelData* level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){
+bool IsWithinLevelBounds(int x, int y, SimLevelData& level){
+  return x > 0 && x < level.width && y > 0 && y < level.height;
+}
+
+bool GetTilePropertyAtPosition(int x, int y, bool* tilePropertyBuffer, int levelWidth){
+  int position = x + y * levelWidth;
+  return tilePropertyBuffer[position];
+}
+int GetTilePropertyAtPosition(int x, int y, int* tilePropertyBuffer, int levelWidth){
+  int position = x + y * levelWidth;
+  return tilePropertyBuffer[position];
+}
+
+bool IsWalkable(int x, int y, SimLevelData& level){
+  if (!IsWithinLevelBounds(x, y, level)) return false;
+  return GetTilePropertyAtPosition(x, y, level.walkableBuffer, level.width);
+}
+bool IsSolid(int x, int y, SimLevelData& level){
+  if (!IsWithinLevelBounds(x, y, level)) return false;
+  return GetTilePropertyAtPosition(x, y, level.solidBuffer, level.width);
+}
+bool IsSlippery(int x, int y, SimLevelData& level){
+  if (!IsWithinLevelBounds(x, y, level)) return true;
+  return GetTilePropertyAtPosition(x, y, level.slipperyBuffer, level.width);
+}
+bool IsLava(int x, int y, SimLevelData& level){
+  if (!IsWithinLevelBounds(x, y, level)) return false;
+  return GetTilePropertyAtPosition(x, y, level.lavaBuffer, level.width);
+}
+int GetTileID(int x, int y, SimLevelData& level){
+  assert(IsWithinLevelBounds(x, y, level));
+  return GetTilePropertyAtPosition(x, y, level.tileIDBuffer, level.width);
+}
+
+void SetTileID(int id, int x, int y, SimLevelData& level){
+  int position = x + y * level.width;
+  level.tileIDBuffer[position] = id;
+}
+
+// TODO: Undoing resets does not work
+
+void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLevelData& level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){
   bool* isBlocked = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
   
   // Check for solid in front of entity
@@ -147,11 +218,17 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
     actions.Append(melt, 1);
 
     if (entity.id == ENTITY_ID::LAVACREATURE){
-      int tileOld = GetCellID(level, entity.x, entity.y);
+      int tileOld = GetTileID(entity.x, entity.y, level);
       const int tileNew = 31;
       TileChangeCommand fillTile(entity.x, entity.y, tileOld, tileNew);
-      // TODO: Account for this in the simulation
       actions.Append(fillTile, 1);
+      SetTileID(tileNew, entity.x, entity.y, level);
+
+      int position = entity.x + entity.y * level.width;
+      level.walkableBuffer[position] = true;
+      level.slipperyBuffer[position] = false;
+      level.solidBuffer[position] = false;
+      level.lavaBuffer[position] = false;
     }
   }
   RemoveEntities(simulatedEntities, simulatedEntitiesCount, [&isOverLava] (int i) {return isOverLava[i];});
@@ -266,10 +343,11 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, LevelD
   }
 }
 
-// TODO: Take sounds and make them into movements
+// TODO: Play sounds appropriate for the movement at each step.
 
 ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, Entity* playerEntity, int xDir, int yDir){
   ActionBuffer actions(arena_scratch);
+  SimLevelData simLevel(level, arena_scratch);
 
   const Behaviour PLAYER_BEHAVIOURS = (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE);
   if (playerEntity == nullptr || !HasBehaviour(playerEntity, PLAYER_BEHAVIOURS)){
@@ -300,7 +378,7 @@ ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBu
 
   // Player starts as the source of movement and everything else conditionally follows along in ProcessMovement
   player->isMoving = true;
-  ProcessMovement(arena_scratch, actions, level, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
+  ProcessMovement(arena_scratch, actions, simLevel, simulatedEntities, simulatedEntitiesCount, xDir, yDir);
   actions.Sort();
 
   return actions;
