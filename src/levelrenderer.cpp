@@ -101,7 +101,13 @@ for(int i = 0; i < level->goalCount; i++){
 }
 }
 
+// TODO: Since entities can be on top of each other this needs to be rewritten so it falls back to witch of the entities are falling/melting.
 bool IsEntityBelowOtherEntity(Entity* a, Entity* b){
+  // Use _next so it works when we move onto the other entities.
+  if (a->x_next == b->x_next && a->y_next == b->y_next){
+    // Assumes only one of the entities can fall.
+    return a->action == Actions::FALLING || a->action == Actions::MELTING;
+  }
   return a->y < b->y;
 }
 

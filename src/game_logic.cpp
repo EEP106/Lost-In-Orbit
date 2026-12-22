@@ -221,7 +221,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLev
       int tileOld = GetTileID(entity.x, entity.y, level);
       const int tileNew = 31;
       TileChangeCommand fillTile(entity.x, entity.y, tileOld, tileNew);
-      actions.Append(fillTile, 1);
+      actions.Append(fillTile, 2);
       SetTileID(tileNew, entity.x, entity.y, level);
 
       int position = entity.x + entity.y * level.width;
