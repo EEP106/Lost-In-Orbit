@@ -344,7 +344,10 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLev
 }
 
 // TODO: Play sounds appropriate for the movement at each step.
-// The player moving is SFX::SLIME_WALK
+// The player moving is SFX::SLIME_WALK. Look at soundSystem.cpp:PlaySlimeWalkSFX
+// - play at 0.9 volume when player over space.
+// Play SFX::PUSH when a lavacreature is pushed and SFX::HALF_PUSH if it is pushed into space.
+// - 0.7 volume, randomLowPitch()
 
 ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, Entity* playerEntity, int xDir, int yDir){
   ActionBuffer actions(arena_scratch);

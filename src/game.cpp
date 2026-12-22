@@ -24,8 +24,6 @@
 #include "tilesetLibrary.h"
 #include "rippleShaders.h"
 #include "warpShader.h"
-#include "movement.h"
-#include "slime.h"
 #include "levelSelectMenu.h"
 #include "videoPlayer.h"
 #include <cmath>
@@ -394,50 +392,6 @@ extern "C" {
       }
     }
   }
-  enum class QueueActionResult {Nothing, Move, MoveFailed};
-  
-  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input, bool isSliding){
-    Entity* entity = GetActiveEntity(gameplay);
-
-    if (entity == nullptr) return QueueActionResult::Nothing;
-    
-    if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
-      return QueueActionResult::Nothing;
-    }
-    
-    int xDir = input.x;
-    int yDir = input.y;
-    
-    Direction new_facing = DirectionFromXY(xDir, yDir);
-    if(new_facing != entity->facing_current){ 
-      RotateCommand rotate(entity, entity->facing_current, new_facing);
-      Queue(gameplay->commandBuffer, rotate);
-    }
-    
-    if(!IsActing(entity)){
-      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsLava(entity->x + xDir, entity->y + yDir, level)){
-        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
-        }
-      bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
-      if(moved){
-        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
-        bool shapeChanged = false;
-        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, entity);
-
-        // if (shapeChanged && isSliding){
-        //   CancleQueue(gameplay->commandBuffer, level);
-        //   return QueueActionResult::MoveFailed;
-        // }
-        return QueueActionResult::Move;
-      }
-      else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
-        PlaySFX(SFX_ID::SLIME_SHUFFLE,0.9,randomPitch());
-        return QueueActionResult::Move;
-      }
-      return QueueActionResult::MoveFailed;
-    }
-    return QueueActionResult::Nothing;
-  }
 
   Position GetMoveInputPressed(Input* input, bool& hasMoveInput){
     if(KeyPressed(input, SDL_SCANCODE_RIGHT) || KeyPressed(input, SDL_SCANCODE_D)){
@@ -480,57 +434,6 @@ extern "C" {
     hasMoveInput = false;
     return {0, 0};
   }
-
-  bool GetPlayerSlipping(Gameplay* gameplay, Memory::Arena* arena_scratch){
-    LevelData* level = GetCurrentLevel(gameplay);
-    Entity* player = GetActiveEntity(gameplay);
-    if (!IsSlippery(player->x, player->y, level)) return false;
-
-    Entity** connectedSlimes = nullptr;
-    int connectedCount = 0;
-    GetConnectedSlimesTo(player, level, arena_scratch, &connectedSlimes, connectedCount);
-
-    bool anyPartOnNotSlippery = false;
-    for (int i = 0; i < connectedCount; i++){
-      Entity* slime = connectedSlimes[i];
-      if (IsWalkable(slime->x, slime->y, level) && !IsSlippery(slime->x, slime->y, level)){
-        anyPartOnNotSlippery = true;
-        break;
-      }
-    }
-
-    return !anyPartOnNotSlippery;
-  }
-
-  void Move(Gameplay* gameplay, Memory::Arena* arena_scratch, Input* input, Position moveInput, bool isSliding){    
-    LevelData* level = GetCurrentLevel(gameplay);
-    CommandBuffer* commandBuffer = gameplay->commandBuffer;
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput, isSliding);
-    
-    switch (result) {
-      case QueueActionResult::Nothing:
-      break;
-    case QueueActionResult::Move:{
-      Flush(commandBuffer, level);
-      for(int i = 0; i < level->entityCount; i++){
-        if(level->entityBuffer[i].id == ENTITY_ID::SLIME){
-          level->entityBuffer[i].entity_anim_state = 0;  // interrupt the slime animation on any new move
-        }
-      }   
-      input->currentMoveInput = moveInput;
-      commandBuffer->timestamp++;
-      break;}
-      case QueueActionResult::MoveFailed:{
-      Entity* active = GetActiveEntity(gameplay);
-      if(active->shake_cooldown <= 0){
-        active->shake_duration = SHAKE_DURATION;
-        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
-      }
-      break;}
-    }
-  }
-
-  // TODO clean up unused functions.
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     UpdateAudio(g_audioSystem);
@@ -648,11 +551,6 @@ extern "C" {
       Entity* entity = &entityBuffer[i];
       if (!entity->active) continue;
       if(entity->progress_01 >= 1){
-        // TODO: Remove unused behaviour::IS_PUSHING
-        // if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
-        //   RemoveBehaviour(entity, Behaviour::IS_PUSHING);
-        // }
-
         switch (entity->action) {
           case Actions::NONE:
           case Actions::MOVING:
@@ -710,7 +608,6 @@ extern "C" {
         Queue(commandBuffer, command);
       }
 
-      // TODO: Readd sounds
       if (stepLength > 0){
         Flush(commandBuffer, level);
       }
