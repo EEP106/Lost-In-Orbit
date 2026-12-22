@@ -421,8 +421,6 @@ extern "C" {
       bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
       if(moved){
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
-        // TODO: Find out what sound effect is now used for moving
-        // PlaySFX(SFX_ID::JUMP);
         bool shapeChanged = false;
         MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir, entity);
 
@@ -748,6 +746,7 @@ extern "C" {
 
     if (actions.index == 0){
       Entity* active = GetActiveEntity(gameplay);
+      PlaySFX(SFX_ID::SOLID_BLOCK);
       if(active->shake_cooldown <= 0){
         active->shake_duration = SHAKE_DURATION;
         active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
@@ -755,7 +754,6 @@ extern "C" {
       return;
     }
 
-    // TODO: Reimplement movefailed with SFX_ID::SOLID_BLOCK
     Action& currentAction = gameplay->currentAction;
     currentAction.StoreActionBuffer(actions);
 

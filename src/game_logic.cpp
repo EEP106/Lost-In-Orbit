@@ -344,6 +344,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLev
 }
 
 // TODO: Play sounds appropriate for the movement at each step.
+// The player moving is SFX::SLIME_WALK
 
 ActionBuffer TakeInput(Memory::Arena* arena_scratch, LevelData* level, CommandBuffer* commandBuffer, Entity* playerEntity, int xDir, int yDir){
   ActionBuffer actions(arena_scratch);
