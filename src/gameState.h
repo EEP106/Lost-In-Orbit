@@ -40,6 +40,23 @@ struct Action{
     memcpy(actionBuffer->commands, buffer.commands, actionBuffer->index * sizeof(AnyCommand));
     memcpy(actionBuffer->commandSteps, buffer.commandSteps, actionBuffer->index * sizeof(int));
   }
+
+  void Step(CommandBuffer* commandBuffer, LevelData* level){    
+    int stepLength = 0;
+    AnyCommand *stepActions = actionBuffer->GetStep(currentStep, stepLength);
+
+    for (int i = 0; i < stepLength; i++) {
+      AnyCommand& command = stepActions[i];
+      command.command.timestamp = commandBuffer->timestamp;
+      Queue(commandBuffer, command);
+    }
+
+    if (stepLength > 0){
+      Flush(commandBuffer, level);
+    }
+
+    currentStep++;
+  }
 };
 
 struct Gameplay {

@@ -437,6 +437,7 @@ extern "C" {
 
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     LevelData *level = GetCurrentLevel(gameplay);
+    CommandBuffer* commandBuffer = gameplay->commandBuffer;
 
     bool anyLavaCreatureInLava =
         HasTile(3, level)
@@ -460,23 +461,7 @@ extern "C" {
 
     UpdateAudio(g_audioSystem);
     completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
-    if(KeyPressed(input, SDL_SCANCODE_R)){
-      LevelData* lvl = GetCurrentLevel(gameplay);
-      CommandBuffer* buffer = gameplay->commandBuffer;
-      bool nothing_to_reset = buffer->index == 0 || buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
-        bool busy = false;
-        for(int i = 0; i < lvl->entityCount; i++){
-        if(lvl->entityBuffer[i].active && IsActing(&lvl->entityBuffer[i])){ busy = true; break; }
-        }
-        if(!busy){
-          if(!nothing_to_reset){
-            ResetLevelCommand reset(buffer->index);
-            buffer->timestamp++;
-            Push(buffer, reset, GetCurrentLevel(gameplay));
-          }
-  }
-      return;
-    }
+
     float speed_factor;
     if (KeyPressed(input, SDL_SCANCODE_SPACE)){
       speed_up = !speed_up;
@@ -491,7 +476,6 @@ extern "C" {
     float move_speed = MOVE_SPEED * speed_factor;
     
     bool are_entities_acting = false;
-    CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
     for (int i = 0; i < level->entityCount; i++){
       if(entityBuffer[i].shake_duration > 0) entityBuffer[i].shake_duration -= dt;
@@ -505,16 +489,6 @@ extern "C" {
       }
     }
     
-    if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
-      ResetKeyHeldTime(input, SDL_SCANCODE_Z);
-      if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
-        Redo(commandBuffer, GetCurrentLevel(gameplay));
-      }
-      else{
-        Undo(commandBuffer, GetCurrentLevel(gameplay));
-      }
-    }
-
     if (KeyPressed(input, SDL_SCANCODE_M)) {
       g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
     }
@@ -617,22 +591,7 @@ extern "C" {
 
     // TODO: Some way handle undoing/resetting while we are acting out the simulated actions. 
     if (entityHasNoLongerActing){
-      Action &action = gameplay->currentAction;
-      action.currentStep++;
-
-      int stepLength = 0;
-      AnyCommand *stepActions = action.actionBuffer->GetStep(action.currentStep, stepLength);
-
-      for (int i = 0; i < stepLength; i++) {
-        AnyCommand& command = stepActions[i];
-        command.command.timestamp = commandBuffer->timestamp;
-        Queue(commandBuffer, command);
-      }
-
-      if (stepLength > 0){
-        Flush(commandBuffer, level);
-      }
-
+      gameplay->currentAction.Step(commandBuffer, level);
       return;
     }
 
@@ -647,6 +606,37 @@ extern "C" {
     }
             
     if(are_entities_acting){
+      return;
+    }
+
+    if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
+      ResetKeyHeldTime(input, SDL_SCANCODE_Z);
+      if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
+        Redo(commandBuffer, GetCurrentLevel(gameplay));
+        return;
+      }
+      else{
+        Undo(commandBuffer, GetCurrentLevel(gameplay));
+        return;
+      }
+    }
+
+    if(KeyPressed(input, SDL_SCANCODE_R)){
+      bool nothing_to_reset = commandBuffer->index == 0 ||
+                              commandBuffer->allCommands[commandBuffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+        bool busy = false;
+        for(int i = 0; i < level->entityCount; i++){
+          if(level->entityBuffer[i].active && IsActing(&level->entityBuffer[i])){
+            busy = true;
+            break;
+          }
+        }
+
+        if(!busy && !nothing_to_reset){
+          ResetLevelCommand reset(commandBuffer->index);
+          commandBuffer->timestamp++;
+          Push(commandBuffer, reset, GetCurrentLevel(gameplay));
+        }
       return;
     }
 
@@ -678,22 +668,9 @@ extern "C" {
       return;
     }
 
-    Action& currentAction = gameplay->currentAction;
-    currentAction.StoreActionBuffer(actions);
-
-    int stepLength = 0;
-    AnyCommand *stepActions = actions.GetStep(0, stepLength);
     commandBuffer->timestamp++;
-
-    for (int i = 0; i < stepLength; i++) {
-      AnyCommand& command = stepActions[i];
-      command.command.timestamp = commandBuffer->timestamp;
-      Queue(commandBuffer, command);
-    }
-
-    if (stepLength > 0){
-      Flush(commandBuffer, level);
-    }
+    gameplay->currentAction.StoreActionBuffer(actions);
+    gameplay->currentAction.Step(commandBuffer, level);
 
     // Interrupt movement animations
     for(int i = 0; i < level->entityCount; i++){
