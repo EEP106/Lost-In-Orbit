@@ -531,20 +531,25 @@ extern "C" {
 }     
     }
     
+    float progressPreTick = 0;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if(!entity->active) continue;
       if(entity->action == Actions::NONE) continue;
+      progressPreTick = progressPreTick > entity->progress_01 ? progressPreTick : entity->progress_01;
+
       entity->progress_01 += move_speed * dt;
     }
 
     bool entityHasNoLongerActing = false;
     bool playerFell = false;
-    bool lavaCreatureMelted = false;
-    bool slimeMelted = false;
+    float progresPostTick = 0;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if (!entity->active) continue;
+
+      progresPostTick = progresPostTick > entity->progress_01 ? progresPostTick : entity->progress_01;
+      
       if(entity->progress_01 >= 1){
         switch (entity->action) {
           case Actions::NONE:
@@ -553,10 +558,8 @@ extern "C" {
           case Actions::MELTING:{
             switch (entity->id) {
             case ENTITY_ID::SLIME:
-              slimeMelted = true;
               break;
             case ENTITY_ID::LAVACREATURE:
-              lavaCreatureMelted = true;
               LavaCreatureFinishMelting(entity, level, commandBuffer);
               break;
             case ENTITY_ID::TEST_ENTITY:
@@ -574,8 +577,73 @@ extern "C" {
       }
     }
 
-    if (slimeMelted)        PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
-    if (lavaCreatureMelted) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
+    if (progressPreTick <= 0 && progresPostTick > 0){      
+      bool creatureMoveIntoSpace = false;
+      bool creatureMove = false;
+      
+      for (int i = 0; i < level->entityCount; i++){
+        Entity& entity = level->entityBuffer[i];
+
+        bool isSliding = IsSlippery(entity.x_next, entity.y_next, level) && IsWalkable(entity.x_next, entity.y_next, level);        
+
+        switch (entity.id) {
+        case ENTITY_ID::LAVACREATURE:
+          switch (entity.action) {
+          case Actions::MOVING:
+            if (IsWalkable(entity.x_next, entity.y, level)){
+              creatureMove = true;              
+            }
+            else{
+              creatureMoveIntoSpace = true;
+            }
+            break;
+
+          case Actions::MELTING:
+            PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
+            break;
+
+          case Actions::NONE:
+          case Actions::FALLING:
+            break;
+          }
+        break;
+
+        case ENTITY_ID::SLIME:
+          switch (entity.action) {
+          case Actions::MELTING:
+            PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
+            break;
+          case Actions::NONE:
+          case Actions::MOVING:
+          case Actions::FALLING:
+            break;
+          }
+
+        case ENTITY_ID::PLAYER:
+          // Player move sound is handled when we first start moving so we can more easily play it only when we start moving. 
+        case ENTITY_ID::TEST_ENTITY:
+          break;
+        }
+      }
+
+      if (creatureMove){
+        PlaySFX(SFX_ID::PUSH, 0.7f, randomLowPitch());
+      }
+      else if (creatureMoveIntoSpace){
+        PlaySFX(SFX_ID::HALF_PUSH, 0.7f, randomLowPitch());
+      }
+    }
+
+    // Play the ice slide midway into moving onto ice.
+    if (progressPreTick < 0.5 && progresPostTick >= 0.5)
+      for (int i = 0; i < level->entityCount; i++){
+        Entity& entity = level->entityBuffer[i];
+        if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
+        if (!IsWalkable(entity.x_next, entity.y_next, level)) continue;
+
+        PlaySFX(SFX_ID::ICE_SLIDE_OFF, 1, randomPitch());
+        break;
+      }
 
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
@@ -660,8 +728,8 @@ extern "C" {
     ActionBuffer actions = TakeInput(arena_scratch, level, commandBuffer, player, moveInput.x, moveInput.y);
 
     if (actions.index == 0){
-      PlaySFX(SFX_ID::SOLID_BLOCK);
       if(player->shake_cooldown <= 0){
+        PlaySFX(SFX_ID::SOLID_BLOCK);
         player->shake_duration = SHAKE_DURATION;
         player->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
       }
@@ -679,6 +747,10 @@ extern "C" {
         level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
       }
     }
+
+    float playerFloating = IsWalkable(player->x, player->y, level) ? 1.0f : 0.9f;
+    PlaySFX(SFX_ID::SLIME_WALK, 1.0f, playerFloating ? randomFloatingPitch() : randomPitch());
+    
     input->currentMoveInput = moveInput;
   }  
   

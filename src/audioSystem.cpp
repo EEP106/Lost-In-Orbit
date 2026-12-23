@@ -46,7 +46,7 @@ static bool IsMuted = false;
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,              "assets/audio/sfx/fallback.wav"},
   {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},              // TODO: Maybe Need better sound effect
-  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},          // TODO: Need better sound effect
+  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},          // Unused
   {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},         // Unused
   {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},  // Unused
   {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
