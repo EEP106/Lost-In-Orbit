@@ -24,6 +24,12 @@ struct Action{
   ActionBuffer* actionBuffer;
   int currentStep = 0;
 
+  void Clear(){
+    actionBuffer = nullptr;
+    Reset(arena_action);
+    currentStep = 0;
+  }
+
   void StoreActionBuffer(ActionBuffer buffer){
     if (actionBuffer != nullptr){
       assert(currentStep >= actionBuffer->lastStep);

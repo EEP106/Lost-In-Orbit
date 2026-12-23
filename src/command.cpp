@@ -18,11 +18,14 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       entity->x_next += mv.xDir;
       entity->y_next += mv.yDir;
       if(fromRedo == FromRedo::Yes){
-        entity->progress_01 = 1;
+        entity->progress_01 = 0;
+        entity->action = Actions::NONE;
         entity->x = entity->x_next;
         entity->y = entity->y_next;
       }
-      entity->action = Actions::MOVING;
+      else{
+        entity->action = Actions::MOVING;
+      }
       if(fromRedo == FromRedo::No){
         PostMove(entity, level,commandBuffer);
       }
@@ -93,16 +96,20 @@ void Execute(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer, Fro
       b->x_next = swap.ax;
       b->y_next = swap.ay;
       if(fromRedo == FromRedo::Yes){
-        a->progress_01 = 1;
-        b->progress_01 = 1;
+        a->progress_01 = 0;
+        b->progress_01 = 0;
+        a->action = Actions::NONE;
+        b->action = Actions::NONE;
 
         a->x = a->x_next;
         a->y = a->y_next;
         b->x = b->x_next;
         b->y = b->y_next;
       }
-      a->action = Actions::MOVING;
-      b->action = Actions::MOVING;
+      else{
+        a->action = Actions::MOVING;
+        b->action = Actions::MOVING;
+      }
       break;
       }
       case CMD_TYPE::RESET_LEVEL:{
@@ -127,7 +134,7 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       entity->y = mv.yPos;
       entity->x_next = entity->x;
       entity->y_next = entity->y;
-      entity->progress_01 = 1;
+      entity->progress_01 = 0;
       }
        break;
     case CMD_TYPE::ROTATE:{
@@ -138,7 +145,7 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
         break;
       }
       entity->facing_current = rotate.from;
-      entity->progress_01 = 1;
+      entity->progress_01 = 0;
       break;
       }
     case CMD_TYPE::MODIFY_BEHAVIOUR: {
@@ -197,8 +204,8 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       a->y_next = swap.ay;
       b->x_next = swap.bx;
       b->y_next = swap.by;
-      a->progress_01 = 1;
-      b->progress_01 = 1;
+      a->progress_01 = 0;
+      b->progress_01 = 0;
       a->action = Actions::NONE;
       b->action = Actions::NONE;
       break;

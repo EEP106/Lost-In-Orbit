@@ -205,6 +205,7 @@ extern "C" {
     gameplay->lavaCreatureIntoLava = false;
     gameplay->lavaCreatureIntoLavaSoundTimer = 0;
     gameplay->lavaCreatureIntoLavaNextSound = 0;
+    gameplay->currentAction.Clear();
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
@@ -488,6 +489,66 @@ extern "C" {
         break;
       }
     }
+
+    if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
+      ResetKeyHeldTime(input, SDL_SCANCODE_Z);
+      if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
+        if (!are_entities_acting){
+          Redo(commandBuffer, GetCurrentLevel(gameplay));
+          return;
+        }
+      }
+      else{
+        if (are_entities_acting){
+          for (int i = 0; i < level->entityCount; i++){
+            Entity* entity = &entityBuffer[i];
+            if (!entity->active) continue;
+            entity->progress_01 = 0;
+            entity->action = Actions::NONE;
+            entity->x = entity->x_next;
+            entity->y = entity->y_next;
+          }
+          gameplay->currentAction.Clear();
+          Undo(commandBuffer, level);
+          commandBuffer->head = commandBuffer->index;
+          commandBuffer->queueHead = commandBuffer->index;
+          StopSFX(SFX_ID::ICE_SLIDE);
+        }
+        else{
+          Undo(commandBuffer, GetCurrentLevel(gameplay));
+        }
+        return;
+      }
+    }
+
+    if(KeyPressed(input, SDL_SCANCODE_R)){
+      bool nothing_to_reset = commandBuffer->index == 0 ||
+                              commandBuffer->allCommands[commandBuffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+
+      if (are_entities_acting){
+        for (int i = 0; i < level->entityCount; i++){
+          Entity* entity = &entityBuffer[i];
+          if (!entity->active) continue;
+          entity->progress_01 = 0;
+          entity->action = Actions::NONE;
+          entity->x = entity->x_next;
+          entity->y = entity->y_next;
+        }
+        gameplay->currentAction.Clear();
+        Undo(commandBuffer, level);
+        commandBuffer->head = commandBuffer->index;
+        commandBuffer->queueHead = commandBuffer->index;
+        StopSFX(SFX_ID::ICE_SLIDE);
+      }
+
+      if(!nothing_to_reset){
+        ResetLevelCommand reset(commandBuffer->index);
+        commandBuffer->timestamp++;
+        Push(commandBuffer, reset, GetCurrentLevel(gameplay));
+      }
+      return;
+    }
+
     
     if (KeyPressed(input, SDL_SCANCODE_M)) {
       g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
@@ -657,7 +718,6 @@ extern "C" {
       }
     }
 
-    // TODO: Some way handle undoing/resetting while we are acting out the simulated actions. 
     if (entityHasNoLongerActing){
       gameplay->currentAction.Step(commandBuffer, level);
       return;
@@ -674,37 +734,6 @@ extern "C" {
     }
             
     if(are_entities_acting){
-      return;
-    }
-
-    if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
-      ResetKeyHeldTime(input, SDL_SCANCODE_Z);
-      if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
-        Redo(commandBuffer, GetCurrentLevel(gameplay));
-        return;
-      }
-      else{
-        Undo(commandBuffer, GetCurrentLevel(gameplay));
-        return;
-      }
-    }
-
-    if(KeyPressed(input, SDL_SCANCODE_R)){
-      bool nothing_to_reset = commandBuffer->index == 0 ||
-                              commandBuffer->allCommands[commandBuffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
-        bool busy = false;
-        for(int i = 0; i < level->entityCount; i++){
-          if(level->entityBuffer[i].active && IsActing(&level->entityBuffer[i])){
-            busy = true;
-            break;
-          }
-        }
-
-        if(!busy && !nothing_to_reset){
-          ResetLevelCommand reset(commandBuffer->index);
-          commandBuffer->timestamp++;
-          Push(commandBuffer, reset, GetCurrentLevel(gameplay));
-        }
       return;
     }
 
