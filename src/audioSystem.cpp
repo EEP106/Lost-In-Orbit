@@ -167,6 +167,9 @@ void PlaySFXContinous(SFX_ID id, float volume, float pitch){
   if (!channel) {
       PlaySFX(id, volume, pitch);
   }
+  else{
+    FMOD_Channel_SetPaused(channel, false);
+  }
 }
 
 void StopSFX(SFX_ID id){
@@ -175,6 +178,24 @@ void StopSFX(SFX_ID id){
 
   if (channel) {
     FMOD_Channel_Stop(channel);
+  }
+}
+
+void PauseSFX(SFX_ID id){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (channel){
+    FMOD_Channel_SetPaused(channel, true);
+  }
+}
+
+void ResumeSFX(SFX_ID id){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (channel){
+    FMOD_Channel_SetPaused(channel, false);
   }
 }
 

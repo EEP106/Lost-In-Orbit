@@ -887,6 +887,15 @@ extern "C" {
         gameplay->paused = !gameplay->paused;
         muffleSong(gameplay->paused);
         gameplay->pause_index = 0;
+
+        Action& action = gameplay->currentAction;
+        if (gameplay->paused){
+          PauseSFX(SFX_ID::ICE_SLIDE);
+        }
+        else if (action.actionBuffer != nullptr &&
+                 action.actionBuffer->slidingDuringStep[action.currentStep]){
+          ResumeSFX(SFX_ID::ICE_SLIDE);
+        }
       }
       if(gameplay->paused){ UpdatePauseMenu(data); }
       else if(!transition->level_warp){ 

@@ -75,6 +75,8 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main);
 void PlaySFX(SFX_ID id, float volume = 1,float pitch = 1);
 void PlaySFXContinous(SFX_ID, float volume = 1, float pitch = 1);
 void StopSFX(SFX_ID id);
+void PauseSFX(SFX_ID id);
+void ResumeSFX(SFX_ID id);
 void PlaySong(SONG_ID id);
 void PlaySlimeWalkSFX(AudioSystem* audio, float volume);
 void playBackgroundSong();
