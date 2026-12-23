@@ -12,10 +12,12 @@ struct ActionBuffer{
   bool isSorted = false;
   int* commandSteps;
   AnyCommand* commands;
+  bool* slidingDuringStep;
 
   ActionBuffer(Memory::Arena* arena_scratch){
     commands = ALLOC_ARRAY(arena_scratch, AnyCommand, ACTION_BUFFER_CAPACITY);
     commandSteps = ALLOC_ARRAY(arena_scratch, int, ACTION_BUFFER_CAPACITY);
+    slidingDuringStep = ALLOC_ARRAY(arena_scratch, bool, ACTION_BUFFER_CAPACITY);
   };
 
   void Append(AnyCommand command, int stepOffset = 0){

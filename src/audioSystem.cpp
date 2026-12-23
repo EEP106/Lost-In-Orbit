@@ -137,6 +137,47 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
   FMOD_Channel_SetPitch(*channel_slot, pitch);
 }
 
+FMOD_CHANNEL* GetChannelPlayingSound(FMOD_SOUND* sound){
+  assert(sound);
+  
+  for (int i = 0; i < g_audioSystem->CHANNEL_COUNT; ++i) {
+    FMOD_CHANNEL* candidate = g_audioSystem->channels[i];
+    if (!candidate) continue;
+
+    FMOD_BOOL isPlaying = 0;
+    if (FMOD_Channel_IsPlaying(candidate, &isPlaying) != FMOD_OK || !isPlaying)
+        continue;
+
+    FMOD_SOUND* channelSfx = nullptr;
+    if (FMOD_Channel_GetCurrentSound(candidate, &channelSfx) != FMOD_OK)
+        continue;
+
+    if (channelSfx == sound) {
+      return candidate;
+    }
+  }
+
+  return nullptr;
+}
+
+void PlaySFXContinous(SFX_ID id, float volume, float pitch){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (!channel) {
+      PlaySFX(id, volume, pitch);
+  }
+}
+
+void StopSFX(SFX_ID id){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (channel) {
+    FMOD_Channel_Stop(channel);
+  }
+}
+
 void PlaySong(SONG_ID id){
 
   g_audioSystem->song_id = id;

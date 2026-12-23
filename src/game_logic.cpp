@@ -358,6 +358,7 @@ void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLev
     if (!entity.isMoving) continue;
     if (hasGrip[i]) continue;
 
+    actions.slidingDuringStep[actions.steps] = true;
     again = true;
   }
 

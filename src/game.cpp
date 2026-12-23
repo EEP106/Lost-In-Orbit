@@ -584,8 +584,6 @@ extern "C" {
       for (int i = 0; i < level->entityCount; i++){
         Entity& entity = level->entityBuffer[i];
 
-        bool isSliding = IsSlippery(entity.x_next, entity.y_next, level) && IsWalkable(entity.x_next, entity.y_next, level);        
-
         switch (entity.id) {
         case ENTITY_ID::LAVACREATURE:
           switch (entity.action) {
@@ -635,15 +633,17 @@ extern "C" {
     }
 
     // Play the ice slide midway into moving onto ice.
-    if (progressPreTick < 0.5 && progresPostTick >= 0.5)
-      for (int i = 0; i < level->entityCount; i++){
-        Entity& entity = level->entityBuffer[i];
-        if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
-        if (!IsWalkable(entity.x_next, entity.y_next, level)) continue;
-
-        PlaySFX(SFX_ID::ICE_SLIDE_OFF, 1, randomPitch());
-        break;
+    if (progressPreTick < 0.5 && progresPostTick >= 0.5){
+      Action& action = gameplay->currentAction;
+      ActionBuffer* buffer = action.actionBuffer;
+      if (buffer == nullptr) return;
+      if (buffer->slidingDuringStep[action.currentStep - 1]){
+        PlaySFXContinous(SFX_ID::ICE_SLIDE, 1, randomLowPitch());
       }
+      else{
+        StopSFX(SFX_ID::ICE_SLIDE);
+      }
+    }
 
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
