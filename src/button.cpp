@@ -79,7 +79,7 @@ void PressButton(Button *button, GameData *data){
     }
     else if(!seen_intro && VideoStart("assets/videos/Intro.mp4")){
       PlaySFX(SFX_ID::FIRST_TIME_START,0.3);
-      PlaySong(SONG_ID::NONE); // TODO: Put in audio for the video here
+      //PlaySong(SONG_ID::NONE); // TODO: Put in audio for the video here
     // intro plays
     }
     else{

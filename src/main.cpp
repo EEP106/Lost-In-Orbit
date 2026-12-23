@@ -77,6 +77,12 @@ bool LoadDLL(DLL_INFO* info, int depth = 0){
     bool success = CopyFile(NAME_OF_DLL, NAME_OF_TEMP_DLL, false);
     
     if(!success){
+        DWORD error = GetLastError();
+        printf(
+            "CopyFile FAILED! Error: %lu\n",
+            error
+        );
+
         Sleep(50);
         return LoadDLL(info, depth + 1);   
     }
@@ -84,9 +90,16 @@ bool LoadDLL(DLL_INFO* info, int depth = 0){
     info->dll = LoadLibrary(NAME_OF_TEMP_DLL);
     
     if(info->dll == nullptr){
+        DWORD error = GetLastError();
+
+        printf(
+            "LoadLibrary FAILED! Error: %lu\n",
+            error
+        );
         printf("could not load dll");
         return false;
     }
+    printf("DLL loaded successfully!\n");
     
     info->initialize = (Function_Initialize)GetProcAddress(info->dll, NAME_OF_FUNC_INIT);    
     info->handleEvents = (Function_HandleEvents)GetProcAddress(info->dll, NAME_OF_FUNC_HANDLE_EVENT);    
