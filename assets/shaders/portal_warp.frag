@@ -7,11 +7,11 @@ layout(location = 0) out vec4 out_color;
 layout(set = 2, binding = 0) uniform sampler2D u_texture;
 
 layout(set = 3, binding = 0) uniform WarpParams {
-  float progress;   // 0 = normal, 1 = fully swallowed by the portal
-  float center_x;   // portal position in uv (0..1)
+  float progress;
+  float center_x;
   float center_y;
-  float aspect;     // screen width / height
-  float pad0;
+  float aspect;
+  float size_scale;
   float pad1;
   float pad2;
   float pad3;
@@ -21,13 +21,15 @@ void main(){
   vec2 c = vec2(center_x, center_y);
   vec2 d = v_uv - c;
   d.x *= aspect;
+  d /= size_scale;
   float r = length(d);
 
   float falloff = 1.0 - smoothstep(0.1, 0.35, r);
-  float angle = progress * progress * 1.5 * falloff; //float is size of warp effect
+  float angle = progress * progress * 1.5 * falloff;
   float s = sin(angle), co = cos(angle);
   vec2 rd = vec2(co * d.x - s * d.y, s * d.x + co * d.y);
   rd *= 1.0 + progress * 1.0 * falloff;
+  rd *= size_scale;
   rd.x /= aspect;
 
   vec2 uv = c + rd;

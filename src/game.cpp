@@ -12,6 +12,7 @@
 #include "entity.h"
 #include "fontLibrary.h"
 #include "gameState.h"
+#include "game_logic.h"
 #include "imgui/imgui.h"
 #include "input.h"
 #include "leveleditor.h"
@@ -23,8 +24,6 @@
 #include "tilesetLibrary.h"
 #include "rippleShaders.h"
 #include "warpShader.h"
-#include "movement.h"
-#include "slime.h"
 #include "levelSelectMenu.h"
 #include "videoPlayer.h"
 #include <cmath>
@@ -50,8 +49,9 @@ static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
+static bool g_goto_level_select = false;
+static bool g_select_from_completion = false;
 static bool g_intro_ended = false;
-static int last_tutorial_level = 9; // 1 less then the level number since elevel 1 is level[0]
 static bool Paused = false;
 static float randomAlienNoiseTime = distribution(rng);
 
@@ -72,6 +72,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/level_12.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_13.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_14.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_14_bonus.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_15.tmj", "", 3, LevelGroup::Normal},
 
   // Lava
@@ -79,6 +80,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/Lava_level_02.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_03.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_04.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_04_bonus.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_05.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_06.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_07.tmj", "", 3, LevelGroup::Lava},
@@ -95,6 +97,31 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/level_Test.tmj", "Test level", 3, LevelGroup::Hidden},
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
+
+static const int TUTORIAL_LEVEL_COUNT = 10; // Bonus levels are not counted
+
+static int LastTutorialLevel(){
+  int seen = 0;
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    if(IsBonusLevel(LEVELS[i])) continue;
+    if(++seen == TUTORIAL_LEVEL_COUNT) return i;
+  }
+  return LEVEL_COUNT - 1;
+}
+
+static int NextMainLevel(int index){
+  for(int i = index + 1; i < LEVEL_COUNT; i++){
+    if(!IsBonusLevel(LEVELS[i])) return i;
+  }
+  return -1;
+}
+
+static bool IsLastMainLevelOfGroup(int index){
+  for(int i = index + 1; i < LEVEL_COUNT; i++){
+    if(LEVELS[i].group == LEVELS[index].group && !IsBonusLevel(LEVELS[i])) return false;
+  }
+  return true;
+}
 
 static const char* SAVE_PATH = "savegame.txt";
 
@@ -118,7 +145,7 @@ static void LoadProgress(Gameplay* gameplay){
       if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
     }
   }
-  completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
+  completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
 }
 
 void ResetProgress(Gameplay* gameplay){
@@ -139,11 +166,14 @@ void CompleteAllLevels(Gameplay* gameplay){
 }
 
 int GetTutorialStartLevel(const Gameplay* gameplay){
-  for(int i = 0; i <= last_tutorial_level; i++){
+  const int last = LastTutorialLevel();
+  for(int i = 0; i <= last; i++){
+    if(IsBonusLevel(LEVELS[i])) continue;
     if(!gameplay->levelCompleted[i]) return i;
   }
-  return last_tutorial_level;
+  return last;
 }
+
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
@@ -203,10 +233,10 @@ extern "C" {
     input->queuedMoveInput = {0, 0};
     resetCells(GetCurrentLevel(gameplay));
     CreateEntities(&gameplay->levels[gameplay->currentLevelIndex], arena_entities);
-    gameplay->activePlayerIndex = 0;
     gameplay->lavaCreatureIntoLava = false;
     gameplay->lavaCreatureIntoLavaSoundTimer = 0;
     gameplay->lavaCreatureIntoLavaNextSound = 0;
+    gameplay->currentAction.Clear();
   }
   
   void ChangeScene(GameData* data, SCENE_TYPES new_scene, bool animate){
@@ -394,44 +424,6 @@ extern "C" {
       }
     }
   }
-  enum class QueueActionResult {Nothing, Move, MoveFailed};
-  
-  QueueActionResult QueueAction(Gameplay* gameplay, LevelData* level, Arena* arena_scratch, Position input){
-    Entity* entity = GetActiveEntity(gameplay);
-
-    if (entity == nullptr) return QueueActionResult::Nothing;
-    
-    if(!HasBehaviour(entity, (Behaviour)(RESPOND_TO_INPUT | CAN_MOVE))){
-      return QueueActionResult::Nothing;
-    }
-    
-    int xDir = input.x;
-    int yDir = input.y;
-    
-    Direction new_facing = DirectionFromXY(xDir, yDir);
-    if(new_facing != entity->facing_current){ 
-      RotateCommand rotate(entity, entity->facing_current, new_facing);
-      Queue(gameplay->commandBuffer, rotate);
-    }
-    
-    if(!IsActing(entity)){
-      if(HasBehaviour(entity, Behaviour::IS_PLAYER) && IsLava(entity->x + xDir, entity->y + yDir, level)){
-        return QueueActionResult::MoveFailed;   // shakes the character like any blocked move
-        }
-      bool moved = TryMove(entity, level, gameplay->commandBuffer, xDir, yDir, entity->strength);
-      if(moved){
-        // PlaySFX(SFX_ID::JUMP);
-        MoveSlime(arena_scratch, level, gameplay->commandBuffer, xDir, yDir);
-        return QueueActionResult::Move;
-      }
-      else if (TryShuffle(level, gameplay->commandBuffer, xDir, yDir)){
-        PlaySFX(SFX_ID::SLIME_SHUFFLE,0.9,randomPitch());
-        return QueueActionResult::Move;
-      }
-      return QueueActionResult::MoveFailed;
-    }
-    return QueueActionResult::Nothing;
-  }
 
   Position GetMoveInputPressed(Input* input, bool& hasMoveInput){
     if(KeyPressed(input, SDL_SCANCODE_RIGHT) || KeyPressed(input, SDL_SCANCODE_D)){
@@ -475,26 +467,52 @@ extern "C" {
     return {0, 0};
   }
 
-  void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
-    UpdateAudio(g_audioSystem);
-    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
-    if(KeyPressed(input, SDL_SCANCODE_R)){
-      LevelData* lvl = GetCurrentLevel(gameplay);
-      CommandBuffer* buffer = gameplay->commandBuffer;
-      bool nothing_to_reset = buffer->index == 0 || buffer->allCommands[buffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
-        bool busy = false;
-        for(int i = 0; i < lvl->entityCount; i++){
-        if(lvl->entityBuffer[i].active && IsActing(&lvl->entityBuffer[i])){ busy = true; break; }
-        }
-        if(!busy){
-          if(!nothing_to_reset){
-            ResetLevelCommand reset(buffer->index);
-            Push(buffer, reset, GetCurrentLevel(gameplay));
-            buffer->timestamp++;
-          }
-  }
-      return;
+  bool AreEntitiesSliding(LevelData* level){
+    for (int i = 0; i < level->entityCount; i++){
+      const Entity& entity = level->entityBuffer[i];
+      if (!entity.active) continue;
+      if (entity.action != Actions::MOVING) continue;
+
+      if (entity.progress_01 < 0.5){
+        if (!IsSlippery(entity.x, entity.y, level)) continue;
+        return true;
+      }
+      else {
+        if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
+        return true;
+      }
     }
+    
+    return false;
+  }
+
+  void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
+    LevelData *level = GetCurrentLevel(gameplay);
+    CommandBuffer* commandBuffer = gameplay->commandBuffer;
+
+    bool anyLavaCreatureInLava =
+        HasTile(3, level)
+        || HasTile(31, level)
+        || HasTile(32, level)
+        || HasTile(33, level)
+        || HasTile(34, level);
+    // This whole code block under me seems to be broke. Need to check up on it later when I have the time
+    if (anyLavaCreatureInLava) {
+      gameplay->lavaCreatureIntoLavaSoundTimer += dt;
+      if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+      if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
+        PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
+        printf("Alien shows it's content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
+        gameplay->lavaCreatureIntoLavaSoundTimer = 0;
+        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
+      }
+    }
+
+    UpdateAudio(g_audioSystem);
+    completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
+
     float speed_factor;
     if (KeyPressed(input, SDL_SCANCODE_SPACE)){
       speed_up = !speed_up;
@@ -509,8 +527,6 @@ extern "C" {
     float move_speed = MOVE_SPEED * speed_factor;
     
     bool are_entities_acting = false;
-    LevelData *level = GetCurrentLevel(gameplay);
-    CommandBuffer* commandBuffer = gameplay->commandBuffer;
     Entity* entityBuffer = level->entityBuffer;
     for (int i = 0; i < level->entityCount; i++){
       if(entityBuffer[i].shake_duration > 0) entityBuffer[i].shake_duration -= dt;
@@ -523,17 +539,67 @@ extern "C" {
         break;
       }
     }
-    
+
     if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
       ResetKeyHeldTime(input, SDL_SCANCODE_Z);
       if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
-        Redo(commandBuffer, GetCurrentLevel(gameplay));
+        if (!are_entities_acting){
+          Redo(commandBuffer, GetCurrentLevel(gameplay));
+          return;
+        }
       }
       else{
-        Undo(commandBuffer, GetCurrentLevel(gameplay));
+        if (are_entities_acting){
+          for (int i = 0; i < level->entityCount; i++){
+            Entity* entity = &entityBuffer[i];
+            if (!entity->active) continue;
+            entity->progress_01 = 0;
+            entity->action = Actions::NONE;
+            entity->x = entity->x_next;
+            entity->y = entity->y_next;
+          }
+          gameplay->currentAction.Clear();
+          Undo(commandBuffer, level);
+          commandBuffer->head = commandBuffer->index;
+          commandBuffer->queueHead = commandBuffer->index;
+          StopSFX(SFX_ID::ICE_SLIDE);
+        }
+        else{
+          Undo(commandBuffer, GetCurrentLevel(gameplay));
+        }
+        return;
       }
     }
 
+    if(KeyPressed(input, SDL_SCANCODE_R)){
+      bool nothing_to_reset = commandBuffer->index == 0 ||
+                              commandBuffer->allCommands[commandBuffer->index - 1].command.type == CMD_TYPE::RESET_LEVEL;
+
+      if (are_entities_acting){
+        for (int i = 0; i < level->entityCount; i++){
+          Entity* entity = &entityBuffer[i];
+          if (!entity->active) continue;
+          entity->progress_01 = 0;
+          entity->action = Actions::NONE;
+          entity->x = entity->x_next;
+          entity->y = entity->y_next;
+        }
+        gameplay->currentAction.Clear();
+        Undo(commandBuffer, level);
+        commandBuffer->head = commandBuffer->index;
+        commandBuffer->queueHead = commandBuffer->index;
+        StopSFX(SFX_ID::ICE_SLIDE);
+      }
+
+      if(!nothing_to_reset){
+        ResetLevelCommand reset(commandBuffer->index);
+        commandBuffer->timestamp++;
+        Push(commandBuffer, reset, GetCurrentLevel(gameplay));
+      }
+      return;
+    }
+
+    
     if (KeyPressed(input, SDL_SCANCODE_M)) {
       g_audioSystem->isMuted = muteSong(g_audioSystem->isMuted);
     }
@@ -547,111 +613,172 @@ extern "C" {
     if (hasMoveInputToQueue && !hasMoveInputQueued && !sameAsCurrent){
       input->queuedMoveInput = moveInputToQueue;
     }
-    
-    if(level->goalCount > 0){
-      int goals_reached = 0;
-      for (int i = 0; i < level->goalCount; i++) {
-        Goal goal = level->goals[i];
-        Entity* entity = GetEntity(level, goal.x, goal.y);
-        if(entity == nullptr){
-          break;
-        }
-        else if(HasBehaviour(entity, Behaviour::IS_PLAYER)){
-          goals_reached++;
-        }
-      }
-      if(goals_reached == level->goalCount && !are_entities_acting){
-        int done = gameplay->currentLevelIndex;
-        if(!gameplay->levelCompleted[done]){
-          gameplay->levelCompleted[done] = true;
-          SaveProgress(gameplay);
-        }
-      }
-      if(goals_reached == level->goalCount && !are_entities_acting
-        && gameplay->pending_level < 0
-        && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
-        PlaySFX(SFX_ID::GOAL);
-        gameplay->pending_level = gameplay->currentLevelIndex + 1;
-      return;
-}     
-    }
-    
+        
+    float progressPreTick = 0;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if(!entity->active) continue;
-      switch(entity->action){
-        case Actions::NONE:
-        continue;
-        case Actions::MOVING:
-        entity->progress_01 += move_speed * dt;
-        break;
-        case Actions::FALLING:
-          entity->progress_01 += dt * (speed_factor * 2);
-          break;
-        }
+      if(entity->action == Actions::NONE) continue;
+      progressPreTick = progressPreTick > entity->progress_01 ? progressPreTick : entity->progress_01;
+
+      entity->progress_01 += move_speed * dt;
     }
 
     bool entityHasNoLongerActing = false;
     bool playerFell = false;
+    float progresPostTick = 0;
+    for (int i = 0; i < level->entityCount; i++){
+      Entity* entity = &entityBuffer[i];
+      if (!entity->active) continue;
+
+      progresPostTick = progresPostTick > entity->progress_01 ? progresPostTick : entity->progress_01;
+      
+      if(entity->progress_01 >= 1){
+        switch (entity->action) {
+          case Actions::NONE:
+          case Actions::MOVING:
+            break;
+          case Actions::MELTING:{
+            switch (entity->id) {
+            case ENTITY_ID::SLIME:
+              break;
+            case ENTITY_ID::LAVACREATURE:
+              LavaCreatureFinishMelting(entity, level, commandBuffer);
+              break;
+            case ENTITY_ID::TEST_ENTITY:
+            case ENTITY_ID::PLAYER:
+              break;
+            }
+          }
+          case Actions::FALLING:{  
+            RemoveCommand remove(i, entity->x, entity->y, entity->behaviour, entity->id);
+            Push(commandBuffer, remove, level);
+            break;}
+        }
+
+        entityHasNoLongerActing = true;        
+      }
+    }
+
+    if (progressPreTick <= 0 && progresPostTick > 0){      
+      bool creatureMoveIntoSpace = false;
+      bool creatureMove = false;
+      
+      for (int i = 0; i < level->entityCount; i++){
+        Entity& entity = level->entityBuffer[i];
+
+        switch (entity.id) {
+        case ENTITY_ID::LAVACREATURE:
+          switch (entity.action) {
+          case Actions::MOVING:
+            if (IsWalkable(entity.x_next, entity.y, level)){
+              creatureMove = true;              
+            }
+            else{
+              creatureMoveIntoSpace = true;
+            }
+            break;
+
+          case Actions::MELTING:
+            PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
+            break;
+
+          case Actions::NONE:
+          case Actions::FALLING:
+            break;
+          }
+        break;
+
+        case ENTITY_ID::SLIME:
+          switch (entity.action) {
+          case Actions::MELTING:
+            PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
+            break;
+          case Actions::NONE:
+          case Actions::MOVING:
+          case Actions::FALLING:
+            break;
+          }
+
+        case ENTITY_ID::PLAYER:
+          // Player move sound is handled when we first start moving so we can more easily play it only when we start moving. 
+        case ENTITY_ID::TEST_ENTITY:
+          break;
+        }
+      }
+
+      if (creatureMove){
+        PlaySFX(SFX_ID::PUSH, 0.7f, randomLowPitch());
+      }
+      else if (creatureMoveIntoSpace){
+        PlaySFX(SFX_ID::HALF_PUSH, 0.7f, randomLowPitch());
+      }
+    }
+
+    if (are_entities_acting){
+      if (AreEntitiesSliding(level)){
+        PlaySFXContinous(SFX_ID::ICE_SLIDE, 1, randomLowPitch());
+      }
+      else{
+        StopSFX(SFX_ID::ICE_SLIDE);
+      }
+    }
+
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
       if (!entity->active) continue;
       if(entity->progress_01 >= 1){
-        entity->x_prev = entity->x;
-        entity->y_prev = entity->y;
+        entity->action = Actions::NONE;
+        entity->x = entity->x_next;
+        entity->y = entity->y_next;
         entity->facing_previous = entity->facing_current;
         entity->progress_01 = 0;
-        if(HasBehaviour(entity, Behaviour::IS_PUSHING)){
-          RemoveBehaviour(entity, Behaviour::IS_PUSHING);
-        }
-          if(entity->action == Actions::FALLING){
-          if (entity->id == ENTITY_ID::PLAYER) playerFell = true;
-          commandBuffer->timestamp--;
-          if (entity->id == ENTITY_ID::LAVACREATURE){
-            LavaCreatureFinishMelting(entity, level, commandBuffer);
-          }
-          RemoveCommand remove(entity);
-          Queue(commandBuffer, remove);
-          commandBuffer->timestamp++;
-        }
-        entity->action = Actions::NONE;
-        entityHasNoLongerActing = true;
       }
     }
 
-    // Flush any actions queued in the precceding block.
-    if (commandBuffer->queueHead > commandBuffer->index){
-      Flush(commandBuffer, level);
-      if (playerFell){
-        Undo(commandBuffer, level);
-        input->currentMoveInput = {0, 0};
-        input->queuedMoveInput = {0, 0};
-        commandBuffer->head = commandBuffer->index;
-        commandBuffer->queueHead = commandBuffer->index;
+    Entity* player = GetActiveEntity(gameplay);
+
+    if (player != nullptr and entityHasNoLongerActing){
+      for(int i = 0; i < level->goalCount; i++){
+        Goal& goal = level->goals[i];
+        if (player->x != goal.x) continue;
+        if (player->y != goal.y) continue;
+
+        int levelIndex = gameplay->currentLevelIndex;
+        const LevelInfo& currentLevel = LEVELS[levelIndex];
+        bool isBonusLevel = IsBonusLevel(currentLevel);
+        bool isPlanetLastLevel = currentLevel.group != LevelGroup::Hidden && IsLastMainLevelOfGroup(levelIndex);
+
+        bool isLastTutorialLevel = false;
+        if (!gameplay->levelCompleted[levelIndex]){
+          const bool tutorial_was_done = completed_tutorial;
+          gameplay->levelCompleted[levelIndex] = true;
+          SaveProgress(gameplay);
+          completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
+
+          if(!tutorial_was_done && completed_tutorial) isLastTutorialLevel = true;
+        }
+
+        if (isBonusLevel || isPlanetLastLevel || isLastTutorialLevel){
+          PlaySFX(SFX_ID::GOAL);
+          g_goto_level_select = true;
+          return;
+        }
+       
+        int next_level = NextMainLevel(gameplay->currentLevelIndex);
+        if(gameplay->pending_level < 0 && next_level >= 0){
+          PlaySFX(SFX_ID::GOAL);
+          gameplay->pending_level = next_level;
+        return;
+        }
       }
-      return; // Since the rest of the script could depend on entities not acting.
     }
 
     if (entityHasNoLongerActing){
-      input->currentMoveInput = {0, 0};
-
-      LavaCreatureOverLava(level, commandBuffer);
-      
-      int unsupportedCount;
-      Entity** unsupportedEntities = GetUnsupportedEntities(unsupportedCount, arena_scratch, level);
-
-      commandBuffer->timestamp--;
-
-      for (int i = 0; i < unsupportedCount; i++){
-        Entity* entity = unsupportedEntities[i];
-        SetActionCommand setAction(entity, Actions::FALLING);
-        PlaySFX(SFX_ID::FALLING, 2.0);
-        Push(commandBuffer, setAction, level);
-      }
-      commandBuffer->timestamp++;
-      return; // Since the rest of the script could depend on entities not acting.
+      gameplay->currentAction.Step(commandBuffer, level);
+      return;
     }
-    
+
     int player_count = 0;
     for (int i = 0; i < level->entityCount; i++) {
       if(entityBuffer[i].active == false){
@@ -661,28 +788,16 @@ extern "C" {
         player_count++;
       }
     }
-    
-    int index = 0;
-    gameplay->activePlayerBuffer = ALLOC_ARRAY(arena_scratch, Entity*, player_count);
-    for (int i = 0; i < level->entityCount; i++) {
-      if(entityBuffer[i].active == false){
-        continue;
-      }
-      if(HasBehaviour(&level->entityBuffer[i], (Behaviour)(IS_PLAYER))){
-        gameplay->activePlayerBuffer[index++] = &level->entityBuffer[i];
-      }
+            
+    if(are_entities_acting){
+      return;
     }
-    if (index <= 0){
-      gameplay->activePlayerIndex = -1; // Flag for no players present
-    }
-    
-    if(are_entities_acting == false && KeyPressed(input, SDL_SCANCODE_X) && player_count > 0){
-      SwapActiveEntityCommand swap(&gameplay->activePlayerIndex, player_count);
-      Push(commandBuffer, swap, GetCurrentLevel(gameplay));
-      commandBuffer->timestamp += 1;
+    else{
+      StopSFX(SFX_ID::ICE_SLIDE);
     }
 
-    if(are_entities_acting){
+    if (player == nullptr){
+      Undo(commandBuffer, level);
       return;
     }
     
@@ -696,38 +811,35 @@ extern "C" {
       input->queuedMoveInput = {0, 0};
     }
 
-    QueueActionResult result = QueueAction(gameplay, level, arena_scratch, moveInput);
-    
-    switch (result) {
-      case QueueActionResult::Nothing:
-      break;
-      case QueueActionResult::Move:{
-        Flush(commandBuffer, level);
-        for(int i = 0; i < level->entityCount; i++){
-          ENTITY_ID id = level->entityBuffer[i].id;
-          if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
-            level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
-          }
-        }
-      input->currentMoveInput = moveInput;
-      commandBuffer->timestamp++;
-      break;}
-      case QueueActionResult::MoveFailed:{
-      Entity* active = GetActiveEntity(gameplay);
-      if(active->shake_cooldown <= 0){
-        active->shake_duration = SHAKE_DURATION;
-        active->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
+    ActionBuffer actions = TakeInput(arena_scratch, level, commandBuffer, player, moveInput.x, moveInput.y);
+
+    if (actions.index == 0){
+      if(player->shake_cooldown <= 0){
         PlaySFX(SFX_ID::SOLID_BLOCK);
+        player->shake_duration = SHAKE_DURATION;
+        player->shake_cooldown = SHAKE_DURATION + SHAKE_COOLDOWN;
       }
-      break;}
+      return;
     }
-    gameplay->lavaCreatureIntoLava =
-       HasTile(3,level)
-    || HasTile(31,level)
-    || HasTile(32,level)
-    || HasTile(33,level)
-    || HasTile(34,level);
-  }
+
+    commandBuffer->timestamp++;
+    gameplay->currentAction.StoreActionBuffer(actions);
+    gameplay->currentAction.Step(commandBuffer, level);
+
+    // Interrupt movement animations
+    for(int i = 0; i < level->entityCount; i++){
+      ENTITY_ID id = level->entityBuffer[i].id;
+      if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
+        level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
+      }
+    }
+
+    float playerFloating = IsWalkable(player->x, player->y, level) ? 1.0f : 0.9f;
+    PlaySFX(SFX_ID::SLIME_WALK, 1.0f, playerFloating ? randomFloatingPitch() : randomPitch());
+    
+    input->currentMoveInput = moveInput;
+  }  
+  
   void Update(GameData* data,float dt){
     TitleScreen* titlescreen = &data->scenes.titlescreen;
     Gameplay* gameplay = &data->scenes.gameplay;
@@ -768,20 +880,6 @@ extern "C" {
     }
     if (KeyPressed(&data->input, SDL_SCANCODE_N)) {
       enableAllSoundEffects();
-    }
-    // This whole code block under me seems to be broke. Need to check up on it later when I have the time
-    if (gameplay->lavaCreatureIntoLava) {
-      gameplay->lavaCreatureIntoLavaSoundTimer += dt;
-      if (gameplay->lavaCreatureIntoLavaNextSound == 0) {
-        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
-      }
-      if (gameplay->lavaCreatureIntoLavaSoundTimer >= gameplay->lavaCreatureIntoLavaNextSound) {
-        PlaySFX(SFX_ID::ALIEN_AAH,0.5f,randomPitch());
-        printf("Alien shows it's content at %f\n", gameplay->lavaCreatureIntoLavaSoundTimer);
-        gameplay->lavaCreatureIntoLavaSoundTimer = 0;
-        gameplay->lavaCreatureIntoLavaNextSound = distribution(rng);
-      }
-    } else {
     }
 
     if(transition->state != Transition::Inactive){
@@ -841,15 +939,31 @@ extern "C" {
           transition->state = Transition::FadeTo;
           transition->fade_time_elapsed = 0;
           transition->fade_time_duration = 0.9f;
-  }
+        }
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE) && !transition->level_warp){
         gameplay->paused = !gameplay->paused;
         muffleSong(gameplay->paused);
         gameplay->pause_index = 0;
+
+        Action& action = gameplay->currentAction;
+        if (gameplay->paused){
+          PauseSFX(SFX_ID::ICE_SLIDE);
+        }
+        else if (action.actionBuffer != nullptr &&
+                 AreEntitiesSliding(GetCurrentLevel(&data->scenes.gameplay))){
+          ResumeSFX(SFX_ID::ICE_SLIDE);
+        }
       }
       if(gameplay->paused){ UpdatePauseMenu(data); }
-      else if(!transition->level_warp){ 
-        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }
+      else if(!transition->level_warp){
+        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt);
+        if(g_goto_level_select){
+          g_goto_level_select = false;
+          g_select_from_completion = true;
+          gameplay->paused = false;
+          ChangeScene(data, SCENE_TYPES::LEVELSELECT);
+        }
+      }
       break;
       case SCENE_TYPES::CREDITS:
       break;
@@ -857,12 +971,14 @@ extern "C" {
         if(transition->state == Transition::FadeTo) break;
         int picked = UpdateLevelSelect(&data->input, LEVELS, LEVEL_COUNT, gameplay->levelCompleted);
         if(picked == LEVELSELECT_BACK){
-          SCENE_TYPES back = data->scene_previous;
+          SCENE_TYPES back = g_select_from_completion ? SCENE_TYPES::MAINMENU : data->scene_previous;
+          g_select_from_completion = false;
           g_keep_level = (back == SCENE_TYPES::GAME);
           ChangeScene(data, back);
           muffleSong(data->scenes.gameplay.paused);
         }
         else if(picked >= 0){
+          g_select_from_completion = false;
           gameplay->currentLevelIndex = picked;
           gameplay->paused = false;
           g_keep_level = false;
@@ -1034,6 +1150,8 @@ static bool LevelHasPlayer(LevelData* level){
 
 static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h){
   LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
+  int idx = data->scenes.gameplay.currentLevelIndex;
+  int upscale = (idx >= 0 && idx < LEVEL_COUNT) ? LEVELS[idx].upscale : UPSCALE_FACTOR;
   
   if(!LevelHasPlayer(level)){
     return false;
@@ -1068,13 +1186,13 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
     float x = player ? player->x : level->goals[0].x;
     float y = player ? player->y : level->goals[0].y;
     camera::GridToWorld(&x, &y, level);
-    x += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_x;
-    y += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_y;
+    x += camera::TileSize() / 2.0f - data->camera.camera_x;
+    y += camera::TileSize() / 2.0f - data->camera.camera_y;
     cx = x / w;
     cy = y / h - 0.03f;
   }
 
-  if(!SHADERS::BeginWarp(renderer, {progress, cx, cy, (float)w / h})) return false;
+  if(!SHADERS::BeginWarp(renderer, {progress, cx, cy, (float)w / h, SHADERS::WarpSizeScale(upscale)})) return false;
   SDL_RenderTexture(renderer, g_scene_tex, nullptr, nullptr);
   SHADERS::EndWarp(renderer);
   return true;

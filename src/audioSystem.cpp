@@ -4,7 +4,6 @@
 #include <FMOD/fmod_errors.h>
 #include "arena.h"
 #include "common.h"
-#include "leveleditor.h"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -47,7 +46,7 @@ static bool IsMuted = false;
 static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::FALLBACK,              "assets/audio/sfx/fallback.wav"},
   {SFX_ID::FALLING,               "assets/audio/sfx/Falling.wav"},              // TODO: Maybe Need better sound effect
-  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},          // TODO: Need better sound effect
+  {SFX_ID::MUSHROOM_SPLASH,       "assets/audio/sfx/SplashSound.wav"},          // Unused
   {SFX_ID::SLIME_CONNECT,         "assets/audio/sfx/slimeConnect.wav"},         // Unused
   {SFX_ID::SLIME_DISCONNECT,      "assets/audio/sfx/slimeDisconnect_3_2.wav"},  // Unused
   {SFX_ID::SLIME_SHUFFLE,         "assets/audio/sfx/shuffle_mix_2.wav"},
@@ -139,6 +138,68 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
   FMOD_System_PlaySound(g_audioSystem->sound_system, sfx, nullptr, false, channel_slot);
   FMOD_Channel_SetVolume(*channel_slot, volume);
   FMOD_Channel_SetPitch(*channel_slot, pitch);
+}
+
+FMOD_CHANNEL* GetChannelPlayingSound(FMOD_SOUND* sound){
+  assert(sound);
+  
+  for (int i = 0; i < g_audioSystem->CHANNEL_COUNT; ++i) {
+    FMOD_CHANNEL* candidate = g_audioSystem->channels[i];
+    if (!candidate) continue;
+
+    FMOD_BOOL isPlaying = 0;
+    if (FMOD_Channel_IsPlaying(candidate, &isPlaying) != FMOD_OK || !isPlaying)
+        continue;
+
+    FMOD_SOUND* channelSfx = nullptr;
+    if (FMOD_Channel_GetCurrentSound(candidate, &channelSfx) != FMOD_OK)
+        continue;
+
+    if (channelSfx == sound) {
+      return candidate;
+    }
+  }
+
+  return nullptr;
+}
+
+void PlaySFXContinous(SFX_ID id, float volume, float pitch){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (!channel) {
+      PlaySFX(id, volume, pitch);
+  }
+  else{
+    FMOD_Channel_SetPaused(channel, false);
+  }
+}
+
+void StopSFX(SFX_ID id){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (channel) {
+    FMOD_Channel_Stop(channel);
+  }
+}
+
+void PauseSFX(SFX_ID id){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (channel){
+    FMOD_Channel_SetPaused(channel, true);
+  }
+}
+
+void ResumeSFX(SFX_ID id){
+  FMOD_SOUND* sfx = g_audioSystem->soundEffects[(int)id];
+  FMOD_CHANNEL* channel = GetChannelPlayingSound(sfx);
+
+  if (channel){
+    FMOD_Channel_SetPaused(channel, false);
+  }
 }
 
 void PlaySong(SONG_ID id){

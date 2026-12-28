@@ -14,14 +14,14 @@ enum Behaviour : uint32_t {
   CAN_ROTATE = 1 << 3,
   // 1 << 4 not taken
   IS_PUSHING = 1 << 5,
-  ONTO_LAVA = 1 << 6,
-  SUPPORTABLE = 1 << 7,
+  ONTO_TOXIC = 1 << 6,
+  STICKY = 1 << 7,
 };
 
 enum class Actions {
   NONE = 0,
   MOVING = 1,
-  // 2 not taken
+  MELTING = 2,
   FALLING = 3,
 };
 
@@ -83,8 +83,8 @@ struct Entity{
   int strength;
   int x;
   int y;
-  int x_prev;
-  int y_prev;
+  int x_next;
+  int y_next;
   float progress_01;
   float shake_duration;
   float shake_cooldown;

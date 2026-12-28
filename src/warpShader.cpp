@@ -10,7 +10,7 @@ namespace {
   const char* PROP_FAILED = "lio.shader.warp.failed";
   const char* WARP_SPIRV_PATH = "assets/shaders/portal_warp.frag.spv";
 
-  struct WarpUniforms { float progress, center_x, center_y, aspect, pad0, pad1, pad2, pad3; };
+  struct WarpUniforms { float progress, center_x, center_y, aspect, size_scale, pad1, pad2, pad3; };
 
   SDL_GPURenderState* GetWarpState(SDL_Renderer* renderer){
     SDL_PropertiesID props = SDL_GetGlobalProperties();
@@ -66,6 +66,7 @@ namespace SHADERS {
     if(!state) return false;
     WarpUniforms u = {};
     u.progress = p.progress; u.center_x = p.center_x; u.center_y = p.center_y; u.aspect = p.aspect;
+    u.size_scale = p.size_scale;
     SDL_SetGPURenderStateFragmentUniforms(state, 0, &u, sizeof(u));
     SDL_SetGPURenderState(renderer, state);
     return true;

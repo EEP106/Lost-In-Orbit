@@ -186,8 +186,8 @@ void AddEntity(ENTITY_ID entity_id, int x, int y, LevelData *level){
   entity->active = true;
   entity->x = x;
   entity->y = y;
-  entity->x_prev = x;
-  entity->y_prev = y;
+  entity->x_next = x;
+  entity->y_next = y;
   entity->id = entity_id;
   entity->action = Actions::NONE;
   entity->shake_duration = 0;
@@ -228,6 +228,18 @@ bool IsSolid(int x, int y, LevelData* level){
   return false;
 }
 
+bool IsSlippery(int x, int y, LevelData* level){
+  if(x < 0 || y < 0 || x >= level->w || y >= level->h) return true;
+  int i = y * level->w + x;
+  
+  if(level->tileset->slipperyBuffer[level->cells[i]]) return true;
+
+  if(level->objects_cells != nullptr && level->objects_cells[i] != 0){
+    if(level->tileset->slipperyBuffer[level->objects_cells[i] - 1]) return true;
+  }
+  return false;
+ }
+
 bool IsLava(int x, int y, LevelData* level) {
   if(x < 0 || y < 0 || x >= level->w || y >= level->h) return false;
   int i = y * level->w + x;
@@ -245,27 +257,9 @@ void LavaCreatureFinishMelting(Entity* entity, LevelData* level, CommandBuffer* 
   uint16_t oldTile = GetCellID(level, entity->x, entity->y);
   printf("Lava Creature Over Lava\n");
   TileChangeCommand tile(entity->x, entity->y, oldTile, 31); // int is ID of the tile
-  Queue(command_buffer, tile);
+  Push(command_buffer, tile, level);
 }
 
-void LavaCreatureOverLava(LevelData* level, CommandBuffer* command_buffer) {
-
-  for (int i = 0; i < level->entityCount; i++) {
-    Entity* entity = &level->entityBuffer[i];
-    if (!entity->active) continue;
-
-      if (entity->id == ENTITY_ID::LAVACREATURE || entity->id == ENTITY_ID::SLIME) {
-      if (!IsActing(entity) && IsLava(entity->x, entity->y, level)) {
-        if (entity->id == ENTITY_ID::SLIME) PlaySFX(SFX_ID::SIZZLE_SLIME_MELTING, 0.75f);
-        if (entity->id == ENTITY_ID::LAVACREATURE) PlaySFX(SFX_ID::LAVA_CREATURE_IN_LAVA, 0.8f);
-        SetActionCommand dissolve(entity, Actions::FALLING);
-        command_buffer->timestamp--;
-        Push(command_buffer, dissolve, level);
-        command_buffer->timestamp++;
-      }
-    }
-  }
-}
 bool HasTile(uint16_t tileID, LevelData* level) {
   int cellCount = level->w * level->h;
 
@@ -284,7 +278,9 @@ uint16_t GetCellID(LevelData* level, int x, int y){
 
 Entity* GetEntity(LevelData* level, int x, int y, int* entityIndex){
   for (int i = 0; i < level->entityCount; i++) {
-    if(level->entityBuffer[i].x == x && level->entityBuffer[i].y == y){
+    Entity& entity = level->entityBuffer[i];
+    if (!entity.active) continue;
+    if(entity.x == x && entity.y == y){
       if (entityIndex != nullptr) *entityIndex = i;
       return &level->entityBuffer[i];
     }

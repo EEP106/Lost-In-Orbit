@@ -13,6 +13,7 @@ struct LevelInfo {
 };
 
 constexpr int LEVELSELECT_BACK = -2;
+bool IsBonusLevel(const LevelInfo& level);
 
 void ResetLevelSelect();
 int  UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bool* completed);

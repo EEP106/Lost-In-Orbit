@@ -7,10 +7,13 @@
 #include "rendering.h"
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 
 static constexpr int COLS = 3;
 static constexpr int MAX_LEVELS = 128;
 static constexpr int GROUP_COUNT = (int)LevelGroup::Hidden;
+static constexpr float BONUS_SIZE_SCALE = 0.7f;
+static constexpr float BONUS_OFFSET = 0.95f;
 
 enum class View { Planets, List };
 
@@ -28,6 +31,13 @@ static int previousSelectedLevel = 0;
 static bool somethingPressed = false;
 static SDL_FRect levelTextRect[MAX_LEVELS];
 static SDL_FRect planetRect[GROUP_COUNT];
+
+bool IsBonusLevel(const LevelInfo& level){
+  static const char suffix[] = "_bonus.tmj";
+  size_t len = strlen(level.path);
+  size_t s = sizeof(suffix) - 1;
+  return len >= s && strcmp(level.path + len - s, suffix) == 0;
+}
 
 static bool Inside(const SDL_FRect& r, float x, float y){
   return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -48,10 +58,31 @@ static int Collect(const LevelInfo* levels, int count, int group, int* out){
 }
 
 static bool IsUnlocked(const LevelInfo* levels, const bool* completed, int global_index){
+  const bool bonus = IsBonusLevel(levels[global_index]);
   for(int i = global_index - 1; i >= 0; i--){
-    if(levels[i].group == levels[global_index].group) return completed[i];
+    if(levels[i].group != levels[global_index].group) continue;
+    if(!bonus && IsBonusLevel(levels[i])) continue;  // normal levels ignore bonus levels
+    return completed[i];
   }
   return true;
+}
+
+static int BuildSlots(const LevelInfo* levels, const int* idx, int n, int* slot, int* first){
+  int normals = 0;
+  for(int i = 0; i < n; i++){
+    if(IsBonusLevel(levels[idx[i]]) && normals > 0){
+      slot[i] = normals - 1;
+    }
+    else{
+      slot[i] = normals;
+      first[normals++] = i;
+    }
+  }
+  return normals;
+}
+
+static bool IsAttachedBonus(const int* slot, int i){
+  return i > 0 && slot[i] == slot[i - 1];
 }
 
 static void OpenGroup(int group){
@@ -110,22 +141,36 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bo
   if(n == 0) return -1;
   selectedLevel = std::min(selectedLevel, n - 1);
 
-  int rows = (n + COLS - 1) / COLS;
-  auto moveSelection = [&](int step, bool wrap){
-    int target = selectedLevel;
-    for(int tries = 0; tries < n; tries++){
-      target += step;
-      if(wrap) target = (target + n) % n;
-      else if(target < 0 || target >= n) return;
-      if(IsUnlocked(levels, completed, idx[target])){ selectedLevel = target; return; }
+  int slot[MAX_LEVELS], first[MAX_LEVELS];
+  int normals = BuildSlots(levels, idx, n, slot, first);
+  int rows = (normals + COLS - 1) / COLS;
+
+  // move between normal levels (bonus levels are reached with LEFT/RIGHT)
+  auto moveSlot = [&](int step, bool wrap){
+    int s = slot[selectedLevel];
+    for(int tries = 0; tries < normals; tries++){
+      s += step;
+      if(wrap) s = (s + normals) % normals;
+      else if(s < 0 || s >= normals) return;
+      if(IsUnlocked(levels, completed, idx[first[s]])){ selectedLevel = first[s]; return; }
     }
   };
 
-  if(KeyPressed(input, SDL_SCANCODE_UP))    moveSelection(-1, true);
-  if(KeyPressed(input, SDL_SCANCODE_DOWN))  moveSelection(1, true);
-  if(KeyPressed(input, SDL_SCANCODE_LEFT))  moveSelection(-rows, false);
-  if(KeyPressed(input, SDL_SCANCODE_RIGHT)) moveSelection(rows, false);
+  if(KeyPressed(input, SDL_SCANCODE_UP))   moveSlot(-1, true);
+  if(KeyPressed(input, SDL_SCANCODE_DOWN)) moveSlot(1, true);
 
+  if(KeyPressed(input, SDL_SCANCODE_LEFT)){
+    if(IsAttachedBonus(slot, selectedLevel)) selectedLevel--;
+    else moveSlot(-rows, false);
+  }
+  if(KeyPressed(input, SDL_SCANCODE_RIGHT)){
+    int next = selectedLevel + 1;
+    if(!IsAttachedBonus(slot, selectedLevel) && next < n && IsAttachedBonus(slot, next)
+       && IsUnlocked(levels, completed, idx[next])){
+      selectedLevel = next;
+    }
+    else moveSlot(rows, false);
+  }
   for(int i = 0; i < n; i++){
     if(!Inside(levelTextRect[i], input->mouse_x, input->mouse_y)) continue;
     if(input->mouse_magnitude > 0.1f && IsUnlocked(levels, completed, idx[i])) selectedLevel = i;
@@ -196,6 +241,7 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
   FontAtlas* font = &data->font_Game;
   const float glyph_h = font->glyphs['H'].atlasPosition.h;
 
+  
   int idx[MAX_LEVELS];
   int n = Collect(levels, count, selectedPlanet, idx);
 
@@ -217,47 +263,48 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
   Sprite* completedMark = GetSprite(COMPLETED_MARK_SPRITE, data->spriteBuffer);
   Sprite* lockedMark = GetSprite(LOCKED_MARK_SPRITE, data->spriteBuffer);
   float mark_w = (float)completedMark->width / std::max(1, completedMark->sprite_count_x);
-
-  int rows = (n + COLS - 1) / COLS;
+  
+  int number = 0;
+  int slot[MAX_LEVELS], first[MAX_LEVELS];
+  int normals = BuildSlots(levels, idx, n, slot, first);
+  int rows = (normals + COLS - 1) / COLS;
   float cell_w = (w * 0.90f) / COLS;
   float cell_h = (h * 0.80f) / rows;
   float levelPLanetSize = std::min(cell_w, cell_h) * 0.9f;
-  float textScale = levelPLanetSize * 0.4f / glyph_h;
 
   for(int i = 0; i < n; i++){
-    float cx = w * 0.05f + (i / rows) * cell_w + cell_w / 2.0f;
-    float cy = h * 0.14f + (i % rows) * cell_h + cell_h / 2.0f;
+    bool bonus = IsAttachedBonus(slot, i);
+    float size = bonus ? levelPLanetSize * BONUS_SIZE_SCALE : levelPLanetSize;
+    float textScale = size * 0.4f / glyph_h;
+
+    float cx = w * 0.05f + (slot[i] / rows) * cell_w + cell_w / 2.0f;
+    float cy = h * 0.14f + (slot[i] % rows) * cell_h + cell_h / 2.0f;
+    if(bonus) cx += levelPLanetSize * BONUS_OFFSET;   // parent keeps its exact position
     bool selected = (i == selectedLevel);
 
     int global = idx[i];
     bool unlocked = IsUnlocked(levels, completed, global);
 
     SDL_Color c = selected ? PLANET_SELECTED_TINT : PLANET_NORMAL_TINT;
-    if(!unlocked) c = {110, 110, 110, 255};   // color of locked levels
+    if(!unlocked) c = {110, 110, 110, 255};
     SDL_SetTextureColorMod(sprite->texture, c.r, c.g, c.b);
-    RenderSprite_World(sprite, renderer, nullptr, cx, cy, levelPLanetSize / (sprite_w * UPSCALE_FACTOR));
+    RenderSprite_World(sprite, renderer, nullptr, cx, cy, size / (sprite_w * UPSCALE_FACTOR));
     SDL_SetTextureColorMod(sprite->texture, 255, 255, 255);
 
     char label[16];
-    snprintf(label, sizeof(label), "%d", i + 1);
-    RenderText(font, label, renderer, nullptr, cx, cy - (glyph_h - 10) * textScale / 2.0f, Alignment::Centered, textScale); // int is height ofset
+    if(bonus) snprintf(label, sizeof(label), "%dB", slot[i] + 1);
+    else      snprintf(label, sizeof(label), "%d", slot[i] + 1);
+    RenderText(font, label, renderer, nullptr, cx, cy - (glyph_h - 10) * textScale / 2.0f, Alignment::Centered, textScale);
 
-    levelTextRect[i] = {cx - levelPLanetSize / 2.0f, cy - levelPLanetSize / 2.0f, levelPLanetSize, levelPLanetSize};
+    levelTextRect[i] = {cx - size / 2.0f, cy - size / 2.0f, size, size};
 
-    if(completed[global]){
-      float mark_size = levelPLanetSize * 0.35f;
-      float mx = cx + levelPLanetSize * 0.4f; // x pos reletive to level planet
-      float my = cy - levelPLanetSize * 0.4f;
-      RenderSprite_World(completedMark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
+    if(completed[global] || !unlocked){
+      float mark_size = size * 0.35f;
+      float mx = cx + size * 0.4f;
+      float my = cy - size * 0.4f;
+      Sprite* mark = !unlocked ? lockedMark : completedMark;
+      RenderSprite_World(mark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
     }
-    if (!unlocked)
-    {
-      float mark_size = levelPLanetSize * 0.35f;
-      float mx = cx + levelPLanetSize * 0.4f;
-      float my = cy - levelPLanetSize * 0.4f;
-      RenderSprite_World(lockedMark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
-    }
-
   }
 }
 
