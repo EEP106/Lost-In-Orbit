@@ -1084,6 +1084,8 @@ static bool LevelHasPlayer(LevelData* level){
 
 static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h){
   LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
+  int idx = data->scenes.gameplay.currentLevelIndex;
+  int upscale = (idx >= 0 && idx < LEVEL_COUNT) ? LEVELS[idx].upscale : UPSCALE_FACTOR;
   
   if(!LevelHasPlayer(level)){
     return false;
@@ -1118,13 +1120,13 @@ static bool DrawWarpedScene(GameData* data, SDL_Renderer* renderer, int w, int h
     float x = player ? player->x : level->goals[0].x;
     float y = player ? player->y : level->goals[0].y;
     camera::GridToWorld(&x, &y, level);
-    x += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_x;
-    y += TILE_SIZE_PX_SCALED / 2.0f - data->camera.camera_y;
+    x += camera::TileSize() / 2.0f - data->camera.camera_x;
+    y += camera::TileSize() / 2.0f - data->camera.camera_y;
     cx = x / w;
     cy = y / h - 0.03f;
   }
 
-  if(!SHADERS::BeginWarp(renderer, {progress, cx, cy, (float)w / h})) return false;
+  if(!SHADERS::BeginWarp(renderer, {progress, cx, cy, (float)w / h, SHADERS::WarpSizeScale(upscale)})) return false;
   SDL_RenderTexture(renderer, g_scene_tex, nullptr, nullptr);
   SHADERS::EndWarp(renderer);
   return true;
