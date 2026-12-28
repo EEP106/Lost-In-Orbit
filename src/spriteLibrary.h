@@ -133,7 +133,7 @@ struct SpriteDataEntry{
 
 Sprite* GetSpriteFromID(ENTITY_ID id, Sprite* spriteBuffer);
 Sprite* GetSprite(SPRITE_ID sprite_id, Sprite* spriteBuffer);
-SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating = false);
+SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const float* animation_time, bool floating = false);
 
 namespace AssetManagement
 {

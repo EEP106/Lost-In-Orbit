@@ -154,6 +154,7 @@ void CalculateDeltaTime(float* dt, float scaler){
     *dt = NOW - PREV;
     *dt = SDL_NS_TO_SECONDS(*dt);
     *dt *= scaler;
+    if(*dt > 0.1f) *dt = 0.1f;
     PREV = NOW;
 }
 
@@ -197,7 +198,7 @@ int main() {
     
     GameData* gameData = ALLOC(arena_main, GameData);
     gameData->arena_main = arena_main;
-    gameData->ticks_total = ALLOC(arena_main, uint64_t);
+    gameData->animation_time = ALLOC(arena_main, float);
     
     int SPRITE_COUNT = 256;
     size_t IMAGE_ARENA_SIZE = MEGABYTES(1);
@@ -256,6 +257,7 @@ int main() {
     float dt_scaler = 1;
     gameData->dt = &dt;
     gameData->dt_scaler = &dt_scaler;
+    PREV = SDL_GetTicksNS();
     int dll_check_counter = 0;
     
     bool saved_once = false;

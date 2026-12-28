@@ -133,7 +133,7 @@ struct GameData {
   Sprite* spriteBuffer;
   Tileset* tilesetBuffer;
   AudioSystem audio;
-  uint64_t* ticks_total;
+  float* animation_time;
   FontAtlas font;
   FontAtlas font_Game;
   FontAtlas font_Old;

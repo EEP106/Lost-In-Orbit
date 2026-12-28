@@ -22,10 +22,10 @@ static const AnimatedTile LAVA_CREATURE_IN_LAVA[] = {
   {31, 4, 2}, // Tiled ID, frame count, framerate
 };
 
-int AnimatedTileFrame(int tile_id, uint64_t ticks_total){
+int AnimatedTileFrame(int tile_id, float animation_time){
   for(const AnimatedTile& a : LAVA_CREATURE_IN_LAVA){
     if(a.first_id == tile_id){
-      return tile_id + (int)((ticks_total * a.framerate) / FPS % a.frames);
+      return tile_id + (int)(animation_time * a.framerate) % a.frames;
     }
   }
   return tile_id;

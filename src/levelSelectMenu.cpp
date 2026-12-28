@@ -197,9 +197,9 @@ int UpdateLevelSelect(Input* input, const LevelInfo* levels, int count, const bo
 struct PlanetLayout { float x, y, size; };
 static const PlanetLayout PLANET_LAYOUT[GROUP_COUNT] = {
   //x % of screen width, y percent of screen height, size percent of sceen height
-  {0.15f, 0.5f, 0.5f},   // Normal
-  {0.5, 0.3, 0.6f},   // Lava
-  {0.5, 0.74, 0.5f},   // Ice
+  {0.15f, 0.5f, 0.4f},   // Normal
+  {0.5, 0.3, 0.4f},   // Lava
+  {0.5, 0.74, 0.4f},   // Ice
   {0.85f, 0.5f, 0.4f},   // Lava + Ice
 };
 
@@ -301,7 +301,7 @@ static void DrawList(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
     if(completed[global] || !unlocked){
       float mark_size = size * 0.35f;
       float mx = cx + size * 0.4f;
-      float my = cy - size * 0.4f;
+      float my = cy + size * 0.35f;
       Sprite* mark = !unlocked ? lockedMark : completedMark;
       RenderSprite_World(mark, renderer, nullptr, mx, my, mark_size / (mark_w * UPSCALE_FACTOR));
     }

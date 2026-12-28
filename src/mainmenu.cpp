@@ -121,10 +121,9 @@ void UpdateMenu(GameData* data){
   }
 }
 
-void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, Input* input, const uint64_t* ticks_total){
+void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, Input* input, const float* animation_time){
   LayoutButtons(mainmenu);
-  float ticks = (float)(*ticks_total) / FPS;
-
+  
   Sprite* horizon = mainmenu->background_horizon;
   float scale = std::max(g_screen_w / horizon->width, g_screen_h / horizon->height) / UPSCALE_FACTOR;
   scale *= 1.2f;
@@ -135,7 +134,7 @@ void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, 
   float offset_x = center_x - mouse_x;
   float offset_y = center_y - mouse_y;
   
-  SHADERS::BeginRipple(renderer, 5, {ticks, 0.004f, 3.0f, 0.4f, 0.0f});
+  SHADERS::BeginRipple(renderer, 5, {*animation_time, 0.004f, 3.0f, 0.4f, 0.0f});
   RenderSprite_World(GetSprite(SPRITE_ID::Menu_Horizon, spriteBuffer), renderer, NULL, center_x, center_y, scale);
   SHADERS::EndRipple(renderer);
 

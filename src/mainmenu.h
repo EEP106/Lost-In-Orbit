@@ -28,4 +28,4 @@ struct MainMenu {
 
 void InitializeMenu(MainMenu* mainmenu, Sprite* spriteBuffer, FontAtlas* font, Memory::Arena* arena_main);
 void UpdateMenu(GameData* data);
-void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, Input* input, const uint64_t* ticks_total);
+void DrawMenu(MainMenu* mainmenu, SDL_Renderer* renderer, Sprite* spriteBuffer, Input* input, const float* animation_time);

@@ -58,43 +58,52 @@ static float randomAlienNoiseTime = distribution(rng);
 // Every level needs it's path here
 static const LevelInfo LEVELS[] = {
   // Normal
-  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move", 3, LevelGroup::Normal},
-  {"assets/levels/level_02.tmj", "Press ESC for the full controls", 3, LevelGroup::Normal},
-  {"assets/levels/level_03.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ", 3, LevelGroup::Normal},
-  {"assets/levels/level_05.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_06.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 3, LevelGroup::Normal},
-  {"assets/levels/level_08.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_09.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",3, LevelGroup::Normal},
-  {"assets/levels/level_11.tmj", "Press the MAP button in the pause menu to play or replay another level", 3, LevelGroup::Normal},
-  {"assets/levels/level_12.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_13.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_14.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_14_bonus.tmj", "", 3, LevelGroup::Normal},
-  {"assets/levels/level_15.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_01.tmj", "Arrow keys/WASD to move", 5, LevelGroup::Normal},
+  {"assets/levels/level_02.tmj", "Press ESC for the full controls", 5, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ", 5, LevelGroup::Normal},
+  {"assets/levels/level_05.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_06.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 5, LevelGroup::Normal},
+  {"assets/levels/level_08.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_09.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",5, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "Press the MAP button in the pause menu to play or replay another level", 5, LevelGroup::Normal},
+  {"assets/levels/level_12.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_13.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_14.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_14_bonus.tmj", "", 5, LevelGroup::Normal},
+  {"assets/levels/level_15.tmj", "", 5, LevelGroup::Normal},
 
   // Lava
-  {"assets/levels/Lava_level_01.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_02.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_03.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_04.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_04_bonus.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_05.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_06.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_07.tmj", "", 3, LevelGroup::Lava},
-  {"assets/levels/Lava_level_08.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_01.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_02.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_03.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_04.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_04_bonus.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_05.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_06.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_07.tmj", "", 5, LevelGroup::Lava},
+  {"assets/levels/Lava_level_08.tmj", "", 5, LevelGroup::Lava},
 
   // Ice
-  // {"assets/levels/Ice_level_01.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_01.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_02.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_03.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_04.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_05.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_06.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_07.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_08.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_09.tmj", "", 5, LevelGroup::Ice},
+  {"assets/levels/Ice_level_10.tmj", "", 3, LevelGroup::Ice},
 
   // Lava + Ice
-  // {"assets/levels/LavaIce_level_01.tmj", "", 3, LevelGroup::LavaIce},
+  // {"assets/levels/LavaIce_level_01.tmj", "", 5, LevelGroup::LavaIce},
 
   // Hiden
-  {"assets/levels/level_end.tmj",  "THANK YOU FOR PLAYING!", 3, LevelGroup::Hidden},
-  {"assets/levels/level_Test.tmj", "Test level", 3, LevelGroup::Hidden},
+  {"assets/levels/level_end.tmj",  "THANK YOU FOR PLAYING!", 5, LevelGroup::Hidden},
+  {"assets/levels/level_Test.tmj", "Test level", 5, LevelGroup::Hidden},
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
@@ -207,7 +216,7 @@ extern "C" {
     SDL_DestroySurface(icon);
   }
     data->editor_data.editor.object_to_place_id = ENTITY_ID::LAVACREATURE;
-    *data->ticks_total = 0;
+    *data->animation_time = 0.0f;
     DEV::Initialize(window, renderer);
     InitializeAudioSystem(&data->audio, data->arena_main);
     AssetManagement::LoadAllSFX(&data->audio);
@@ -542,6 +551,8 @@ extern "C" {
 
     if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
       ResetKeyHeldTime(input, SDL_SCANCODE_Z);
+      input->queuedMoveInput = {0, 0};
+
       if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
         if (!are_entities_acting){
           Redo(commandBuffer, GetCurrentLevel(gameplay));
@@ -588,6 +599,7 @@ extern "C" {
         Undo(commandBuffer, level);
         commandBuffer->head = commandBuffer->index;
         commandBuffer->queueHead = commandBuffer->index;
+        input->queuedMoveInput = {0, 0};
         StopSFX(SFX_ID::ICE_SLIDE);
       }
 
@@ -798,6 +810,7 @@ extern "C" {
 
     if (player == nullptr){
       Undo(commandBuffer, level);
+      input->queuedMoveInput = {0, 0};
       return;
     }
     
@@ -826,14 +839,6 @@ extern "C" {
     gameplay->currentAction.StoreActionBuffer(actions);
     gameplay->currentAction.Step(commandBuffer, level);
 
-    // Interrupt movement animations
-    for(int i = 0; i < level->entityCount; i++){
-      ENTITY_ID id = level->entityBuffer[i].id;
-      if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
-        level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
-      }
-    }
-
     float playerFloating = IsWalkable(player->x, player->y, level) ? 1.0f : 0.9f;
     PlaySFX(SFX_ID::SLIME_WALK, 1.0f, playerFloating ? randomFloatingPitch() : randomPitch());
     
@@ -851,7 +856,7 @@ extern "C" {
     if(!is_paused){
       bool speeding_up = data->scene_current == SCENE_TYPES::GAME &&
       data->input.keys_current[SDL_SCANCODE_SPACE];
-      *data->ticks_total += speeding_up ? SPEED_UP_MULTIPLIER : 1;
+      *data->animation_time += dt * (speeding_up ? SPEED_UP_MULTIPLIER : 1.0f);
     }
     
     if(KeyPressed(&data->input, SDL_SCANCODE_F1)){
@@ -1054,7 +1059,7 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
           SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
           SDL_RenderClear(renderer);
         }
-        else DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
+        else DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->animation_time);
       break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;
@@ -1063,11 +1068,11 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         Sprite* level_background = GetSprite(SPRITE_ID::Space_Test_Background, data->spriteBuffer);
         int w, h;
         SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
-        float ticks = (float)(*data->ticks_total) / FPS;   // freezes while paused
+        float animation_time = *data->animation_time;   // freezes while paused
         
         float scale = std::max((float)w / level_background->width, (float)h / level_background->height) / UPSCALE_FACTOR;
         scale *= 1.02f; // 2% scale up so the ripple effect doesn't show the edges of the background sprite
-        SHADERS::BeginRipple(renderer, 0, {ticks, 0.004f, 3.0f, 1.2f, 0.0f});
+        SHADERS::BeginRipple(renderer, 0, {animation_time, 0.004f, 3.0f, 1.2f, 0.0f});
         RenderSprite_World(level_background, renderer, nullptr, w / 2.0f, h / 2.0f, scale);
         SHADERS::EndRipple(renderer);
         
@@ -1078,15 +1083,15 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*2.2);
         float asteroid_speed = 0.007f;
         
-        float background_asset_x = -0.15f + fmodf(ticks * asteroid_speed, 1.4f);
+        float background_asset_x = -0.15f + fmodf(animation_time * asteroid_speed, 1.4f);
         float background_asset_y = 0.3f;
-        SHADERS::BeginRipple(renderer, 1, {ticks, 0.01f, 2.0f, 0.6f, 1.0f});
+        SHADERS::BeginRipple(renderer, 1, {animation_time, 0.01f, 2.0f, 0.6f, 1.0f});
         RenderSprite_World(background_asset, renderer, nullptr, w * background_asset_x, h * background_asset_y, asset_scale_background_asset);
         SHADERS::EndRipple(renderer);
         
-        float background_asset_2_x = 1.15f - fmodf(ticks * asteroid_speed, 1.4f);
+        float background_asset_2_x = 1.15f - fmodf(animation_time * asteroid_speed, 1.4f);
         float background_asset_2_y = 0.8f;
-        SHADERS::BeginRipple(renderer, 2, {ticks, 0.01f, 2.0f, 0.6f, 3.0f});
+        SHADERS::BeginRipple(renderer, 2, {animation_time, 0.01f, 2.0f, 0.6f, 3.0f});
         RenderSprite_World(background_asset_2, renderer, nullptr, w * background_asset_2_x, h * background_asset_2_y, asset_scale_background_asset_2);
         SHADERS::EndRipple(renderer);
         
