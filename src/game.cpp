@@ -542,6 +542,8 @@ extern "C" {
 
     if(KeyPressed(input, SDL_SCANCODE_Z) || KeyHeld_ForTime(input, SDL_SCANCODE_Z, UNDO_REPEAT_TIME / (speed_factor * 2))){
       ResetKeyHeldTime(input, SDL_SCANCODE_Z);
+      input->queuedMoveInput = {0, 0};
+
       if(KeyHeld(input, SDL_SCANCODE_LSHIFT)){
         if (!are_entities_acting){
           Redo(commandBuffer, GetCurrentLevel(gameplay));
@@ -588,6 +590,7 @@ extern "C" {
         Undo(commandBuffer, level);
         commandBuffer->head = commandBuffer->index;
         commandBuffer->queueHead = commandBuffer->index;
+        input->queuedMoveInput = {0, 0};
         StopSFX(SFX_ID::ICE_SLIDE);
       }
 
@@ -798,6 +801,7 @@ extern "C" {
 
     if (player == nullptr){
       Undo(commandBuffer, level);
+      input->queuedMoveInput = {0, 0};
       return;
     }
     
