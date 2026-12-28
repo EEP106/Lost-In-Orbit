@@ -594,48 +594,7 @@ extern "C" {
     if (hasMoveInputToQueue && !hasMoveInputQueued && !sameAsCurrent){
       input->queuedMoveInput = moveInputToQueue;
     }
-    
-    if(level->goalCount > 0){
-      int goals_reached = 0;
-      for (int i = 0; i < level->goalCount; i++) {
-        Goal goal = level->goals[i];
-        Entity* entity = GetEntity(level, goal.x, goal.y);
-        if(entity == nullptr){
-          break;
-        }
-        else if(HasBehaviour(entity, Behaviour::IS_PLAYER)){
-          goals_reached++;
-        }
-      }
-      if(goals_reached == level->goalCount && !are_entities_acting){
-        int done = gameplay->currentLevelIndex;
-        const bool bonus = IsBonusLevel(LEVELS[done]);
-
-        bool go_to_select = bonus || (LEVELS[done].group != LevelGroup::Hidden && IsLastMainLevelOfGroup(done));
-
-        if(!gameplay->levelCompleted[done]){
-          const bool tutorial_was_done = completed_tutorial;
-          gameplay->levelCompleted[done] = true;
-          SaveProgress(gameplay);
-          completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
-
-          if(!tutorial_was_done && completed_tutorial) go_to_select = true;
-        }
-
-        if(go_to_select){
-          PlaySFX(SFX_ID::GOAL);
-          g_goto_level_select = true;
-          return;
-        }
-      }
-      int next_level = NextMainLevel(gameplay->currentLevelIndex);
-      if(goals_reached == level->goalCount && !are_entities_acting && gameplay->pending_level < 0 && next_level >= 0){
-        PlaySFX(SFX_ID::GOAL);
-        gameplay->pending_level = next_level;
-      return;
-      }
-    }
-    
+        
     float progressPreTick = 0;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
@@ -762,6 +721,44 @@ extern "C" {
       }
     }
 
+    Entity* player = GetActiveEntity(gameplay);
+
+    if (player != nullptr and entityHasNoLongerActing){
+      for(int i = 0; i < level->goalCount; i++){
+        Goal& goal = level->goals[i];
+        if (player->x != goal.x) continue;
+        if (player->y != goal.y) continue;
+
+        int levelIndex = gameplay->currentLevelIndex;
+        const LevelInfo& currentLevel = LEVELS[levelIndex];
+        bool isBonusLevel = IsBonusLevel(currentLevel);
+        bool isPlanetLastLevel = currentLevel.group != LevelGroup::Hidden && IsLastMainLevelOfGroup(levelIndex);
+
+        bool isLastTutorialLevel = false;
+        if (!gameplay->levelCompleted[levelIndex]){
+          const bool tutorial_was_done = completed_tutorial;
+          gameplay->levelCompleted[levelIndex] = true;
+          SaveProgress(gameplay);
+          completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
+
+          if(!tutorial_was_done && completed_tutorial) isLastTutorialLevel = true;
+        }
+
+        if (isBonusLevel || isPlanetLastLevel || isLastTutorialLevel){
+          PlaySFX(SFX_ID::GOAL);
+          g_goto_level_select = true;
+          return;
+        }
+       
+        int next_level = NextMainLevel(gameplay->currentLevelIndex);
+        if(gameplay->pending_level < 0 && next_level >= 0){
+          PlaySFX(SFX_ID::GOAL);
+          gameplay->pending_level = next_level;
+        return;
+        }
+      }
+    }
+
     if (entityHasNoLongerActing){
       gameplay->currentAction.Step(commandBuffer, level);
       return;
@@ -780,8 +777,6 @@ extern "C" {
     if(are_entities_acting){
       return;
     }
-
-    Entity* player = GetActiveEntity(gameplay);
 
     if (player == nullptr){
       Undo(commandBuffer, level);
