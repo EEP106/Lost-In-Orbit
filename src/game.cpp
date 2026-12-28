@@ -476,6 +476,25 @@ extern "C" {
     return {0, 0};
   }
 
+  bool AreEntitiesSliding(LevelData* level){
+    for (int i = 0; i < level->entityCount; i++){
+      const Entity& entity = level->entityBuffer[i];
+      if (!entity.active) continue;
+      if (entity.action != Actions::MOVING) continue;
+
+      if (entity.progress_01 < 0.5){
+        if (!IsSlippery(entity.x, entity.y, level)) continue;
+        return true;
+      }
+      else {
+        if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
+        return true;
+      }
+    }
+    
+    return false;
+  }
+
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     LevelData *level = GetCurrentLevel(gameplay);
     CommandBuffer* commandBuffer = gameplay->commandBuffer;
@@ -603,48 +622,7 @@ extern "C" {
     if (hasMoveInputToQueue && !hasMoveInputQueued && !sameAsCurrent){
       input->queuedMoveInput = moveInputToQueue;
     }
-    
-    if(level->goalCount > 0){
-      int goals_reached = 0;
-      for (int i = 0; i < level->goalCount; i++) {
-        Goal goal = level->goals[i];
-        Entity* entity = GetEntity(level, goal.x, goal.y);
-        if(entity == nullptr){
-          break;
-        }
-        else if(HasBehaviour(entity, Behaviour::IS_PLAYER)){
-          goals_reached++;
-        }
-      }
-      if(goals_reached == level->goalCount && !are_entities_acting){
-        int done = gameplay->currentLevelIndex;
-        const bool bonus = IsBonusLevel(LEVELS[done]);
-
-        bool go_to_select = bonus || (LEVELS[done].group != LevelGroup::Hidden && IsLastMainLevelOfGroup(done));
-
-        if(!gameplay->levelCompleted[done]){
-          const bool tutorial_was_done = completed_tutorial;
-          gameplay->levelCompleted[done] = true;
-          SaveProgress(gameplay);
-          completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
-
-          if(!tutorial_was_done && completed_tutorial) go_to_select = true;
-        }
-
-        if(go_to_select){
-          PlaySFX(SFX_ID::GOAL);
-          g_goto_level_select = true;
-          return;
-        }
-      }
-      int next_level = NextMainLevel(gameplay->currentLevelIndex);
-      if(goals_reached == level->goalCount && !are_entities_acting && gameplay->pending_level < 0 && next_level >= 0){
-        PlaySFX(SFX_ID::GOAL);
-        gameplay->pending_level = next_level;
-      return;
-      }
-    }
-    
+        
     float progressPreTick = 0;
     for (int i = 0; i < level->entityCount; i++){
       Entity* entity = &entityBuffer[i];
@@ -746,12 +724,8 @@ extern "C" {
       }
     }
 
-    // Play the ice slide midway into moving onto ice.
-    if (progressPreTick < 0.5 && progresPostTick >= 0.5){
-      Action& action = gameplay->currentAction;
-      ActionBuffer* buffer = action.actionBuffer;
-      if (buffer == nullptr) return;
-      if (buffer->slidingDuringStep[action.currentStep - 1]){
+    if (are_entities_acting){
+      if (AreEntitiesSliding(level)){
         PlaySFXContinous(SFX_ID::ICE_SLIDE, 1, randomLowPitch());
       }
       else{
@@ -768,6 +742,44 @@ extern "C" {
         entity->y = entity->y_next;
         entity->facing_previous = entity->facing_current;
         entity->progress_01 = 0;
+      }
+    }
+
+    Entity* player = GetActiveEntity(gameplay);
+
+    if (player != nullptr and entityHasNoLongerActing){
+      for(int i = 0; i < level->goalCount; i++){
+        Goal& goal = level->goals[i];
+        if (player->x != goal.x) continue;
+        if (player->y != goal.y) continue;
+
+        int levelIndex = gameplay->currentLevelIndex;
+        const LevelInfo& currentLevel = LEVELS[levelIndex];
+        bool isBonusLevel = IsBonusLevel(currentLevel);
+        bool isPlanetLastLevel = currentLevel.group != LevelGroup::Hidden && IsLastMainLevelOfGroup(levelIndex);
+
+        bool isLastTutorialLevel = false;
+        if (!gameplay->levelCompleted[levelIndex]){
+          const bool tutorial_was_done = completed_tutorial;
+          gameplay->levelCompleted[levelIndex] = true;
+          SaveProgress(gameplay);
+          completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
+
+          if(!tutorial_was_done && completed_tutorial) isLastTutorialLevel = true;
+        }
+
+        if (isBonusLevel || isPlanetLastLevel || isLastTutorialLevel){
+          PlaySFX(SFX_ID::GOAL);
+          g_goto_level_select = true;
+          return;
+        }
+       
+        int next_level = NextMainLevel(gameplay->currentLevelIndex);
+        if(gameplay->pending_level < 0 && next_level >= 0){
+          PlaySFX(SFX_ID::GOAL);
+          gameplay->pending_level = next_level;
+        return;
+        }
       }
     }
 
@@ -789,8 +801,9 @@ extern "C" {
     if(are_entities_acting){
       return;
     }
-
-    Entity* player = GetActiveEntity(gameplay);
+    else{
+      StopSFX(SFX_ID::ICE_SLIDE);
+    }
 
     if (player == nullptr){
       Undo(commandBuffer, level);
@@ -946,7 +959,7 @@ extern "C" {
           PauseSFX(SFX_ID::ICE_SLIDE);
         }
         else if (action.actionBuffer != nullptr &&
-                 action.actionBuffer->slidingDuringStep[action.currentStep]){
+                 AreEntitiesSliding(GetCurrentLevel(&data->scenes.gameplay))){
           ResumeSFX(SFX_ID::ICE_SLIDE);
         }
       }
