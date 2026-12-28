@@ -49,6 +49,8 @@ static bool show_grid = false;
 static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
+static bool g_goto_level_select = false;
+static bool g_select_from_completion = false;
 static bool g_intro_ended = false;
 static bool Paused = false;
 static float randomAlienNoiseTime = distribution(rng);
@@ -112,6 +114,14 @@ static int NextMainLevel(int index){
     if(!IsBonusLevel(LEVELS[i])) return i;
   }
   return -1;
+}
+
+static bool GroupCompleted(const Gameplay* gameplay, LevelGroup group){
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    if(LEVELS[i].group != group || IsBonusLevel(LEVELS[i])) continue;
+    if(!gameplay->levelCompleted[i]) return false;
+  }
+  return true;
 }
 
 static const char* SAVE_PATH = "savegame.txt";
@@ -601,8 +611,20 @@ extern "C" {
       if(goals_reached == level->goalCount && !are_entities_acting){
         int done = gameplay->currentLevelIndex;
         if(!gameplay->levelCompleted[done]){
+          const bool tutorial_was_done = completed_tutorial;
           gameplay->levelCompleted[done] = true;
           SaveProgress(gameplay);
+          completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
+
+          if(!IsBonusLevel(LEVELS[done])){
+            bool tutorial_finished = !tutorial_was_done && completed_tutorial;
+            bool planet_finished = LEVELS[done].group != LevelGroup::Hidden && GroupCompleted(gameplay, LEVELS[done].group);
+            if(tutorial_finished || planet_finished){
+              PlaySFX(SFX_ID::GOAL);
+              g_goto_level_select = true;
+              return;
+            }
+          }
         }
       }
       int next_level = NextMainLevel(gameplay->currentLevelIndex);
@@ -903,7 +925,7 @@ extern "C" {
           transition->state = Transition::FadeTo;
           transition->fade_time_elapsed = 0;
           transition->fade_time_duration = 0.9f;
-  }
+        }
       if(KeyPressed(&data->input, SDL_SCANCODE_ESCAPE) && !transition->level_warp){
         gameplay->paused = !gameplay->paused;
         muffleSong(gameplay->paused);
@@ -919,8 +941,15 @@ extern "C" {
         }
       }
       if(gameplay->paused){ UpdatePauseMenu(data); }
-      else if(!transition->level_warp){ 
-        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt); }
+      else if(!transition->level_warp){
+        UpdateGame(gameplay, &data->input, data->arena_scratch, data->arena_commands, data->arena_entities, dt);
+        if(g_goto_level_select){
+          g_goto_level_select = false;
+          g_select_from_completion = true;
+          gameplay->paused = false;
+          ChangeScene(data, SCENE_TYPES::LEVELSELECT);
+        }
+      }
       break;
       case SCENE_TYPES::CREDITS:
       break;
@@ -928,12 +957,14 @@ extern "C" {
         if(transition->state == Transition::FadeTo) break;
         int picked = UpdateLevelSelect(&data->input, LEVELS, LEVEL_COUNT, gameplay->levelCompleted);
         if(picked == LEVELSELECT_BACK){
-          SCENE_TYPES back = data->scene_previous;
+          SCENE_TYPES back = g_select_from_completion ? SCENE_TYPES::MAINMENU : data->scene_previous;
+          g_select_from_completion = false;
           g_keep_level = (back == SCENE_TYPES::GAME);
           ChangeScene(data, back);
           muffleSong(data->scenes.gameplay.paused);
         }
         else if(picked >= 0){
+          g_select_from_completion = false;
           gameplay->currentLevelIndex = picked;
           gameplay->paused = false;
           g_keep_level = false;
