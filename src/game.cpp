@@ -87,7 +87,16 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/Lava_level_08.tmj", "", 3, LevelGroup::Lava},
 
   // Ice
-  // {"assets/levels/Ice_level_01.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_01.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_02.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_03.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_04.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_05.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_06.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_07.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_08.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_09.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_10.tmj", "", 2, LevelGroup::Ice},
 
   // Lava + Ice
   // {"assets/levels/LavaIce_level_01.tmj", "", 3, LevelGroup::LavaIce},
