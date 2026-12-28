@@ -4,15 +4,22 @@
 #include "gameState.h"
 
 void SnapEntityToEndOfAction(Entity* entity){
-  entity->x_prev = entity->x;
-  entity->y_prev = entity->y;
+  entity->x = entity->x_next;
+  entity->y = entity->y_next;
   entity->facing_previous = entity->facing_current;
   entity->progress_01 = 0;
   entity->action = Actions::NONE;}
   
   Entity* GetActiveEntity(Gameplay* gameplay){
-    if (gameplay->activePlayerIndex < 0) return nullptr;
-    return gameplay->activePlayerBuffer[gameplay->activePlayerIndex];
+    LevelData* level = GetCurrentLevel(gameplay);
+    for (int i = 0; i < level->entityCount; i++){
+      Entity* entity = &level->entityBuffer[i];
+      if (!HasBehaviour(entity, IS_PLAYER)) continue;
+
+      return entity;
+    }
+
+    return nullptr;
   }
   
   bool IsActing(Entity* e){
@@ -21,7 +28,7 @@ void SnapEntityToEndOfAction(Entity* entity){
   }
   
   bool IsMoving(Entity* e){
-    return e->x != e->x_prev || e->y != e->y_prev;
+    return e->x_next != e->x || e->y_next != e->y;
   }
   
   bool HasBehaviour(Entity* entity, Behaviour flags){
@@ -35,7 +42,7 @@ void SnapEntityToEndOfAction(Entity* entity){
       assert(false);
       break;
       case ENTITY_ID::PLAYER:
-      SetBehaviour(entity, (Behaviour)(CAN_ROTATE | CAN_MOVE | IS_PLAYER | RESPOND_TO_INPUT | SUPPORTABLE));
+      SetBehaviour(entity, (Behaviour)(CAN_ROTATE | CAN_MOVE | IS_PLAYER | RESPOND_TO_INPUT | STICKY));
       //AddBehaviour(entity, Behaviour::JUMPS);
       entity->strength = 999;
       break;  
@@ -46,7 +53,7 @@ void SnapEntityToEndOfAction(Entity* entity){
       SetBehaviour(entity, (Behaviour)CAN_MOVE);
       break;
       case ENTITY_ID::SLIME:
-      SetBehaviour(entity, (Behaviour)(CAN_MOVE | SUPPORTABLE));
+      SetBehaviour(entity, (Behaviour)(CAN_MOVE | STICKY));
         break;
     }
   }

@@ -102,6 +102,11 @@ for(int i = 0; i < level->goalCount; i++){
 }
 
 bool IsEntityBelowOtherEntity(Entity* a, Entity* b){
+  // Use _next so it works when we move onto the other entities.
+  if (a->x_next == b->x_next && a->y_next == b->y_next){
+    // Assumes only one of the entities can fall.
+    return a->action == Actions::FALLING || a->action == Actions::MELTING;
+  }
   return a->y < b->y;
 }
 
@@ -129,7 +134,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
   std::sort(SortedEntities, SortedEntities + lvl->entityCount, IsEntityBelowOtherEntity);
   
   Gameplay* gameplay = &data->scenes.gameplay;
-  Entity* activeEntity = gameplay->activePlayerBuffer[gameplay->activePlayerIndex];
+  Entity* activeEntity = GetActiveEntity(gameplay);
   
   for (int i = 0; i < lvl->entityCount; i++) {
     Entity* entity = SortedEntities[i];
@@ -142,33 +147,32 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     float scale = 1;
     float alpha = 1;
     switch (entity->action) {
-
       case Actions::NONE:
+      case Actions::MELTING:
         break;
       case Actions::MOVING:
-        x_animated = std::lerp(entity->x_prev, entity->x, entity->progress_01);
-        y_animated = std::lerp(entity->y_prev, entity->y, entity->progress_01);
+        x_animated = std::lerp(entity->x, entity->x_next, entity->progress_01);
+        y_animated = std::lerp(entity->y, entity->y_next, entity->progress_01);
         break;
       case Actions::FALLING:
         scale = std::lerp(1.0, 0.8, entity->progress_01);
         alpha = std::lerp(1.0, 0.0, entity->progress_01);
         break;
     }
+    
     bool floating = !IsWalkable(entity->x, entity->y, lvl);
     if(entity->action == Actions::MOVING){
-      floating = floating || !IsWalkable(entity->x_prev, entity->y_prev, lvl); // also float when moving from a non walkable tile to a walkable tile
+      floating = floating || !IsWalkable(entity->x_next, entity->y_next, lvl); // also float when moving to a non walkable tile from a walkable tile
     }
     SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
 
-    bool dissolving = entity->action == Actions::FALLING && IsLava(entity->x, entity->y, lvl);
-    if(dissolving && (entity->id == ENTITY_ID::SLIME || entity->id == ENTITY_ID::LAVACREATURE)){
+    bool melting = entity->action == Actions::MELTING;
+    if(melting && (entity->id == ENTITY_ID::SLIME || entity->id == ENTITY_ID::LAVACREATURE)){
       SPRITE_ID melt_id = entity->id == ENTITY_ID::SLIME ? SPRITE_ID::Slime_Melt : SPRITE_ID::Lava_Creature_Melting;
       Sprite* melt = GetSprite(melt_id, data->spriteBuffer);
       int count = GetSpriteCount(melt);
       int frame = std::min((int)(entity->progress_01 * count), count - 1);
       sprite = {frame, melt};
-      scale = 1.0f;   // no shrink/fade, the animation does the work
-      alpha = 1.0f;
     }
 
     float shake_x = 0;
