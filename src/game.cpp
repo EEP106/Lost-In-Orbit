@@ -467,6 +467,25 @@ extern "C" {
     return {0, 0};
   }
 
+  bool AreEntitiesSliding(LevelData* level){
+    for (int i = 0; i < level->entityCount; i++){
+      const Entity& entity = level->entityBuffer[i];
+      if (!entity.active) continue;
+      if (entity.action != Actions::MOVING) continue;
+
+      if (entity.progress_01 < 0.5){
+        if (!IsSlippery(entity.x, entity.y, level)) continue;
+        return true;
+      }
+      else {
+        if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
+        return true;
+      }
+    }
+    
+    return false;
+  }
+
   void UpdateGame(Gameplay* gameplay, Input* input, Arena* arena_scratch, Arena* arena_commands, Arena* arena_entities, const float dt){
     LevelData *level = GetCurrentLevel(gameplay);
     CommandBuffer* commandBuffer = gameplay->commandBuffer;
@@ -696,12 +715,8 @@ extern "C" {
       }
     }
 
-    // Play the ice slide midway into moving onto ice.
-    if (progressPreTick < 0.5 && progresPostTick >= 0.5){
-      Action& action = gameplay->currentAction;
-      ActionBuffer* buffer = action.actionBuffer;
-      if (buffer == nullptr) return;
-      if (buffer->slidingDuringStep[action.currentStep - 1]){
+    if (are_entities_acting){
+      if (AreEntitiesSliding(level)){
         PlaySFXContinous(SFX_ID::ICE_SLIDE, 1, randomLowPitch());
       }
       else{
@@ -776,6 +791,9 @@ extern "C" {
             
     if(are_entities_acting){
       return;
+    }
+    else{
+      StopSFX(SFX_ID::ICE_SLIDE);
     }
 
     if (player == nullptr){
@@ -932,7 +950,7 @@ extern "C" {
           PauseSFX(SFX_ID::ICE_SLIDE);
         }
         else if (action.actionBuffer != nullptr &&
-                 action.actionBuffer->slidingDuringStep[action.currentStep]){
+                 AreEntitiesSliding(GetCurrentLevel(&data->scenes.gameplay))){
           ResumeSFX(SFX_ID::ICE_SLIDE);
         }
       }
