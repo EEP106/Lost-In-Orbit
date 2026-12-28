@@ -93,6 +93,9 @@ void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
 
   g_audioSystem->enableSoundEffects = true;
 
+  g_audioSystem->songSound_1 = nullptr;
+  g_audioSystem->songSound_2 = nullptr;
+
   audio->initialized = true;
 }
 
@@ -140,19 +143,57 @@ void PlaySFX(SFX_ID id, float volume, float pitch){
 
 void PlaySong(SONG_ID id){
 
+
   g_audioSystem->song_id = id;
+
+  printf("\n=== PlaySong(%d) ===\n", (int)id);
+
+  printf("song: %p\n",
+      (void*)g_audioSystem->song);
+
+  printf("song_channel: %p\n",
+      (void*)g_audioSystem->song_channel);
+
+  printf("musicChannel_1: %p\n",
+      (void*)g_audioSystem->musicChannel_1);
+
+  printf("musicChannel_2: %p\n",
+      (void*)g_audioSystem->musicChannel_2);
+
+  printf("currentChannel: %p\n",
+      (void*)g_audioSystem->currentChannel);
+
+  if (id == SONG_ID::NONE) {
+    printf("id = None \n");
+    stopCurrentSong();
+    g_audioSystem->song_id = SONG_ID::NONE;
+    return;
+  }
 
   printf("PlaySong(%d)\n", (int)id);
 
   if(g_audioSystem->song != nullptr){
-    FMOD_Channel_Stop(g_audioSystem->song_channel);
+
+    if (g_audioSystem->song_channel != nullptr) {
+      FMOD_Channel_Stop(g_audioSystem->song_channel);
+      g_audioSystem->song_channel = nullptr;
+    }
+
     FMOD_Sound_Release(g_audioSystem->song);
+    g_audioSystem->song = nullptr;
+
   }
+
   FMOD_SYSTEM* system = g_audioSystem->sound_system;
   const char* song_name;
   switch (id) {
     case SONG_ID::THEME:
       song_name = "assets/audio/music/Main_menu.ogg";
+      FMOD_Channel_Stop(g_audioSystem->musicChannel_1);
+      FMOD_Channel_Stop(g_audioSystem->musicChannel_2);
+      g_audioSystem->musicChannel_1 = nullptr;
+      g_audioSystem->musicChannel_2 = nullptr;
+      g_audioSystem->currentChannel = nullptr;
       break;
     case SONG_ID::BACKGROUND_1:
       song_name = "assets/audio/music/background_1.ogg";
@@ -162,9 +203,6 @@ void PlaySong(SONG_ID id){
       break;
     case SONG_ID::BACKGROUND_3:
       song_name = "assets/audio/music/background_3.ogg";
-      break;
-    case SONG_ID::NONE:
-      FMOD_Channel_Stop(g_audioSystem->song_channel);
       break;
     default:
       song_name = "assets/audio/music/homm2Song.ogg";
@@ -183,8 +221,13 @@ void PlaySong(SONG_ID id){
     ? &g_audioSystem->musicChannel_2
     : &g_audioSystem->musicChannel_1;
 
+    FMOD_SOUND* toSongSound =
+      g_audioSystem->nextChannel
+    ? g_audioSystem->songSound_1
+    : g_audioSystem->songSound_2;
+
     // Need to put in FMOD_LOOP_OFF so it doesn't loop infinitely
-    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_OFF, nullptr, &newSong);
+    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_OFF, nullptr, &toSongSound);
     FMOD_RESULT playResult = FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
 
     g_audioSystem->currentChannel = *toMusicChannel;
@@ -318,10 +361,12 @@ float getDefaultMusicVolume(SONG_ID song) {
     case SONG_ID::BACKGROUND_3: {
       return 0.25;
     }
+    case SONG_ID::NONE: {
+      return 0.0f;
+    }
     default:
       break;
   }
-  assert(false && "getDefaultMusicVolume called and returned false");
   return false;
 }
 
@@ -338,6 +383,19 @@ void enableAllSoundEffects() {
     g_audioSystem->enableSoundEffects = false;
   } else {
     g_audioSystem->enableSoundEffects = true;
+  }
+}
+
+void stopCurrentSong() {
+  printf("stopCurrentSong is called \n");
+  if (g_audioSystem->song_channel != nullptr) {
+    FMOD_Channel_Stop(g_audioSystem->song_channel);
+    g_audioSystem->song_channel = nullptr;
+  }
+
+  if (g_audioSystem->song != nullptr) {
+    FMOD_Sound_Release(g_audioSystem->song);
+    g_audioSystem->song = nullptr;
   }
 }
 
