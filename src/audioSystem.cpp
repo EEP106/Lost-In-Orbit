@@ -204,6 +204,9 @@ void ResumeSFX(SFX_ID id){
 
 void PlaySong(SONG_ID id){
 
+  // Before playing song
+  printf("Current Song Memory check\n");
+  CheckMemoryLeakAudio();
 
   g_audioSystem->song_id = id;
 
@@ -248,14 +251,14 @@ void PlaySong(SONG_ID id){
   FMOD_SYSTEM* system = g_audioSystem->sound_system;
   const char* song_name;
   switch (id) {
-    case SONG_ID::THEME:
+    case SONG_ID::THEME: {
       song_name = "assets/audio/music/Main_menu.ogg";
-      FMOD_Channel_Stop(g_audioSystem->musicChannel_1);
-      FMOD_Channel_Stop(g_audioSystem->musicChannel_2);
-      g_audioSystem->musicChannel_1 = nullptr;
-      g_audioSystem->musicChannel_2 = nullptr;
+
+      ReleaseMusic(g_audioSystem->musicChannel_1,g_audioSystem->songSound_1);
+      ReleaseMusic(g_audioSystem->musicChannel_2,g_audioSystem->songSound_2);
       g_audioSystem->currentChannel = nullptr;
       break;
+    }
     case SONG_ID::BACKGROUND_1:
       song_name = "assets/audio/music/background_1.ogg";
       break;
@@ -270,7 +273,6 @@ void PlaySong(SONG_ID id){
       break;
   }
   if (id == SONG_ID::BACKGROUND_1 || id == SONG_ID::BACKGROUND_2 || id == SONG_ID::BACKGROUND_3) {
-    FMOD_SOUND* newSong = nullptr;
 
     FMOD_CHANNEL* fromMusicChannel =
       g_audioSystem->nextChannel
@@ -282,14 +284,17 @@ void PlaySong(SONG_ID id){
     ? &g_audioSystem->musicChannel_2
     : &g_audioSystem->musicChannel_1;
 
-    FMOD_SOUND* toSongSound =
+    FMOD_SOUND** toSongSound =
       g_audioSystem->nextChannel
-    ? g_audioSystem->songSound_1
-    : g_audioSystem->songSound_2;
+    ? &g_audioSystem->songSound_1
+    : &g_audioSystem->songSound_2;
+
+    FMOD_RESULT stopResult = FMOD_Channel_Stop(*toMusicChannel);
+    FMOD_RESULT releaseResult = FMOD_Sound_Release(*toSongSound);
 
     // Need to put in FMOD_LOOP_OFF so it doesn't loop infinitely
-    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_OFF, nullptr, &toSongSound);
-    FMOD_RESULT playResult = FMOD_System_PlaySound(system, newSong, nullptr, false, toMusicChannel);
+    FMOD_RESULT result = FMOD_System_CreateStream(system,song_name,FMOD_LOOP_OFF, nullptr, toSongSound);
+    FMOD_RESULT playResult = FMOD_System_PlaySound(system, *toSongSound, nullptr, false, toMusicChannel);
 
     g_audioSystem->currentChannel = *toMusicChannel;
     IsMutedCheckBeforePlaying();
@@ -297,7 +302,11 @@ void PlaySong(SONG_ID id){
 
     unsigned long long dspClock;
 
+    // fromMusicChannel will be a nullptr the first time.
+    // Then after a background song switches from one to another, then the fromMusicChannel has value.
     if (fromMusicChannel == nullptr) {
+      printf("Check Memory of new Song\n");
+      CheckMemoryLeakAudio();
       return;
     }
 
@@ -319,6 +328,9 @@ void PlaySong(SONG_ID id){
     g_audioSystem->currentChannel = g_audioSystem->song_channel;
     IsMutedCheckBeforePlaying();
   }
+  // After playing song
+  printf("Check Memory of new Song replace background song\n");
+  CheckMemoryLeakAudio();
 }
 
 
@@ -479,6 +491,39 @@ void UpdateAudio(AudioSystem* audio){
 
   FMOD_System_Update(audio->sound_system);
 
+}
+
+void ReleaseMusic(FMOD_CHANNEL*& channel, FMOD_SOUND*& sound) {
+  if (channel != nullptr) {
+    FMOD_RESULT result = FMOD_Channel_Stop(channel);
+    if (result == FMOD_OK) {
+      channel = nullptr;
+    } else {
+      printf("Failed channel memory get stats: %d\n", result);
+    }
+  }
+  if (sound != nullptr) {
+    FMOD_RESULT result = FMOD_Sound_Release(sound);
+    if (result == FMOD_OK) {
+      sound = nullptr;
+    } else {
+      printf("Failed song memory get stats: %d\n", result);
+    }
+  }
+}
+
+void CheckMemoryLeakAudio() {
+  int current_AudioMemory = 0;
+  int max_AudioMemory = 0;
+
+  FMOD_RESULT result = FMOD_Memory_GetStats(&current_AudioMemory, &max_AudioMemory,true);
+  if (result != FMOD_OK) {
+    printf("Failed memory get stats: %d\n", result);
+  }
+
+  printf("Audio Memory: Current = %.2f KB | Max = %.2f KB\n",
+    current_AudioMemory/1024.0,
+    max_AudioMemory/1024.0);
 }
 
 namespace AssetManagement{

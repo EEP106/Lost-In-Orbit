@@ -92,6 +92,8 @@ float getDefaultMusicVolume(SONG_ID song);
 void setDefaultMusicVolume(FMOD_CHANNEL* channel);
 void enableAllSoundEffects();
 void stopCurrentSong();
+void CheckMemoryLeakAudio();
+void ReleaseMusic(FMOD_CHANNEL*& channel, FMOD_SOUND*& sound);
 void UpdateAudio(AudioSystem* audio);
 
 // Unused/old functions
