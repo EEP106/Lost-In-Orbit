@@ -50,7 +50,6 @@ static bool speed_up = false;
 static bool show_controls = true;
 static bool g_keep_level = false;
 static bool g_intro_ended = false;
-static int last_tutorial_level = 9; // 1 less then the level number since elevel 1 is level[0]
 static bool Paused = false;
 static float randomAlienNoiseTime = distribution(rng);
 
@@ -71,6 +70,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/level_12.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_13.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_14.tmj", "", 3, LevelGroup::Normal},
+  {"assets/levels/level_14_bonus.tmj", "", 3, LevelGroup::Normal},
   {"assets/levels/level_15.tmj", "", 3, LevelGroup::Normal},
 
   // Lava
@@ -78,6 +78,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/Lava_level_02.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_03.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_04.tmj", "", 3, LevelGroup::Lava},
+  {"assets/levels/Lava_level_04_bonus.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_05.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_06.tmj", "", 3, LevelGroup::Lava},
   {"assets/levels/Lava_level_07.tmj", "", 3, LevelGroup::Lava},
@@ -94,6 +95,24 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/level_Test.tmj", "Test level", 3, LevelGroup::Hidden},
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
+
+static const int TUTORIAL_LEVEL_COUNT = 10; // Bonus levels are not counted
+
+static int LastTutorialLevel(){
+  int seen = 0;
+  for(int i = 0; i < LEVEL_COUNT; i++){
+    if(IsBonusLevel(LEVELS[i])) continue;
+    if(++seen == TUTORIAL_LEVEL_COUNT) return i;
+  }
+  return LEVEL_COUNT - 1;
+}
+
+static int NextMainLevel(int index){
+  for(int i = index + 1; i < LEVEL_COUNT; i++){
+    if(!IsBonusLevel(LEVELS[i])) return i;
+  }
+  return -1;
+}
 
 static const char* SAVE_PATH = "savegame.txt";
 
@@ -117,7 +136,7 @@ static void LoadProgress(Gameplay* gameplay){
       if(line == LEVELS[i].path) gameplay->levelCompleted[i] = true;
     }
   }
-  completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
+  completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
 }
 
 void ResetProgress(Gameplay* gameplay){
@@ -138,11 +157,14 @@ void CompleteAllLevels(Gameplay* gameplay){
 }
 
 int GetTutorialStartLevel(const Gameplay* gameplay){
-  for(int i = 0; i <= last_tutorial_level; i++){
+  const int last = LastTutorialLevel();
+  for(int i = 0; i <= last; i++){
+    if(IsBonusLevel(LEVELS[i])) continue;
     if(!gameplay->levelCompleted[i]) return i;
   }
-  return last_tutorial_level;
+  return last;
 }
+
 extern "C" {
   
   void InitializeGame(Gameplay* gameplay, Arena* arena_levels, Tileset* tilesetBuffer){
@@ -461,7 +483,7 @@ extern "C" {
     }
 
     UpdateAudio(g_audioSystem);
-    completed_tutorial = gameplay->levelCompleted[last_tutorial_level];
+    completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
 
     float speed_factor;
     if (KeyPressed(input, SDL_SCANCODE_SPACE)){
@@ -583,13 +605,12 @@ extern "C" {
           SaveProgress(gameplay);
         }
       }
-      if(goals_reached == level->goalCount && !are_entities_acting
-        && gameplay->pending_level < 0
-        && gameplay->currentLevelIndex + 1 < gameplay->loadedLevelCount){
+      int next_level = NextMainLevel(gameplay->currentLevelIndex);
+      if(goals_reached == level->goalCount && !are_entities_acting && gameplay->pending_level < 0 && next_level >= 0){
         PlaySFX(SFX_ID::GOAL);
-        gameplay->pending_level = gameplay->currentLevelIndex + 1;
+        gameplay->pending_level = next_level;
       return;
-}     
+      }
     }
     
     float progressPreTick = 0;
