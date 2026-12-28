@@ -200,6 +200,10 @@ void Revert(AnyCommand cmd, LevelData* level, CommandBuffer* commandBuffer){
       Entity* a = GetEntity(level, swap.bx, swap.by);
       Entity* b = GetEntity(level, swap.ax, swap.ay);
       assert(a != nullptr && b != nullptr);
+      a->x = swap.ax;
+      a->y = swap.ay;
+      b->x = swap.bx;
+      b->y = swap.by;
       a->x_next = swap.ax;
       a->y_next = swap.ay;
       b->x_next = swap.bx;
