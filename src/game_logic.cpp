@@ -114,8 +114,6 @@ void SetTileID(int id, int x, int y, SimLevelData& level){
   level.tileIDBuffer[position] = id;
 }
 
-// TODO: Allow undoing/resetting while acting.
-
 void ProcessMovement(Memory::Arena* arena_scratch, ActionBuffer& actions, SimLevelData& level, SimulatedEntity* simulatedEntities, int simulatedEntitiesCount, int xDir, int yDir, int queuedRemoveEntityCount = 0){
   bool* isBlocked = ALLOC_ARRAY(arena_scratch, bool, simulatedEntitiesCount);
   
