@@ -18,8 +18,8 @@ const float SHAKE_COOLDOWN = 0.3f; // seconds
 const float SHAKE_STRENGTH = 0.06f; // how much the sprite shakes in percent
 const int SCREEN_WIDTH = 1900;
 const int SCREEN_HEIGHT = 1000;
-const int UPSCALE_FACTOR = 3;
-const int TILE_SIZE_PX_RAW = 32;
+const int UPSCALE_FACTOR = 5;
+const int TILE_SIZE_PX_RAW = 20;
 const int TILE_SIZE_PX_SCALED = TILE_SIZE_PX_RAW * UPSCALE_FACTOR;
 
 inline void Convert1DTo2D(int flatIndex, int width, int* x, int* y){

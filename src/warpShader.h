@@ -4,7 +4,7 @@
 namespace SHADERS {
   struct WarpParams { float progress; float center_x; float center_y; float aspect; float size_scale = 1.0f; };
 
-  constexpr float WARP_REFERENCE_UPSCALE = 3.0f;
+  constexpr float WARP_REFERENCE_UPSCALE = 5.0f;
   constexpr float WARP_SIZE_PER_UPSCALE  = 1.0f / 3.0f;
 
   inline float WarpSizeScale(int upscale, float reference = WARP_REFERENCE_UPSCALE, float per_step  = WARP_SIZE_PER_UPSCALE){
