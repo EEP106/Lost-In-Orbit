@@ -89,10 +89,7 @@ struct Entity{
   float shake_duration;
   float shake_cooldown;
   Behaviour behaviour;
-  int entity_anim_state; // 0 = idle, 1 = playing, 2 = finished
-  int entity_anim_dir; // 1 right, 2 left, 3 up, 4 down
-  uint64_t entity_anim_start;
-  uint64_t entity_last_move;
+  float lastMovedTime;
 };
 
 Entity* GetActiveEntity(Gameplay* gameplay);

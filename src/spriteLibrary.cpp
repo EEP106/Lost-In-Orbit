@@ -94,38 +94,32 @@ static SpriteRenderInfo WalkFrame(Entity* entity, Sprite* sprite, float cycles =
   return {frame, sprite};
 }
 
-static SpriteRenderInfo IdleFrame(Sprite* sprite, const uint64_t* ticks_total){
+static SpriteRenderInfo IdleFrame(Sprite* sprite, const float* animation_time){
   int count = GetSpriteCount(sprite);
   int frame = 0;
   if(count > 1 && sprite->framerate > 0){
-    frame = (int)((*ticks_total * sprite->framerate) / FPS % count);
+    frame = (int)(*animation_time * sprite->framerate) % count;
   }
   return {frame, sprite};
 }
 
-static SPRITE_ID SlimeMoveSprite(int dir){
+static SPRITE_ID SlimeMoveSprite(Direction dir){
   switch(dir){
-    case 1:  return SPRITE_ID::Slime_Right;
-    case 2:  return SPRITE_ID::Slime_Left;
-    case 3:  return SPRITE_ID::Slime_Up;
-    default: return SPRITE_ID::Slime_Down;
+    case Direction::RIGHT: return SPRITE_ID::Slime_Right;
+    case Direction::LEFT: return SPRITE_ID::Slime_Left;
+    // Remember that +y is down in our coordinate system
+    case Direction::DOWN: return SPRITE_ID::Slime_Up;
+    case Direction::UP: return SPRITE_ID::Slime_Down;
   }
 }
-/*static SPRITE_ID CreatureMoveSprite(int dir){
-  switch(dir){
-    case 1:  return SPRITE_ID::Lava_Creature_Idle;
-    case 2:  return SPRITE_ID::Lava_Creature_Idle;
-    case 3:  return SPRITE_ID::Lava_Creature_Idle;
-    default: return SPRITE_ID::Lava_Creature_Down;
-  }
-}*/
 
-static SPRITE_ID AlienMoveSprite(int dir){
-  switch(dir){
-    case 1:  return SPRITE_ID::Alien_Walk_Right;
-    case 2:  return SPRITE_ID::Alien_Walk_Left;
-    case 3:  return SPRITE_ID::Alien_Walk_Up;
-    default: return SPRITE_ID::Alien_Walk_Down;
+static SPRITE_ID AlienMoveSprite(Direction dir){
+  switch (dir) {
+    case Direction::RIGHT: return SPRITE_ID::Alien_Walk_Right;
+    case Direction::LEFT: return SPRITE_ID::Alien_Walk_Left;
+    // Remember that +y is down in our coordinate system
+    case Direction::DOWN: return SPRITE_ID::Alien_Walk_Up;
+    case Direction::UP: return SPRITE_ID::Alien_Walk_Down;
   }
 }
 
@@ -133,103 +127,84 @@ static SPRITE_ID AlienIdleSprite(Direction facing){
   switch(facing){
     case Direction::RIGHT: return SPRITE_ID::Alien_Idle_Right;
     case Direction::LEFT: return SPRITE_ID::Alien_Idle_Left;
+    // Remember that +y is down in our coordinate system
     case Direction::DOWN: return SPRITE_ID::Alien_Idle_Up;
-    case Direction::UP:
-    default: return SPRITE_ID::Alien_Idle_Down;
+    case Direction::UP: return SPRITE_ID::Alien_Idle_Down;
   }
 }
 
-SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const uint64_t* ticks_total, bool floating){  
+SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer, const float* animation_time, bool floating){  
   switch (entity->id) {
-    case ENTITY_ID::PLAYER:{
-      
-      //if(floating){
-        //prite* float_sprite = GetSprite(SPRITE_ID::Alien_Float_Down, spritebuffer);
-        //return IdleFrame(float_sprite, ticks_total);
-     //}
-      if (entity->action == Actions::FALLING){
-        //return GetSprite(SPRITE_ID::Alien_Falling, spritebuffer);
-        return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), ticks_total);
+    case ENTITY_ID::PLAYER:{      
+      switch (entity->action) {
+      case Actions::NONE:
+        break;
+      case Actions::MOVING:
+        entity->lastMovedTime = *animation_time;
+        break;
+      case Actions::MELTING:
+      case Actions::FALLING:
+        return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), animation_time);
+        break;
       }
-      
-      bool moving = entity->action == Actions::MOVING;
-      int dir = 0;
-      if(moving){
-        if(entity->x_next > entity->x)      dir = 1;
-        else if(entity->x_next < entity->x) dir = 2;
-        else if(entity->y_next < entity->y) dir = 3;
-        else if(entity->y_next > entity->y) dir = 4;
-        entity->entity_last_move = *ticks_total;
-      }
-      
-      if(dir != 0 && (entity->entity_anim_state == 0 || dir != entity->entity_anim_dir)){
-        entity->entity_anim_state = 1;
-        entity->entity_anim_dir = dir;
-        entity->entity_anim_start = *ticks_total;
-      }
-      
-      if(entity->entity_anim_state == 1){
-        Sprite* s = GetSprite(AlienMoveSprite(entity->entity_anim_dir), spritebuffer);
-        uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
-        uint64_t elapsed = *ticks_total - entity->entity_anim_start;
-        if(elapsed < duration){
-          return {(int)(elapsed * s->framerate / FPS), s};
-        }
-        entity->entity_anim_state = 2;
-      }
-      
-      if(entity->entity_anim_state == 2 && !moving && *ticks_total - entity->entity_last_move > FPS / 4){
-        entity->entity_anim_state = 0;
-      }
-      return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), ticks_total);
 
+      float timeSinceLastMove = *animation_time - entity->lastMovedTime;
+      Sprite* movementSprite = GetSprite(AlienMoveSprite(entity->facing_current), spritebuffer);
+      int currentFrame = (int)(timeSinceLastMove * movementSprite->framerate);
+
+      // HACK since i dont know how to/care enough to remove the two buffer frames at the start of the movement animations.
+      currentFrame += 2;
+
+      bool shouldPlayMoveAnimation = currentFrame < GetSpriteCount(movementSprite);
+      if (shouldPlayMoveAnimation){
+        return {currentFrame, movementSprite};
+      }
+      else{
+        return IdleFrame(GetSprite(AlienIdleSprite(entity->facing_current), spritebuffer), animation_time);
+      }
     } 
-    case ENTITY_ID::LAVACREATURE:{
-    if(entity->action == Actions::MOVING){
-        entity->entity_last_move = *ticks_total;
-      }
-      bool pushed = entity->action == Actions::MOVING || (entity->entity_last_move != 0 && *ticks_total - entity->entity_last_move < FPS / 10);
 
-      if(pushed){
+    case ENTITY_ID::LAVACREATURE:{
+      switch (entity->action) {
+      case Actions::NONE:
+      case Actions::FALLING:
+      case Actions::MELTING:
+        return IdleFrame(GetSprite(SPRITE_ID::Lava_Creature_Idle, spritebuffer), animation_time);
+      case Actions::MOVING:
         return {0, GetSprite(SPRITE_ID::Lava_Creature_Pushing, spritebuffer)};   // single frame
+        break;
       }
-      return IdleFrame(GetSprite(SPRITE_ID::Lava_Creature_Idle, spritebuffer), ticks_total);
     }
-    case ENTITY_ID::TEST_ENTITY:{
-    return GetSprite(SPRITE_ID::test_entity, spritebuffer);
-    }
+
     case ENTITY_ID::SLIME:{
-      bool moving = entity->action == Actions::MOVING;
-      int dir = 0;
-      if(moving){
-        if(entity->x_next > entity->x)      dir = 1;
-        else if(entity->x_next < entity->x) dir = 2;
-        else if(entity->y_next < entity->y) dir = 3;
-        else if(entity->y_next > entity->y) dir = 4;
-        entity->entity_last_move = *ticks_total;
+      switch (entity->action) {
+      case Actions::NONE:
+        break;
+      case Actions::MOVING:
+        entity->lastMovedTime = *animation_time;
+        break;
+      case Actions::MELTING:
+      case Actions::FALLING:
+        return IdleFrame(GetSprite(SPRITE_ID::Slime, spritebuffer), animation_time);
+        break;
       }
-      
-      if(dir != 0 && (entity->entity_anim_state == 0 || dir != entity->entity_anim_dir)){
-        entity->entity_anim_state = 1;
-        entity->entity_anim_dir = dir;
-        entity->entity_anim_start = *ticks_total;
+
+      float timeSinceLastMove = *animation_time - entity->lastMovedTime;
+      Sprite* movementSprite = GetSprite(SlimeMoveSprite(entity->facing_current), spritebuffer);
+      int currentFrame = (int)(timeSinceLastMove * movementSprite->framerate);
+
+      // HACK since i dont know how to/care enough to remove the two buffer frames at the start of the movement animations.
+      currentFrame += 2;
+
+      bool shouldPlayMoveAnimation = currentFrame < GetSpriteCount(movementSprite);
+      if (shouldPlayMoveAnimation){
+        return {currentFrame, movementSprite};
       }
-      
-      if(entity->entity_anim_state == 1){
-        Sprite* s = GetSprite(SlimeMoveSprite(entity->entity_anim_dir), spritebuffer);
-        uint64_t duration = (uint64_t)(GetSpriteCount(s) * FPS / s->framerate);
-        uint64_t elapsed = *ticks_total - entity->entity_anim_start;
-        if(elapsed < duration){
-          return {(int)(elapsed * s->framerate / FPS), s};
-        }
-        entity->entity_anim_state = 2;
+      else{
+        return IdleFrame(GetSprite(SPRITE_ID::Slime, spritebuffer), animation_time);
       }
-      
-      if(entity->entity_anim_state == 2 && !moving && *ticks_total - entity->entity_last_move > FPS / 4){
-        entity->entity_anim_state = 0;
-      }
-      return IdleFrame(GetSprite(SPRITE_ID::Slime, spritebuffer), ticks_total);
     }
+    
     default:
     return GetSprite(SPRITE_ID::Fallback, spritebuffer);
   }  

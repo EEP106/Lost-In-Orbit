@@ -216,7 +216,7 @@ extern "C" {
     SDL_DestroySurface(icon);
   }
     data->editor_data.editor.object_to_place_id = ENTITY_ID::LAVACREATURE;
-    *data->ticks_total = 0;
+    *data->animation_time = 0.0f;
     DEV::Initialize(window, renderer);
     InitializeAudioSystem(&data->audio, data->arena_main);
     AssetManagement::LoadAllSFX(&data->audio);
@@ -839,14 +839,6 @@ extern "C" {
     gameplay->currentAction.StoreActionBuffer(actions);
     gameplay->currentAction.Step(commandBuffer, level);
 
-    // Interrupt movement animations
-    for(int i = 0; i < level->entityCount; i++){
-      ENTITY_ID id = level->entityBuffer[i].id;
-      if(id == ENTITY_ID::SLIME || id == ENTITY_ID::PLAYER || id == ENTITY_ID::LAVACREATURE){
-        level->entityBuffer[i].entity_anim_state = 0;  // interrupt/restart the move animation on every new move
-      }
-    }
-
     float playerFloating = IsWalkable(player->x, player->y, level) ? 1.0f : 0.9f;
     PlaySFX(SFX_ID::SLIME_WALK, 1.0f, playerFloating ? randomFloatingPitch() : randomPitch());
     
@@ -864,7 +856,7 @@ extern "C" {
     if(!is_paused){
       bool speeding_up = data->scene_current == SCENE_TYPES::GAME &&
       data->input.keys_current[SDL_SCANCODE_SPACE];
-      *data->ticks_total += speeding_up ? SPEED_UP_MULTIPLIER : 1;
+      *data->animation_time += dt * (speeding_up ? SPEED_UP_MULTIPLIER : 1.0f);
     }
     
     if(KeyPressed(&data->input, SDL_SCANCODE_F1)){
@@ -1067,7 +1059,7 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
           SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
           SDL_RenderClear(renderer);
         }
-        else DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->ticks_total);
+        else DrawMenu(&data->scenes.mainMenu, renderer, data->spriteBuffer, &data->input, data->animation_time);
       break;}
       case SCENE_TYPES::GAME:{
         int idx = data->scenes.gameplay.currentLevelIndex;
@@ -1076,11 +1068,11 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         Sprite* level_background = GetSprite(SPRITE_ID::Space_Test_Background, data->spriteBuffer);
         int w, h;
         SDL_GetCurrentRenderOutputSize(renderer, &w, &h);
-        float ticks = (float)(*data->ticks_total) / FPS;   // freezes while paused
+        float animation_time = *data->animation_time;   // freezes while paused
         
         float scale = std::max((float)w / level_background->width, (float)h / level_background->height) / UPSCALE_FACTOR;
         scale *= 1.02f; // 2% scale up so the ripple effect doesn't show the edges of the background sprite
-        SHADERS::BeginRipple(renderer, 0, {ticks, 0.004f, 3.0f, 1.2f, 0.0f});
+        SHADERS::BeginRipple(renderer, 0, {animation_time, 0.004f, 3.0f, 1.2f, 0.0f});
         RenderSprite_World(level_background, renderer, nullptr, w / 2.0f, h / 2.0f, scale);
         SHADERS::EndRipple(renderer);
         
@@ -1091,15 +1083,15 @@ static void DrawControls(GameData* data, SDL_Renderer* renderer, int w, int h){
         float asset_scale_background_asset_2 = std::max((float)w / background_asset_2->width, (float)h / background_asset_2->height) / (UPSCALE_FACTOR*2.2);
         float asteroid_speed = 0.007f;
         
-        float background_asset_x = -0.15f + fmodf(ticks * asteroid_speed, 1.4f);
+        float background_asset_x = -0.15f + fmodf(animation_time * asteroid_speed, 1.4f);
         float background_asset_y = 0.3f;
-        SHADERS::BeginRipple(renderer, 1, {ticks, 0.01f, 2.0f, 0.6f, 1.0f});
+        SHADERS::BeginRipple(renderer, 1, {animation_time, 0.01f, 2.0f, 0.6f, 1.0f});
         RenderSprite_World(background_asset, renderer, nullptr, w * background_asset_x, h * background_asset_y, asset_scale_background_asset);
         SHADERS::EndRipple(renderer);
         
-        float background_asset_2_x = 1.15f - fmodf(ticks * asteroid_speed, 1.4f);
+        float background_asset_2_x = 1.15f - fmodf(animation_time * asteroid_speed, 1.4f);
         float background_asset_2_y = 0.8f;
-        SHADERS::BeginRipple(renderer, 2, {ticks, 0.01f, 2.0f, 0.6f, 3.0f});
+        SHADERS::BeginRipple(renderer, 2, {animation_time, 0.01f, 2.0f, 0.6f, 3.0f});
         RenderSprite_World(background_asset_2, renderer, nullptr, w * background_asset_2_x, h * background_asset_2_y, asset_scale_background_asset_2);
         SHADERS::EndRipple(renderer);
         

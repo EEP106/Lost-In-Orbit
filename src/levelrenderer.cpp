@@ -14,7 +14,7 @@ static SpriteRenderInfo SlimeIdleFrame(GameData* data){
   int count = GetSpriteCount(s);
   int frame = 0;
   if(count > 1 && s->framerate > 0){
-    frame = (int)((*data->ticks_total * s->framerate) / FPS % count);
+    frame = (int)(*data->animation_time * s->framerate) % count;
   }
   return {frame, s};
 }
@@ -31,7 +31,7 @@ static SPRITE_ID GoalSpriteFromTileID(int tile_id){
 void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
   Gameplay* gameplay = &gameData->scenes.gameplay;
   LevelData* level = &gameplay->levels[gameplay->currentLevelIndex];
-  uint64_t ticks = *gameData->ticks_total;
+  float animation_time = *gameData->animation_time;
   
   Sprite* sprite;
   switch(level->tileset->type){
@@ -47,7 +47,7 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
   for(int x = 0; x < level->w; x++){
     for (int y = 0 ; y < level->h; y++) {
       uint16_t id = GetCellID(level, x, y);
-      RenderTile(sprite, AnimatedTileFrame(id, ticks), level, renderer, &gameData->camera, x, y, 1, 1);
+      RenderTile(sprite, AnimatedTileFrame(id, animation_time), level, renderer, &gameData->camera, x, y, 1, 1);
     }
   }
   
@@ -56,7 +56,7 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
       for(int y = 0; y < level->h; y++){
         uint16_t id = level->overlay_cells[y * level->w + x];
         if(id == 0) continue;
-        RenderTile(sprite, AnimatedTileFrame(id - 1, ticks), level, renderer, &gameData->camera, x, y, 1, 1);
+        RenderTile(sprite, AnimatedTileFrame(id - 1, animation_time), level, renderer, &gameData->camera, x, y, 1, 1);
       }
     }
   }
@@ -65,7 +65,7 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
       for(int y = 0; y < level->h; y++){
         uint16_t id = level->overlay_cells_2[y * level->w + x];
         if(id == 0) continue;
-        RenderTile(sprite, AnimatedTileFrame(id - 1, ticks), level, renderer, &gameData->camera, x, y, 1, 1);
+        RenderTile(sprite, AnimatedTileFrame(id - 1, animation_time), level, renderer, &gameData->camera, x, y, 1, 1);
       }
     }
   }
@@ -74,7 +74,7 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
       for(int y = 0; y < level->h; y++){
         uint16_t id = level->overlay_cells_3[y * level->w + x];
         if(id == 0) continue;
-        RenderTile(sprite, AnimatedTileFrame(id - 1, ticks), level, renderer, &gameData->camera, x, y, 1, 1);
+        RenderTile(sprite, AnimatedTileFrame(id - 1, animation_time), level, renderer, &gameData->camera, x, y, 1, 1);
       }
     }
   }
@@ -84,7 +84,7 @@ void RenderLevel(GameData* gameData, SDL_Renderer* renderer){
       for(int y = 0; y < level->h; y++){
         uint16_t id = level->objects_cells[y * level->w + x];
         if(id == 0) continue;
-        RenderTile(sprite, AnimatedTileFrame(id - 1, ticks), level, renderer, &gameData->camera, x, y, 1, 1);
+        RenderTile(sprite, AnimatedTileFrame(id - 1, animation_time), level, renderer, &gameData->camera, x, y, 1, 1);
       }
     }
   }
@@ -95,7 +95,7 @@ for(int i = 0; i < level->goalCount; i++){
   int count = GetSpriteCount(goal_sprite);
   int frame = 0;
   if(count > 1 && goal_sprite->framerate > 0){
-    frame = (int)((*gameData->ticks_total * goal_sprite->framerate) / FPS % count);
+    frame = (int)(*gameData->animation_time * goal_sprite->framerate) % count;
   }
   RenderSprite_OnTile({frame, goal_sprite}, level, renderer, &gameData->camera, goal.x, goal.y);
 }
@@ -112,7 +112,7 @@ bool IsEntityBelowOtherEntity(Entity* a, Entity* b){
 
 void RenderEntityFalling(GameData* data, SDL_Renderer* renderer, Entity* entity){
   LevelData* level = GetCurrentLevel(&data->scenes.gameplay);
-  SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total);
+  SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->animation_time);
   float scale = std::lerp(1.0, 0.8, entity->progress_01);
   float alpha = std::lerp(1.0, 0.0, entity->progress_01);
   RenderSprite_OnTile(sprite, level, renderer, &data->camera, entity->x, entity->y, scale, alpha);
@@ -164,7 +164,7 @@ void RenderEntities(GameData* data, SDL_Renderer* renderer){
     if(entity->action == Actions::MOVING){
       floating = floating || !IsWalkable(entity->x_next, entity->y_next, lvl); // also float when moving to a non walkable tile from a walkable tile
     }
-    SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->ticks_total, floating);
+    SpriteRenderInfo sprite = GetSprite_FromEntityState(entity, data->spriteBuffer, data->animation_time, floating);
 
     bool melting = entity->action == Actions::MELTING;
     if(melting && (entity->id == ENTITY_ID::SLIME || entity->id == ENTITY_ID::LAVACREATURE)){
