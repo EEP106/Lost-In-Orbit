@@ -116,10 +116,9 @@ static int NextMainLevel(int index){
   return -1;
 }
 
-static bool GroupCompleted(const Gameplay* gameplay, LevelGroup group){
-  for(int i = 0; i < LEVEL_COUNT; i++){
-    if(LEVELS[i].group != group || IsBonusLevel(LEVELS[i])) continue;
-    if(!gameplay->levelCompleted[i]) return false;
+static bool IsLastMainLevelOfGroup(int index){
+  for(int i = index + 1; i < LEVEL_COUNT; i++){
+    if(LEVELS[i].group == LEVELS[index].group && !IsBonusLevel(LEVELS[i])) return false;
   }
   return true;
 }
@@ -610,21 +609,23 @@ extern "C" {
       }
       if(goals_reached == level->goalCount && !are_entities_acting){
         int done = gameplay->currentLevelIndex;
+        const bool bonus = IsBonusLevel(LEVELS[done]);
+
+        bool go_to_select = bonus || (LEVELS[done].group != LevelGroup::Hidden && IsLastMainLevelOfGroup(done));
+
         if(!gameplay->levelCompleted[done]){
           const bool tutorial_was_done = completed_tutorial;
           gameplay->levelCompleted[done] = true;
           SaveProgress(gameplay);
           completed_tutorial = gameplay->levelCompleted[LastTutorialLevel()];
 
-          if(!IsBonusLevel(LEVELS[done])){
-            bool tutorial_finished = !tutorial_was_done && completed_tutorial;
-            bool planet_finished = LEVELS[done].group != LevelGroup::Hidden && GroupCompleted(gameplay, LEVELS[done].group);
-            if(tutorial_finished || planet_finished){
-              PlaySFX(SFX_ID::GOAL);
-              g_goto_level_select = true;
-              return;
-            }
-          }
+          if(!tutorial_was_done && completed_tutorial) go_to_select = true;
+        }
+
+        if(go_to_select){
+          PlaySFX(SFX_ID::GOAL);
+          g_goto_level_select = true;
+          return;
         }
       }
       int next_level = NextMainLevel(gameplay->currentLevelIndex);
