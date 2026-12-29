@@ -775,6 +775,7 @@ extern "C" {
 
         if (isBonusLevel || isPlanetLastLevel || isLastTutorialLevel){
           PlaySFX(SFX_ID::GOAL);
+          StopSFX(SFX_ID::ICE_SLIDE);
           g_goto_level_select = true;
           return;
         }
@@ -782,6 +783,7 @@ extern "C" {
         int next_level = NextMainLevel(gameplay->currentLevelIndex);
         if(gameplay->pending_level < 0 && next_level >= 0){
           PlaySFX(SFX_ID::GOAL);
+          StopSFX(SFX_ID::ICE_SLIDE);
           gameplay->pending_level = next_level;
         return;
         }
