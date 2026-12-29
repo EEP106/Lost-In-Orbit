@@ -64,7 +64,6 @@ static const SoundDataEntry all_sound_data[] = {
   {SFX_ID::ICE_SLIDE,             "assets/audio/sfx/Ice_Slides.wav"},           // Unused
   {SFX_ID::ICE_SLIDE_OFF,         "assets/audio/sfx/Ice_Slides_Off.wav"},       // Unused
   {SFX_ID::FIRST_TIME_START,      "assets/audio/sfx/First_Time_Start.wav"},
-
 };
 
 void InitializeAudioSystem(AudioSystem* audio, Memory::Arena* arena_main){
@@ -204,28 +203,7 @@ void ResumeSFX(SFX_ID id){
 
 void PlaySong(SONG_ID id){
 
-  // Before playing song
-  printf("Current Song Memory check\n");
-  CheckMemoryLeakAudio();
-
   g_audioSystem->song_id = id;
-
-  printf("\n=== PlaySong(%d) ===\n", (int)id);
-
-  printf("song: %p\n",
-      (void*)g_audioSystem->song);
-
-  printf("song_channel: %p\n",
-      (void*)g_audioSystem->song_channel);
-
-  printf("musicChannel_1: %p\n",
-      (void*)g_audioSystem->musicChannel_1);
-
-  printf("musicChannel_2: %p\n",
-      (void*)g_audioSystem->musicChannel_2);
-
-  printf("currentChannel: %p\n",
-      (void*)g_audioSystem->currentChannel);
 
   if (id == SONG_ID::NONE) {
     printf("id = None \n");
@@ -305,8 +283,6 @@ void PlaySong(SONG_ID id){
     // fromMusicChannel will be a nullptr the first time.
     // Then after a background song switches from one to another, then the fromMusicChannel has value.
     if (fromMusicChannel == nullptr) {
-      printf("Check Memory of new Song\n");
-      CheckMemoryLeakAudio();
       return;
     }
 
@@ -328,9 +304,6 @@ void PlaySong(SONG_ID id){
     g_audioSystem->currentChannel = g_audioSystem->song_channel;
     IsMutedCheckBeforePlaying();
   }
-  // After playing song
-  printf("Check Memory of new Song replace background song\n");
-  CheckMemoryLeakAudio();
 }
 
 
