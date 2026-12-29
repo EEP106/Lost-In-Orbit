@@ -182,6 +182,9 @@ SpriteRenderInfo GetSprite_FromEntityState(Entity* entity, Sprite* spritebuffer,
         break;
       case Actions::MOVING:
         entity->lastMovedTime = *animation_time;
+        if(IsMoving(entity)){
+          entity->facing_current = DirectionFromXY(entity->x_next - entity->x, entity->y_next - entity->y);
+        }
         break;
       case Actions::MELTING:
       case Actions::FALLING:
