@@ -359,7 +359,7 @@ extern "C" {
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
         muffleSong(data->scenes.gameplay.paused);
-        PlaySong(SONG_ID::THEME);
+        // PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::MAP:
       data->scenes.gameplay.paused = false;
