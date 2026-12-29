@@ -484,10 +484,12 @@ extern "C" {
 
       if (entity.progress_01 < 0.5){
         if (!IsSlippery(entity.x, entity.y, level)) continue;
+        if (!IsWalkable(entity.x, entity.y, level)) continue;
         return true;
       }
       else {
         if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
+        if (!IsWalkable(entity.x_next, entity.y_next, level)) continue;
         return true;
       }
     }
