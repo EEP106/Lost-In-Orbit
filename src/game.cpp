@@ -68,7 +68,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/level_08.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_09.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",5, LevelGroup::Normal},
-  {"assets/levels/level_11.tmj", "Press the MAP button in the pause menu to play or replay another level", 5, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_12.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_13.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_14.tmj", "", 5, LevelGroup::Normal},
@@ -107,7 +107,7 @@ static const LevelInfo LEVELS[] = {
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
-static const int TUTORIAL_LEVEL_COUNT = 10; // Bonus levels are not counted
+static const int TUTORIAL_LEVEL_COUNT = 11; // Bonus levels are not counted
 
 static int LastTutorialLevel(){
   int seen = 0;
