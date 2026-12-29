@@ -60,8 +60,8 @@ static const LevelInfo LEVELS[] = {
   // Normal
   {"assets/levels/level_01.tmj", "Arrow keys/WASD to move", 5, LevelGroup::Normal},
   {"assets/levels/level_02.tmj", "Press ESC for the full controls", 5, LevelGroup::Normal},
-  {"assets/levels/level_03.tmj", "", 5, LevelGroup::Normal},
-  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ", 5, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "Z to undo, R to reset. ", 5, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_05.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_06.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 5, LevelGroup::Normal},
