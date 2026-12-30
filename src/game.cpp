@@ -60,15 +60,15 @@ static const LevelInfo LEVELS[] = {
   // Normal
   {"assets/levels/level_01.tmj", "Arrow keys/WASD to move", 5, LevelGroup::Normal},
   {"assets/levels/level_02.tmj", "Press ESC for the full controls", 5, LevelGroup::Normal},
-  {"assets/levels/level_03.tmj", "", 5, LevelGroup::Normal},
-  {"assets/levels/level_04.tmj", "Z to undo, R to reset. ", 5, LevelGroup::Normal},
+  {"assets/levels/level_03.tmj", "Z to undo, R to reset. ", 5, LevelGroup::Normal},
+  {"assets/levels/level_04.tmj", "Remember: Slime is sticky", 5, LevelGroup::Normal},
   {"assets/levels/level_05.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_06.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_07.tmj", "Use the enviroment to move inside the slime", 5, LevelGroup::Normal},
   {"assets/levels/level_08.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_09.tmj", "", 5, LevelGroup::Normal},
-  {"assets/levels/level_10.tmj", "Use the enviroment to shape yourself",5, LevelGroup::Normal},
-  {"assets/levels/level_11.tmj", "Press the MAP button in the pause menu to play or replay another level", 5, LevelGroup::Normal},
+  {"assets/levels/level_10.tmj", "Use the enviroment to reshape yourself",5, LevelGroup::Normal},
+  {"assets/levels/level_11.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_12.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_13.tmj", "", 5, LevelGroup::Normal},
   {"assets/levels/level_14.tmj", "", 5, LevelGroup::Normal},
@@ -97,6 +97,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/Ice_level_08.tmj", "", 5, LevelGroup::Ice},
   {"assets/levels/Ice_level_09.tmj", "", 5, LevelGroup::Ice},
   {"assets/levels/Ice_level_10.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_11.tmj", "", 4, LevelGroup::Ice},
 
   // Lava + Ice
   // {"assets/levels/LavaIce_level_01.tmj", "", 5, LevelGroup::LavaIce},
@@ -107,7 +108,7 @@ static const LevelInfo LEVELS[] = {
 };
 static const int LEVEL_COUNT = (int)std::size(LEVELS);
 
-static const int TUTORIAL_LEVEL_COUNT = 10; // Bonus levels are not counted
+static const int TUTORIAL_LEVEL_COUNT = 11; // Bonus levels are not counted
 
 static int LastTutorialLevel(){
   int seen = 0;
@@ -359,7 +360,7 @@ extern "C" {
       data->scenes.gameplay.paused = false;
       ChangeScene(data, SCENE_TYPES::MAINMENU);
         muffleSong(data->scenes.gameplay.paused);
-        PlaySong(SONG_ID::THEME);
+        // PlaySong(SONG_ID::THEME);
       break;
       case ButtonType::MAP:
       data->scenes.gameplay.paused = false;
@@ -484,10 +485,12 @@ extern "C" {
 
       if (entity.progress_01 < 0.5){
         if (!IsSlippery(entity.x, entity.y, level)) continue;
+        if (!IsWalkable(entity.x, entity.y, level)) continue;
         return true;
       }
       else {
         if (!IsSlippery(entity.x_next, entity.y_next, level)) continue;
+        if (!IsWalkable(entity.x_next, entity.y_next, level)) continue;
         return true;
       }
     }
@@ -773,6 +776,7 @@ extern "C" {
 
         if (isBonusLevel || isPlanetLastLevel || isLastTutorialLevel){
           PlaySFX(SFX_ID::GOAL);
+          StopSFX(SFX_ID::ICE_SLIDE);
           g_goto_level_select = true;
           return;
         }
@@ -780,6 +784,7 @@ extern "C" {
         int next_level = NextMainLevel(gameplay->currentLevelIndex);
         if(gameplay->pending_level < 0 && next_level >= 0){
           PlaySFX(SFX_ID::GOAL);
+          StopSFX(SFX_ID::ICE_SLIDE);
           gameplay->pending_level = next_level;
         return;
         }

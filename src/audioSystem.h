@@ -52,6 +52,8 @@ struct AudioSystem{
   FMOD_CHANNEL* musicChannel_1;
   FMOD_CHANNEL* musicChannel_2;
   FMOD_CHANNEL* currentChannel;
+  FMOD_SOUND* songSound_1;
+  FMOD_SOUND* songSound_2;
   bool nextChannel;
   bool isMuted;
 
@@ -89,6 +91,9 @@ void IsMutedCheckBeforePlaying ();
 float getDefaultMusicVolume(SONG_ID song);
 void setDefaultMusicVolume(FMOD_CHANNEL* channel);
 void enableAllSoundEffects();
+void stopCurrentSong();
+void CheckMemoryLeakAudio();
+void ReleaseMusic(FMOD_CHANNEL*& channel, FMOD_SOUND*& sound);
 void UpdateAudio(AudioSystem* audio);
 
 // Unused/old functions

@@ -1,6 +1,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <windows.h>
 #include <fileapi.h>
 #include <cstdio>
@@ -184,7 +185,27 @@ void RetrieveGameState(Memory::Arena* arena){
     file.read(reinterpret_cast<char*>(arena->start), arena->size);
 }
 
+std::filesystem::path ExecutableDirectory(){
+    std::vector<wchar_t> buffer(MAX_PATH);
+
+    for (;;) {
+        DWORD length = GetModuleFileNameW(
+            nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
+
+        if (length == 0)
+            throw std::runtime_error("GetModuleFileNameW failed");
+
+        if (length < buffer.size() - 1)
+            return std::filesystem::path(buffer.data()).parent_path();
+
+        buffer.resize(buffer.size() * 2);
+    }
+}
+
 int main() {
+    // Set the working directory to the .exe location.
+    std::filesystem::current_path(ExecutableDirectory());
+    
     void* game_memory = AllocateGameMemory();
     if(game_memory == nullptr){
         return 1;
