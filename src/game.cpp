@@ -97,6 +97,7 @@ static const LevelInfo LEVELS[] = {
   {"assets/levels/Ice_level_08.tmj", "", 5, LevelGroup::Ice},
   {"assets/levels/Ice_level_09.tmj", "", 5, LevelGroup::Ice},
   {"assets/levels/Ice_level_10.tmj", "", 3, LevelGroup::Ice},
+  {"assets/levels/Ice_level_11.tmj", "", 4, LevelGroup::Ice},
 
   // Lava + Ice
   // {"assets/levels/LavaIce_level_01.tmj", "", 5, LevelGroup::LavaIce},
