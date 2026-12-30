@@ -205,10 +205,28 @@ static const PlanetLayout PLANET_LAYOUT[GROUP_COUNT] = {
 
 static constexpr SDL_Color PLANET_NORMAL_TINT   = {200, 200, 200, 255};
 static constexpr SDL_Color PLANET_SELECTED_TINT = {255, 255, 255, 255};
+static constexpr float COMPLETEDLEVELTEXT_OFFSET_X = 0.40f;  // completed level tracker text + star offset
+static constexpr float COMPLETEDLEVELTEXT_OFFSET_Y = 0.55f;
+static constexpr float COMPLETEDLEVELTEXT_TEXT_HEIGHT = 0.045f; // text height/size as a % of screen height
 
-static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
+static void CountGroup(const LevelInfo* levels, int count, const bool* completed, int group, int* done, int* total){
+  *done = 0;
+  *total = 0;
+  for(int i = 0; i < count; i++){
+    if((int)levels[i].group != group) continue;
+    (*total)++;
+    if(completed[i]) (*done)++;
+  }
+}
+
+static void DrawPlanets(GameData* data, SDL_Renderer* renderer, const LevelInfo* levels, int level_count, int w, int h){
   FontAtlas* font = &data->font_Game;
   RenderText(font, "Select a planet (ESC to go back)", renderer, nullptr, w / 2.0f, h * 0.04f, Alignment::Centered);
+
+  const bool* completed = data->scenes.gameplay.levelCompleted;
+  Sprite* star = GetSprite(SPRITE_ID::Level_Completed, data->spriteBuffer);
+  const float star_cell_w = (float)star->width / std::max(1, star->sprite_count_x);
+  const float glyph_h = font->glyphs['H'].atlasPosition.h;
 
   for(int i = 0; i < GROUP_COUNT; i++){
     const PlanetLayout& p = PLANET_LAYOUT[i];
@@ -229,6 +247,27 @@ static void DrawPlanets(GameData* data, SDL_Renderer* renderer, int w, int h){
     SDL_SetTextureColorMod(planet->texture, 255, 255, 255);
 
     planetRect[i] = {cx - diameter / 2.0f, cy - diameter / 2.0f, diameter, diameter};
+
+    int done, total;
+    CountGroup(levels, level_count, completed, i, &done, &total);
+    if(total > 0){
+      char text[32];
+      snprintf(text, sizeof(text), "%d/%d", done, total);
+
+      float text_scale = (h * COMPLETEDLEVELTEXT_TEXT_HEIGHT) / glyph_h;
+      float text_w = TextWidth(font, text) * text_scale;
+      float text_h = glyph_h * text_scale;
+      float star_size = text_h * 1.3f;
+      float gap = text_h * 0.15f;
+
+      float total_w = text_w + gap + star_size;
+      float ax = cx + diameter * COMPLETEDLEVELTEXT_OFFSET_X;
+      float ay = cy + diameter * COMPLETEDLEVELTEXT_OFFSET_Y;
+      float left = ax - total_w / 2.0f;
+
+      RenderText(font, text, renderer, nullptr, left, ay - text_h / 2.0f, Alignment::Left, text_scale);
+      RenderSprite_World(star, renderer, nullptr, left + text_w + gap + star_size / 2.0f, ay, star_size / (star_cell_w * UPSCALE_FACTOR));
+    }
   }
 }
 
@@ -316,6 +355,6 @@ void DrawLevelSelect(GameData* data, SDL_Renderer* renderer, const LevelInfo* le
   float menuScale = std::max((float)w / menu_background->width, (float)h / menu_background->height) / UPSCALE_FACTOR;
   RenderSprite_World(menu_background, renderer, nullptr, w / 2.0f, h / 2.0f, menuScale);
 
-  if(mapView == View::Planets) DrawPlanets(data, renderer, w, h);
+  if(mapView == View::Planets) DrawPlanets(data, renderer, levels, count, w, h);
   else DrawList(data, renderer, levels, count, w, h);
 }
